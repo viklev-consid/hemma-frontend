@@ -23,6 +23,7 @@ import {
   listPropertyProjectsQueryKey,
 } from "@/api/generated/@tanstack/react-query.gen";
 import { Money } from "@/components/economy/money";
+import { HistoryEntryForm } from "@/components/property/logbook/history-entry-form";
 import { ProjectForm } from "@/components/property/projects/project-form";
 import { ProjectNestedCollections } from "@/components/property/projects/project-nested-collections";
 import { ProjectStatusBadge } from "@/components/property/projects/project-status-badge";
@@ -42,6 +43,7 @@ import { Field, FieldContent, FieldLabel } from "@/components/ui/field";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -96,12 +98,15 @@ function Detail({
 
 function SuggestedHistoryPrompt({
   draft,
+  householdId,
   onDismiss,
 }: {
   draft: SuggestedHistoryEntryResponse;
+  householdId: string;
   onDismiss: () => void;
 }) {
   const t = useTranslations("property.projects.suggestedHistory");
+  const [createOpen, setCreateOpen] = useState(false);
 
   return (
     <section className="grid gap-3 border border-dashed p-4">
@@ -118,14 +123,31 @@ function SuggestedHistoryPrompt({
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" disabled>
+        <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
           {t("addCta")}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onDismiss}>
           {t("dismiss")}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">{t("comingSoon")}</p>
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-h-[min(90vh,48rem)] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{t("createTitle")}</DialogTitle>
+            <DialogDescription>{t("createDescription")}</DialogDescription>
+          </DialogHeader>
+          <HistoryEntryForm
+            householdId={householdId}
+            mode="create"
+            initialValues={draft}
+            onCancel={() => setCreateOpen(false)}
+            onSuccess={() => {
+              setCreateOpen(false);
+              onDismiss();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
@@ -321,6 +343,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       {suggestedHistoryDraft ? (
         <SuggestedHistoryPrompt
           draft={suggestedHistoryDraft}
+          householdId={householdId}
           onDismiss={() => setSuggestedHistoryDraft(null)}
         />
       ) : null}

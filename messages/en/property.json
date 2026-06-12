@@ -182,7 +182,8 @@
       "description": "“{title}” for {date} can be added to the logbook.",
       "addCta": "Add to logbook",
       "dismiss": "Dismiss",
-      "comingSoon": "The logbook create form lands in Phase 6; this draft is kept here for this page session only."
+      "createTitle": "Add project to logbook",
+      "createDescription": "Review the suggested entry before it is saved."
     },
     "deleteConfirm": {
       "title": "Delete project?",
@@ -326,12 +327,82 @@
       "description": "“{title}” for {date} can be added to the logbook.",
       "addCta": "Add to logbook",
       "dismiss": "Dismiss",
-      "comingSoon": "The logbook create form lands in Phase 6; this draft is kept here for this page session only."
+      "createTitle": "Add maintenance to logbook",
+      "createDescription": "Review the suggested entry before it is saved."
     }
   },
   "logbook": {
     "title": "Logbook",
-    "description": "A record of completed work on this household."
+    "description": "A record of completed work on this household.",
+    "new": "New entry",
+    "filters": {
+      "year": "Year",
+      "area": "Area",
+      "type": "Type",
+      "all": "All"
+    },
+    "empty": {
+      "title": "No logbook entries",
+      "description": "Create an entry when work is completed, or add a suggested draft from projects and maintenance."
+    },
+    "list": {
+      "edit": "Edit entry",
+      "noCost": "No cost",
+      "photoAlt": "Logbook photo",
+      "source": {
+        "project": "Project source",
+        "maintenance": "Maintenance source",
+        "manual": "Manual entry"
+      }
+    },
+    "form": {
+      "createTitle": "New logbook entry",
+      "editTitle": "Edit logbook entry",
+      "help": "Manual entries are text-only. Suggested project and maintenance entries can copy existing photos when created.",
+      "editHelp": "Existing photos stay attached; updates only change entry details.",
+      "date": {
+        "label": "Date"
+      },
+      "title": {
+        "label": "Title"
+      },
+      "area": {
+        "label": "Area"
+      },
+      "cost": {
+        "label": "Cost",
+        "invalid": "Enter a valid amount."
+      },
+      "type": {
+        "label": "Type"
+      },
+      "sourceProjectId": {
+        "label": "Project source id"
+      },
+      "sourceMaintenanceOccurrenceId": {
+        "label": "Maintenance occurrence source id"
+      },
+      "photos": {
+        "label": "Photos",
+        "copyCount": "{count, plural, one {1 existing photo will be copied when this entry is created.} other {# existing photos will be copied when this entry is created.}}"
+      },
+      "submitCreate": "Create entry",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "createdToast": "Logbook entry created",
+      "updatedToast": "Logbook entry updated",
+      "invalidField": "Check this field."
+    },
+    "deleteConfirm": {
+      "trigger": "Delete entry",
+      "title": "Delete logbook entry?",
+      "description": "“{title}” will be permanently deleted. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete entry",
+      "deleting": "Deleting…",
+      "deletedToast": "Logbook entry deleted"
+    }
   },
   "enums": {
     "projectStatus": {
