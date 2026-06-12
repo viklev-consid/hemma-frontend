@@ -161,6 +161,29 @@
         "description": "This project doesn't exist or you no longer have access."
       }
     },
+    "statusControl": {
+      "title": "Status",
+      "label": "Project status",
+      "hint": "Changing to Done records the completion date and prepares a logbook draft.",
+      "saving": "Saving status…",
+      "updatedToast": "Project status updated"
+    },
+    "budget": {
+      "title": "Budget snapshot",
+      "loading": "Loading budget…",
+      "estimate": "Estimate",
+      "linkedTotal": "Linked spend",
+      "remaining": "Remaining",
+      "transactionCount": "Transactions",
+      "unavailable": "Budget data is unavailable right now."
+    },
+    "suggestedHistory": {
+      "title": "Logbook draft ready",
+      "description": "“{title}” for {date} can be added to the logbook.",
+      "addCta": "Add to logbook",
+      "dismiss": "Dismiss",
+      "comingSoon": "The logbook create form lands in Phase 6; this draft is kept here for this page session only."
+    },
     "deleteConfirm": {
       "title": "Delete project?",
       "description": "“{name}” and its tasks, links, and attachments will be permanently deleted. This can't be undone.",

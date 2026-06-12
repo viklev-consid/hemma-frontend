@@ -5,13 +5,21 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { CheckCircle2Icon, PencilIcon, Trash2Icon } from "lucide-react";
 
+import type {
+  ProjectStatus,
+  SuggestedHistoryEntryResponse,
+} from "@/api/generated";
 import type { ProblemDetails } from "@/api/problems";
 import { handleProblem } from "@/api/problems";
 import {
+  changePropertyProjectStatusMutation,
   deletePropertyProjectMutation,
+  getPropertyProjectBudgetOptions,
+  getPropertyProjectBudgetQueryKey,
   getPropertyProjectOptions,
+  getPropertyProjectQueryKey,
   listPropertyProjectsQueryKey,
 } from "@/api/generated/@tanstack/react-query.gen";
 import { Money } from "@/components/economy/money";
@@ -30,6 +38,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Field, FieldContent, FieldLabel } from "@/components/ui/field";
 import {
   Dialog,
   DialogContent,
@@ -43,8 +52,16 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useHousehold } from "@/lib/household-context";
 import { formatDateOnly } from "@/lib/property/dates";
+import { PROJECT_STATUS_OPTIONS } from "@/lib/property/enums";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 
 function Section({
@@ -77,14 +94,55 @@ function Detail({
   );
 }
 
+function SuggestedHistoryPrompt({
+  draft,
+  onDismiss,
+}: {
+  draft: SuggestedHistoryEntryResponse;
+  onDismiss: () => void;
+}) {
+  const t = useTranslations("property.projects.suggestedHistory");
+
+  return (
+    <section className="grid gap-3 border border-dashed p-4">
+      <div className="flex items-start gap-3">
+        <CheckCircle2Icon className="mt-0.5 size-4 text-emerald-600" />
+        <div className="grid gap-1">
+          <h2 className="text-sm font-semibold">{t("title")}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t("description", {
+              title: draft.title,
+              date: formatDateOnly(draft.date),
+            })}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" disabled>
+          {t("addCta")}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDismiss}>
+          {t("dismiss")}
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">{t("comingSoon")}</p>
+    </section>
+  );
+}
+
 export function ProjectDetail({ projectId }: { projectId: string }) {
   const t = useTranslations("property.projects.detail");
   const td = useTranslations("property.projects.deleteConfirm");
+  const ts = useTranslations("property.projects.statusControl");
+  const tb = useTranslations("property.projects.budget");
+  const te = useTranslations("property.enums.projectStatus");
   const { householdId, slug } = useHousehold();
   const canWrite = useCanWriteProperty(householdId);
   const queryClient = useQueryClient();
   const { push } = useRouter();
   const [editOpen, setEditOpen] = useState(false);
+  const [suggestedHistoryDraft, setSuggestedHistoryDraft] =
+    useState<SuggestedHistoryEntryResponse | null>(null);
 
   const {
     data: project,
@@ -92,6 +150,13 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
     isError,
   } = useQuery(
     getPropertyProjectOptions({
+      path: { projectId },
+      query: { householdId },
+    }),
+  );
+
+  const { data: budget, isLoading: isBudgetLoading } = useQuery(
+    getPropertyProjectBudgetOptions({
       path: { projectId },
       query: { householdId },
     }),
@@ -105,6 +170,32 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       });
       toast.success(td("deletedToast"));
       push(`/app/h/${slug}/property/projects`);
+    },
+    onError: (error) => handleProblem(error as unknown as ProblemDetails),
+  });
+
+  const statusMutation = useMutation({
+    ...changePropertyProjectStatusMutation(),
+    onSuccess: async (response) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: listPropertyProjectsQueryKey({ query: { householdId } }),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: getPropertyProjectQueryKey({
+            path: { projectId },
+            query: { householdId },
+          }),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: getPropertyProjectBudgetQueryKey({
+            path: { projectId },
+            query: { householdId },
+          }),
+        }),
+      ]);
+      setSuggestedHistoryDraft(response.suggestedHistoryEntry);
+      toast.success(ts("updatedToast"));
     },
     onError: (error) => handleProblem(error as unknown as ProblemDetails),
   });
@@ -226,6 +317,71 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
           </Detail>
         ) : null}
       </dl>
+
+      {suggestedHistoryDraft ? (
+        <SuggestedHistoryPrompt
+          draft={suggestedHistoryDraft}
+          onDismiss={() => setSuggestedHistoryDraft(null)}
+        />
+      ) : null}
+
+      {canWrite ? (
+        <Section title={ts("title")}>
+          <Field>
+            <FieldLabel htmlFor="project-status">{ts("label")}</FieldLabel>
+            <FieldContent>
+              <Select
+                value={project.status}
+                onValueChange={(status) => {
+                  if (!status || status === project.status) return;
+                  statusMutation.mutate({
+                    path: { projectId },
+                    body: { householdId, status: status as ProjectStatus },
+                  });
+                }}
+                disabled={statusMutation.isPending}
+              >
+                <SelectTrigger id="project-status" className="w-full sm:w-64">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROJECT_STATUS_OPTIONS.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {te(status)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FieldContent>
+          </Field>
+          <p className="text-xs text-muted-foreground">
+            {statusMutation.isPending ? ts("saving") : ts("hint")}
+          </p>
+        </Section>
+      ) : null}
+
+      <Section title={tb("title")}>
+        {isBudgetLoading ? (
+          <div className="text-sm text-muted-foreground">{tb("loading")}</div>
+        ) : budget ? (
+          <dl className="grid gap-4 sm:grid-cols-4">
+            <Detail label={tb("estimate")}>
+              {budget.estimate ? <Money value={budget.estimate} /> : "—"}
+            </Detail>
+            <Detail label={tb("linkedTotal")}>
+              <Money value={budget.linkedTotal} />
+            </Detail>
+            <Detail label={tb("remaining")}>
+              {budget.remaining ? <Money value={budget.remaining} /> : "—"}
+            </Detail>
+            <Detail label={tb("transactionCount")}>
+              {budget.transactionCount}
+            </Detail>
+          </dl>
+        ) : (
+          <p className="text-sm text-muted-foreground">{tb("unavailable")}</p>
+        )}
+      </Section>
 
       <Section title={t("notes")}>
         <p className="text-sm whitespace-pre-wrap text-muted-foreground">
