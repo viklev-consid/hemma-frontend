@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useReducer, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -203,21 +203,21 @@ export function MaintenancePage() {
     useState<SuggestedHistoryEntryResponse | null>(null);
 
   const horizon = Math.max(1, Number.parseInt(horizonDays, 10) || 30);
-  const plansQuery = useQuery(
+  const { data: plansData, isLoading: plansLoading } = useQuery(
     listPropertyMaintenancePlansOptions({
       query: { householdId, activeOnly },
     }),
   );
-  const occurrencesQuery = useQuery(
+  const { data: occurrencesData, isLoading: occurrencesLoading } = useQuery(
     listPropertyUpcomingMaintenanceOccurrencesOptions({
       query: { householdId, horizonDays: horizon },
     }),
   );
 
-  const plans = plansQuery.data?.plans ?? [];
+  const plans = plansData?.plans ?? [];
   const occurrenceGroups = useMemo(
-    () => groupOccurrencesByDueDate(occurrencesQuery.data?.occurrences ?? []),
-    [occurrencesQuery.data],
+    () => groupOccurrencesByDueDate(occurrencesData?.occurrences ?? []),
+    [occurrencesData],
   );
 
   return (
@@ -273,7 +273,7 @@ export function MaintenancePage() {
           </label>
         </div>
 
-        {plansQuery.isLoading ? (
+        {plansLoading ? (
           <p className="text-sm text-muted-foreground">{t("plans.loading")}</p>
         ) : plans.length === 0 ? (
           <Empty>
@@ -319,7 +319,7 @@ export function MaintenancePage() {
           </FieldContent>
         </Field>
 
-        {occurrencesQuery.isLoading ? (
+        {occurrencesLoading ? (
           <p className="text-sm text-muted-foreground">
             {t("occurrences.loading")}
           </p>
@@ -629,13 +629,7 @@ function MaintenancePlanForm({
   });
 
   return (
-    <form
-      className="grid gap-5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-    >
+    <div className="grid gap-5">
       <FieldGroup>
         <form.Field name="title">
           {(field) => (
@@ -789,7 +783,11 @@ function MaintenancePlanForm({
       <div className="flex gap-2">
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
-            <Button type="submit" disabled={isSubmitting || isPending}>
+            <Button
+              type="button"
+              disabled={isSubmitting || isPending}
+              onClick={() => void form.handleSubmit()}
+            >
               {isSubmitting || isPending
                 ? t("submitting")
                 : isEdit
@@ -802,8 +800,52 @@ function MaintenancePlanForm({
           {t("cancel")}
         </Button>
       </div>
-    </form>
+    </div>
   );
+}
+
+type OccurrenceDialogState = {
+  completeOpen: boolean;
+  skipOpen: boolean;
+  promoteOpen: boolean;
+  notes: string;
+  fieldErrors: Record<string, string>;
+};
+
+const OCCURRENCE_DIALOG_INITIAL_STATE: OccurrenceDialogState = {
+  completeOpen: false,
+  skipOpen: false,
+  promoteOpen: false,
+  notes: "",
+  fieldErrors: {},
+};
+
+type OccurrenceDialogAction =
+  | { type: "openComplete"; open: boolean }
+  | { type: "openSkip"; open: boolean }
+  | { type: "openPromote"; open: boolean }
+  | { type: "notes"; notes: string }
+  | { type: "fieldErrors"; fieldErrors: Record<string, string> }
+  | { type: "resetNotesAndDialogs" };
+
+function occurrenceDialogReducer(
+  state: OccurrenceDialogState,
+  action: OccurrenceDialogAction,
+): OccurrenceDialogState {
+  switch (action.type) {
+    case "openComplete":
+      return { ...state, completeOpen: action.open };
+    case "openSkip":
+      return { ...state, skipOpen: action.open };
+    case "openPromote":
+      return { ...state, promoteOpen: action.open };
+    case "notes":
+      return { ...state, notes: action.notes };
+    case "fieldErrors":
+      return { ...state, fieldErrors: action.fieldErrors };
+    case "resetNotesAndDialogs":
+      return { ...state, completeOpen: false, skipOpen: false, notes: "" };
+  }
 }
 
 function OccurrenceRow({
@@ -823,11 +865,10 @@ function OccurrenceRow({
   const queryClient = useQueryClient();
   const { householdId } = useHousehold();
   const { push } = useRouter();
-  const [completeOpen, setCompleteOpen] = useState(false);
-  const [skipOpen, setSkipOpen] = useState(false);
-  const [promoteOpen, setPromoteOpen] = useState(false);
-  const [notes, setNotes] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [dialogState, dispatchDialog] = useReducer(
+    occurrenceDialogReducer,
+    OCCURRENCE_DIALOG_INITIAL_STATE,
+  );
 
   const invalidateOccurrences = async () => {
     await queryClient.invalidateQueries({
@@ -849,8 +890,7 @@ function OccurrenceRow({
             })
           : t("completedToast"),
       );
-      setCompleteOpen(false);
-      setNotes("");
+      dispatchDialog({ type: "resetNotesAndDialogs" });
     },
     onError: (error) => handleProblem(error as unknown as ProblemDetails),
   });
@@ -866,8 +906,7 @@ function OccurrenceRow({
             })
           : t("skippedToast"),
       );
-      setSkipOpen(false);
-      setNotes("");
+      dispatchDialog({ type: "resetNotesAndDialogs" });
     },
     onError: (error) => handleProblem(error as unknown as ProblemDetails),
   });
@@ -890,7 +929,7 @@ function OccurrenceRow({
       const problem = error as unknown as ProblemDetails;
       const errors = mapProblemToFieldErrors(problem);
       if (Object.keys(errors).length > 0) {
-        setFieldErrors(errors);
+        dispatchDialog({ type: "fieldErrors", fieldErrors: errors });
         return;
       }
       handleProblem(problem);
@@ -900,7 +939,7 @@ function OccurrenceRow({
   const submitComplete = () => {
     const parsed = zCompleteOccurrenceRequest.safeParse({
       householdId,
-      notes: notes.trim() || null,
+      notes: dialogState.notes.trim() || null,
     });
     if (!parsed.success) return;
     completeMutation.mutate({
@@ -912,7 +951,7 @@ function OccurrenceRow({
   const submitSkip = () => {
     const parsed = zSkipOccurrenceRequest.safeParse({
       householdId,
-      notes: notes.trim() || null,
+      notes: dialogState.notes.trim() || null,
     });
     if (!parsed.success) return;
     skipMutation.mutate({
@@ -938,19 +977,27 @@ function OccurrenceRow({
             <Button
               size="sm"
               variant="outline"
-              onClick={() => setCompleteOpen(true)}
+              onClick={() =>
+                dispatchDialog({ type: "openComplete", open: true })
+              }
             >
               <CheckCircle2Icon />
               {t("complete")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setSkipOpen(true)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => dispatchDialog({ type: "openSkip", open: true })}
+            >
               <XCircleIcon />
               {t("skip")}
             </Button>
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => setPromoteOpen(true)}
+              onClick={() =>
+                dispatchDialog({ type: "openPromote", open: true })
+              }
             >
               <WrenchIcon />
               {t("promote")}
@@ -959,39 +1006,50 @@ function OccurrenceRow({
         ) : null}
       </div>
 
-      <Dialog open={completeOpen} onOpenChange={setCompleteOpen}>
+      <Dialog
+        open={dialogState.completeOpen}
+        onOpenChange={(open) => dispatchDialog({ type: "openComplete", open })}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t("completeTitle")}</DialogTitle>
           </DialogHeader>
           <NotesDialogBody
-            notes={notes}
+            notes={dialogState.notes}
             pending={completeMutation.isPending}
             submitLabel={t("complete")}
-            onNotesChange={setNotes}
-            onCancel={() => setCompleteOpen(false)}
+            onNotesChange={(notes) => dispatchDialog({ type: "notes", notes })}
+            onCancel={() =>
+              dispatchDialog({ type: "openComplete", open: false })
+            }
             onSubmit={submitComplete}
           />
         </DialogContent>
       </Dialog>
 
-      <Dialog open={skipOpen} onOpenChange={setSkipOpen}>
+      <Dialog
+        open={dialogState.skipOpen}
+        onOpenChange={(open) => dispatchDialog({ type: "openSkip", open })}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t("skipTitle")}</DialogTitle>
           </DialogHeader>
           <NotesDialogBody
-            notes={notes}
+            notes={dialogState.notes}
             pending={skipMutation.isPending}
             submitLabel={t("skip")}
-            onNotesChange={setNotes}
-            onCancel={() => setSkipOpen(false)}
+            onNotesChange={(notes) => dispatchDialog({ type: "notes", notes })}
+            onCancel={() => dispatchDialog({ type: "openSkip", open: false })}
             onSubmit={submitSkip}
           />
         </DialogContent>
       </Dialog>
 
-      <Dialog open={promoteOpen} onOpenChange={setPromoteOpen}>
+      <Dialog
+        open={dialogState.promoteOpen}
+        onOpenChange={(open) => dispatchDialog({ type: "openPromote", open })}
+      >
         <DialogContent className="max-h-[min(90vh,48rem)] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{t("promoteTitle")}</DialogTitle>
@@ -999,9 +1057,11 @@ function OccurrenceRow({
           </DialogHeader>
           <PromoteOccurrenceForm
             occurrence={occurrence}
-            fieldErrors={fieldErrors}
+            fieldErrors={dialogState.fieldErrors}
             isPending={promoteMutation.isPending}
-            onCancel={() => setPromoteOpen(false)}
+            onCancel={() =>
+              dispatchDialog({ type: "openPromote", open: false })
+            }
             onSubmit={(body) =>
               promoteMutation.mutate({
                 path: { occurrenceId: occurrence.occurrenceId },
@@ -1056,6 +1116,50 @@ function NotesDialogBody({
   );
 }
 
+type PromoteDraftState = {
+  name?: string;
+  description: string;
+  status: ProjectStatus;
+  area?: string;
+  targetStartDate?: string;
+  targetEndDate: string;
+  budgetEstimate: string;
+  notes: string;
+  localErrors: Record<string, string>;
+};
+
+const PROMOTE_DRAFT_INITIAL_STATE: PromoteDraftState = {
+  description: "",
+  status: "Planning",
+  targetEndDate: "",
+  budgetEstimate: "",
+  notes: "",
+  localErrors: {},
+};
+
+type PromoteDraftAction =
+  | {
+      type: "field";
+      field: keyof Omit<PromoteDraftState, "localErrors">;
+      value: string;
+    }
+  | { type: "status"; status: ProjectStatus }
+  | { type: "localErrors"; localErrors: Record<string, string> };
+
+function promoteDraftReducer(
+  state: PromoteDraftState,
+  action: PromoteDraftAction,
+): PromoteDraftState {
+  switch (action.type) {
+    case "field":
+      return { ...state, [action.field]: action.value };
+    case "status":
+      return { ...state, status: action.status };
+    case "localErrors":
+      return { ...state, localErrors: action.localErrors };
+  }
+}
+
 function PromoteOccurrenceForm({
   occurrence,
   fieldErrors,
@@ -1082,45 +1186,54 @@ function PromoteOccurrenceForm({
   const t = useTranslations("property.maintenance.promoteForm");
   const ts = useTranslations("property.enums.projectStatus");
   const { householdId } = useHousehold();
-  const [name, setName] = useState(occurrence.planTitle);
-  const [description, setDescription] = useState("");
-  const [status, setStatus] = useState<ProjectStatus>("Planning");
-  const [area, setArea] = useState(occurrence.area ?? "");
-  const [targetStartDate, setTargetStartDate] = useState(occurrence.dueDate);
-  const [targetEndDate, setTargetEndDate] = useState("");
-  const [budgetEstimate, setBudgetEstimate] = useState("");
-  const [notes, setNotes] = useState("");
-  const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
+  const [draft, dispatchDraft] = useReducer(
+    promoteDraftReducer,
+    PROMOTE_DRAFT_INITIAL_STATE,
+  );
+  const name = draft.name ?? occurrence.planTitle;
+  const area = draft.area ?? occurrence.area ?? "";
+  const targetStartDate = draft.targetStartDate ?? occurrence.dueDate;
 
   const submit = () => {
-    setLocalErrors({});
+    dispatchDraft({ type: "localErrors", localErrors: {} });
     if (!name.trim()) {
-      setLocalErrors({ name: t("required") });
+      dispatchDraft({
+        type: "localErrors",
+        localErrors: { name: t("required") },
+      });
       return;
     }
-    if (budgetEstimate && !isValidMoneyAmount(budgetEstimate)) {
-      setLocalErrors({ budgetEstimate: t("invalidBudget") });
+    if (draft.budgetEstimate && !isValidMoneyAmount(draft.budgetEstimate)) {
+      dispatchDraft({
+        type: "localErrors",
+        localErrors: { budgetEstimate: t("invalidBudget") },
+      });
       return;
     }
     const parsed = zPromoteOccurrenceRequest.safeParse({
       householdId,
       name: name.trim(),
-      description: description.trim() || null,
-      status,
+      description: draft.description.trim() || null,
+      status: draft.status,
       area: area.trim() || null,
       targetStartDate: targetStartDate || null,
-      targetEndDate: targetEndDate || null,
-      budgetEstimate: budgetEstimate ? toMoneyRequest(budgetEstimate) : null,
-      notes: notes.trim() || null,
+      targetEndDate: draft.targetEndDate || null,
+      budgetEstimate: draft.budgetEstimate
+        ? toMoneyRequest(draft.budgetEstimate)
+        : null,
+      notes: draft.notes.trim() || null,
     });
     if (!parsed.success) {
-      setLocalErrors({ name: t("invalidField") });
+      dispatchDraft({
+        type: "localErrors",
+        localErrors: { name: t("invalidField") },
+      });
       return;
     }
     onSubmit(parsed.data);
   };
 
-  const errors = { ...fieldErrors, ...localErrors };
+  const errors = { ...fieldErrors, ...draft.localErrors };
 
   return (
     <div className="grid gap-5">
@@ -1132,7 +1245,13 @@ function PromoteOccurrenceForm({
               id="promote-name"
               maxLength={TITLE_MAX}
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) =>
+                dispatchDraft({
+                  type: "field",
+                  field: "name",
+                  value: event.target.value,
+                })
+              }
               aria-invalid={Boolean(errors.name)}
             />
             <FieldError>{errors.name}</FieldError>
@@ -1142,9 +1261,14 @@ function PromoteOccurrenceForm({
           <FieldLabel htmlFor="promote-status">{t("status.label")}</FieldLabel>
           <FieldContent>
             <Select
-              value={status}
+              value={draft.status}
               onValueChange={(value) => {
-                if (value) setStatus(value as ProjectStatus);
+                if (value) {
+                  dispatchDraft({
+                    type: "status",
+                    status: value as ProjectStatus,
+                  });
+                }
               }}
             >
               <SelectTrigger id="promote-status">
@@ -1167,7 +1291,13 @@ function PromoteOccurrenceForm({
               id="promote-area"
               maxLength={AREA_MAX}
               value={area}
-              onChange={(event) => setArea(event.target.value)}
+              onChange={(event) =>
+                dispatchDraft({
+                  type: "field",
+                  field: "area",
+                  value: event.target.value,
+                })
+              }
             />
           </FieldContent>
         </Field>
@@ -1179,8 +1309,14 @@ function PromoteOccurrenceForm({
             <Textarea
               id="promote-description"
               maxLength={DESCRIPTION_MAX}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              value={draft.description}
+              onChange={(event) =>
+                dispatchDraft({
+                  type: "field",
+                  field: "description",
+                  value: event.target.value,
+                })
+              }
             />
           </FieldContent>
         </Field>
@@ -1194,7 +1330,13 @@ function PromoteOccurrenceForm({
                 id="promote-start"
                 type="date"
                 value={targetStartDate}
-                onChange={(event) => setTargetStartDate(event.target.value)}
+                onChange={(event) =>
+                  dispatchDraft({
+                    type: "field",
+                    field: "targetStartDate",
+                    value: event.target.value,
+                  })
+                }
               />
             </FieldContent>
           </Field>
@@ -1206,8 +1348,14 @@ function PromoteOccurrenceForm({
               <Input
                 id="promote-end"
                 type="date"
-                value={targetEndDate}
-                onChange={(event) => setTargetEndDate(event.target.value)}
+                value={draft.targetEndDate}
+                onChange={(event) =>
+                  dispatchDraft({
+                    type: "field",
+                    field: "targetEndDate",
+                    value: event.target.value,
+                  })
+                }
               />
             </FieldContent>
           </Field>
@@ -1219,8 +1367,14 @@ function PromoteOccurrenceForm({
           <FieldContent>
             <MoneyInput
               id="promote-budget"
-              value={budgetEstimate}
-              onValueChange={setBudgetEstimate}
+              value={draft.budgetEstimate}
+              onValueChange={(value) =>
+                dispatchDraft({
+                  type: "field",
+                  field: "budgetEstimate",
+                  value,
+                })
+              }
               aria-invalid={Boolean(errors.budgetEstimate)}
             />
             <FieldError>{errors.budgetEstimate}</FieldError>
@@ -1232,8 +1386,14 @@ function PromoteOccurrenceForm({
             <Textarea
               id="promote-notes"
               maxLength={4000}
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
+              value={draft.notes}
+              onChange={(event) =>
+                dispatchDraft({
+                  type: "field",
+                  field: "notes",
+                  value: event.target.value,
+                })
+              }
             />
           </FieldContent>
         </Field>
