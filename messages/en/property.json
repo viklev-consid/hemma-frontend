@@ -195,7 +195,139 @@
   },
   "maintenance": {
     "title": "Maintenance",
-    "description": "Recurring maintenance plans and their upcoming occurrences."
+    "description": "Recurring maintenance plans and their upcoming occurrences.",
+    "new": "New plan",
+    "planStatus": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "Define recurring work and when the household should see it coming.",
+      "activeOnly": "Active plans only",
+      "loading": "Loading plans…",
+      "area": "Area",
+      "recurrence": "Recurrence",
+      "recurrenceValue": "Every {interval} {unit}",
+      "anchorDate": "Anchor date",
+      "leadTime": "Lead time",
+      "leadTimeValue": "{days} days",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "deactivate": "Deactivate",
+      "deactivating": "Deactivating…",
+      "deletedToast": "Maintenance plan deleted",
+      "deactivatedToast": "Maintenance plan deactivated",
+      "empty": {
+        "title": "No maintenance plans",
+        "description": "Create a plan to start scheduling recurring property work."
+      }
+    },
+    "form": {
+      "createTitle": "New maintenance plan",
+      "editTitle": "Edit maintenance plan",
+      "help": "Maintenance plans generate upcoming occurrences from their anchor date.",
+      "title": {
+        "label": "Title",
+        "placeholder": "e.g. Replace HVAC filter"
+      },
+      "area": {
+        "label": "Area",
+        "placeholder": "e.g. Utility room"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "What needs to be done?"
+      },
+      "recurrenceInterval": {
+        "label": "Interval"
+      },
+      "recurrenceUnit": {
+        "label": "Unit"
+      },
+      "anchorDate": {
+        "label": "Anchor date"
+      },
+      "leadTimeDays": {
+        "label": "Lead time days"
+      },
+      "submitCreate": "Create plan",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "createdToast": "Maintenance plan created",
+      "updatedToast": "Maintenance plan updated",
+      "required": "This field is required.",
+      "positiveNumber": "Enter a number greater than zero.",
+      "nonNegativeNumber": "Enter zero or a positive number.",
+      "invalidField": "Check this field."
+    },
+    "occurrences": {
+      "title": "Upcoming occurrences",
+      "description": "Review the roadmap and act on due maintenance.",
+      "horizon": "Horizon days",
+      "loading": "Loading occurrences…",
+      "noArea": "No area",
+      "complete": "Complete",
+      "skip": "Skip",
+      "promote": "Promote",
+      "completeTitle": "Complete occurrence",
+      "skipTitle": "Skip occurrence",
+      "promoteTitle": "Promote to project",
+      "promoteDescription": "Create a renovation project from this maintenance occurrence.",
+      "notes": "Notes",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "completedToast": "Occurrence completed",
+      "completedWithNext": "Occurrence completed. Next due {date}.",
+      "skippedToast": "Occurrence skipped",
+      "skippedWithNext": "Occurrence skipped. Next due {date}.",
+      "promotedToast": "Project created from occurrence",
+      "empty": {
+        "title": "No upcoming occurrences",
+        "description": "Nothing is scheduled in the current horizon."
+      }
+    },
+    "promoteForm": {
+      "name": {
+        "label": "Project name"
+      },
+      "status": {
+        "label": "Status"
+      },
+      "area": {
+        "label": "Area"
+      },
+      "description": {
+        "label": "Description"
+      },
+      "targetStart": {
+        "label": "Target start"
+      },
+      "targetEnd": {
+        "label": "Target end"
+      },
+      "budgetEstimate": {
+        "label": "Budget estimate"
+      },
+      "notes": {
+        "label": "Notes"
+      },
+      "submit": "Create project",
+      "saving": "Creating…",
+      "cancel": "Cancel",
+      "required": "This field is required.",
+      "invalidBudget": "Enter a valid amount.",
+      "invalidField": "Check this field."
+    },
+    "suggestedHistory": {
+      "title": "Logbook draft ready",
+      "description": "“{title}” for {date} can be added to the logbook.",
+      "addCta": "Add to logbook",
+      "dismiss": "Dismiss",
+      "comingSoon": "The logbook create form lands in Phase 6; this draft is kept here for this page session only."
+    }
   },
   "logbook": {
     "title": "Logbook",
