@@ -163,6 +163,8 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
   const queryClient = useQueryClient();
   const { push } = useRouter();
   const [editOpen, setEditOpen] = useState(false);
+  const [pendingDoneStatus, setPendingDoneStatus] =
+    useState<ProjectStatus | null>(null);
   const [suggestedHistoryDraft, setSuggestedHistoryDraft] =
     useState<SuggestedHistoryEntryResponse | null>(null);
 
@@ -217,6 +219,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         }),
       ]);
       setSuggestedHistoryDraft(response.suggestedHistoryEntry);
+      setPendingDoneStatus(null);
       toast.success(ts("updatedToast"));
     },
     onError: (error) => handleProblem(error as unknown as ProblemDetails),
@@ -240,6 +243,16 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
   }
 
   const hasDates = project.targetStartDate || project.targetEndDate;
+  const unfinishedTasks = project.tasks.filter(
+    (task) => task.status !== "Done",
+  );
+
+  const changeStatus = (status: ProjectStatus) => {
+    statusMutation.mutate({
+      path: { projectId },
+      body: { householdId, status },
+    });
+  };
 
   return (
     <div className="grid gap-6">
@@ -350,6 +363,36 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
 
       {canWrite ? (
         <Section title={ts("title")}>
+          <AlertDialog
+            open={pendingDoneStatus === "Done"}
+            onOpenChange={(open) => {
+              if (!open) setPendingDoneStatus(null);
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{ts("doneGate.title")}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {ts("doneGate.description", {
+                    name: project.name,
+                    count: unfinishedTasks.length,
+                  })}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{ts("doneGate.cancel")}</AlertDialogCancel>
+                <Button
+                  type="button"
+                  disabled={statusMutation.isPending}
+                  onClick={() => changeStatus("Done")}
+                >
+                  {statusMutation.isPending
+                    ? ts("saving")
+                    : ts("doneGate.confirm")}
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Field>
             <FieldLabel htmlFor="project-status">{ts("label")}</FieldLabel>
             <FieldContent>
@@ -357,10 +400,12 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
                 value={project.status}
                 onValueChange={(status) => {
                   if (!status || status === project.status) return;
-                  statusMutation.mutate({
-                    path: { projectId },
-                    body: { householdId, status: status as ProjectStatus },
-                  });
+                  const nextStatus = status as ProjectStatus;
+                  if (nextStatus === "Done" && unfinishedTasks.length > 0) {
+                    setPendingDoneStatus(nextStatus);
+                    return;
+                  }
+                  changeStatus(nextStatus);
                 }}
                 disabled={statusMutation.isPending}
               >

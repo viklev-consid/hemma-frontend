@@ -166,7 +166,13 @@
       "label": "Project status",
       "hint": "Changing to Done records the completion date and prepares a logbook draft.",
       "saving": "Saving status…",
-      "updatedToast": "Project status updated"
+      "updatedToast": "Project status updated",
+      "doneGate": {
+        "title": "Complete project with unfinished tasks?",
+        "description": "“{name}” has {count, plural, one {1 unfinished task} other {# unfinished tasks}}. Are you sure you want to change its status to Done?",
+        "cancel": "Review tasks",
+        "confirm": "Mark as done"
+      }
     },
     "budget": {
       "title": "Budget snapshot",
