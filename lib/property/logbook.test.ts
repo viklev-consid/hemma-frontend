@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  historyEntryValuesFromEntry,
+  historyEntryValuesFromSuggestion,
   historyPhotoContentUrl,
   normalizeHistorySourceFields,
   validateHistorySourceFields,
@@ -18,6 +20,35 @@ const base: HistoryEntryFormValues = {
 };
 
 describe("logbook helpers", () => {
+  it("normalizes backend money amounts to string form values", () => {
+    expect(
+      historyEntryValuesFromEntry({
+        historyEntryId: "history-id",
+        householdId: "household-id",
+        date: "2026-06-12",
+        title: "Paint hallway",
+        area: null,
+        cost: { amount: 123.45 as unknown as string, currency: "SEK" },
+        type: "Manual",
+        sourceProjectId: null,
+        sourceMaintenanceOccurrenceId: null,
+        photos: [],
+      }).cost,
+    ).toBe("123.45");
+    expect(
+      historyEntryValuesFromSuggestion({
+        date: "2026-06-12",
+        title: "Paint hallway",
+        area: null,
+        cost: { amount: "200.00", currency: "SEK" },
+        type: "Manual",
+        sourceProjectId: null,
+        sourceMaintenanceOccurrenceId: null,
+        photoRefs: [],
+      }).cost,
+    ).toBe("200.00");
+  });
+
   it("clears source ids for manual entries", () => {
     expect(
       normalizeHistorySourceFields({

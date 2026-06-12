@@ -27,6 +27,10 @@ export const EMPTY_HISTORY_ENTRY_VALUES: HistoryEntryFormValues = {
   sourceMaintenanceOccurrenceId: "",
 };
 
+function moneyAmountInput(value: number | string | undefined): string {
+  return value == null ? "" : String(value);
+}
+
 export function historyEntryValuesFromSuggestion(
   suggestion: SuggestedHistoryEntryResponse,
 ): HistoryEntryFormValues {
@@ -34,7 +38,7 @@ export function historyEntryValuesFromSuggestion(
     date: suggestion.date,
     title: suggestion.title,
     area: suggestion.area ?? "",
-    cost: suggestion.cost?.amount ?? "",
+    cost: moneyAmountInput(suggestion.cost?.amount),
     type: suggestion.type,
     sourceProjectId: suggestion.sourceProjectId ?? "",
     sourceMaintenanceOccurrenceId:
@@ -49,7 +53,7 @@ export function historyEntryValuesFromEntry(
     date: entry.date,
     title: entry.title,
     area: entry.area ?? "",
-    cost: entry.cost?.amount ?? "",
+    cost: moneyAmountInput(entry.cost?.amount),
     type: entry.type,
     sourceProjectId: entry.sourceProjectId ?? "",
     sourceMaintenanceOccurrenceId: entry.sourceMaintenanceOccurrenceId ?? "",
