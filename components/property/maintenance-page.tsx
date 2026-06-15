@@ -104,6 +104,12 @@ import {
 import { groupOccurrencesByReminderDate } from "@/lib/property/maintenance";
 import { maintenanceFilterParsers } from "@/lib/property/maintenance-filters";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
+import {
+  FOCUS_RING_CLASS,
+  focusElementId,
+  useFocusTarget,
+} from "@/lib/property/use-focus-target";
+import { cn } from "@/lib/utils";
 
 const TITLE_MAX = 160;
 const DESCRIPTION_MAX = 2000;
@@ -255,6 +261,17 @@ export function MaintenancePage() {
     [occurrencesData],
   );
 
+  // Deep-link focus (§ Phase 12): a notification can target a plan or an
+  // occurrence; scroll to and flash the row once its list has loaded.
+  const { highlightedId: highlightedPlan } = useFocusTarget(
+    "plan",
+    !plansLoading,
+  );
+  const { highlightedId: highlightedOccurrence } = useFocusTarget(
+    "occurrence",
+    !occurrencesLoading,
+  );
+
   return (
     <div className="grid gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -343,6 +360,7 @@ export function MaintenancePage() {
                 activeOnly={activeOnly}
                 horizonDays={horizon}
                 canWrite={canWrite}
+                highlighted={highlightedPlan === plan.planId}
               />
             ))}
           </ul>
@@ -399,6 +417,9 @@ export function MaintenancePage() {
                       horizonDays={horizon}
                       householdSlug={slug}
                       canWrite={canWrite}
+                      highlighted={
+                        highlightedOccurrence === occurrence.occurrenceId
+                      }
                       onSuggestedHistory={setSuggestedHistoryDraft}
                     />
                   ))}
@@ -417,11 +438,13 @@ function MaintenancePlanCard({
   activeOnly,
   horizonDays,
   canWrite,
+  highlighted,
 }: {
   plan: MaintenancePlanResponse;
   activeOnly: boolean;
   horizonDays: number;
   canWrite: boolean;
+  highlighted: boolean;
 }) {
   const t = useTranslations("property.maintenance.plans");
   const tf = useTranslations("property.maintenance.form");
@@ -464,7 +487,10 @@ function MaintenancePlanCard({
   });
 
   return (
-    <li className="grid gap-3 border p-4">
+    <li
+      id={focusElementId("plan", plan.planId)}
+      className={cn("grid gap-3 border p-4", highlighted && FOCUS_RING_CLASS)}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -941,12 +967,14 @@ function OccurrenceRow({
   horizonDays,
   householdSlug,
   canWrite,
+  highlighted,
   onSuggestedHistory,
 }: {
   occurrence: UpcomingOccurrenceItem;
   horizonDays: number;
   householdSlug: string;
   canWrite: boolean;
+  highlighted: boolean;
   onSuggestedHistory: (draft: SuggestedHistoryEntryResponse | null) => void;
 }) {
   const t = useTranslations("property.maintenance.occurrences");
@@ -1107,7 +1135,10 @@ function OccurrenceRow({
   };
 
   return (
-    <li className="grid gap-3 border p-4">
+    <li
+      id={focusElementId("occurrence", occurrence.occurrenceId)}
+      className={cn("grid gap-3 border p-4", highlighted && FOCUS_RING_CLASS)}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <div className="flex flex-wrap items-center gap-2">

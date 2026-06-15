@@ -58,6 +58,12 @@ import { HISTORY_ENTRY_TYPE_OPTIONS } from "@/lib/property/enums";
 import { logbookFilterParsers } from "@/lib/property/logbook-filters";
 import { historyPhotoContentUrl } from "@/lib/property/logbook";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
+import {
+  FOCUS_RING_CLASS,
+  focusElementId,
+  useFocusTarget,
+} from "@/lib/property/use-focus-target";
+import { cn } from "@/lib/utils";
 
 const ALL = "__all__";
 
@@ -92,7 +98,7 @@ function SourceLink({
     return (
       <Link
         className="text-xs text-primary underline-offset-4 hover:underline"
-        href={`/app/h/${slug}/property/maintenance`}
+        href={`/app/h/${slug}/property/maintenance?occurrence=${encodeURIComponent(entry.sourceMaintenanceOccurrenceId)}`}
       >
         {t("source.maintenance")}
       </Link>
@@ -231,6 +237,10 @@ export function LogbookPage() {
   const { data, isLoading } = useQuery(listPropertyHistoryOptions({ query }));
   const entries = data?.entries ?? [];
 
+  // Deep-link focus (§ Phase 12): a notification can target a history entry;
+  // scroll to and flash it once the list has loaded.
+  const { highlightedId } = useFocusTarget("entry", !isLoading);
+
   return (
     <div className="grid gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -358,7 +368,11 @@ export function LogbookPage() {
           {entries.map((entry) => (
             <article
               key={entry.historyEntryId}
-              className="grid gap-3 border p-4"
+              id={focusElementId("entry", entry.historyEntryId)}
+              className={cn(
+                "grid gap-3 border p-4",
+                highlightedId === entry.historyEntryId && FOCUS_RING_CLASS,
+              )}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="grid gap-1">
