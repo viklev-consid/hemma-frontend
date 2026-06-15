@@ -10,6 +10,8 @@ import { listPropertyProjectsOptions } from "@/api/generated/@tanstack/react-que
 import { Money } from "@/components/economy/money";
 import { AreaPicker } from "@/components/property/area-picker";
 import { OverdueBadge } from "@/components/property/overdue-badge";
+import { TagChips } from "@/components/property/tag-chips";
+import { TagFilter } from "@/components/property/tag-filter";
 import { ProjectListSkeleton } from "@/components/property/property-skeletons";
 import { ProjectPriorityBadge } from "@/components/property/projects/project-priority-badge";
 import { ProjectStatusBadge } from "@/components/property/projects/project-status-badge";
@@ -48,8 +50,12 @@ export function ProjectsListPage() {
 
   const [filters, setFilters] = useQueryStates(projectFilterParsers);
   const areaId = filters.areaId?.trim() ? filters.areaId.trim() : undefined;
+  const tagIds = filters.tagIds.length > 0 ? filters.tagIds : undefined;
   const hasFilters =
-    Boolean(filters.status) || Boolean(filters.priority) || Boolean(areaId);
+    Boolean(filters.status) ||
+    Boolean(filters.priority) ||
+    Boolean(areaId) ||
+    Boolean(tagIds);
 
   const { data, isLoading } = useQuery(
     listPropertyProjectsOptions({
@@ -58,6 +64,7 @@ export function ProjectsListPage() {
         status: filters.status ?? undefined,
         priority: filters.priority ?? undefined,
         areaId,
+        tagIds,
       },
     }),
   );
@@ -82,7 +89,7 @@ export function ProjectsListPage() {
         ) : null}
       </div>
 
-      <div className="grid gap-3 border p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+      <div className="grid gap-3 border p-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:items-end">
         <Field>
           <FieldLabel htmlFor="project-status-filter">
             {t("filters.status")}
@@ -154,11 +161,27 @@ export function ProjectsListPage() {
           />
         </Field>
 
+        <Field>
+          <FieldLabel htmlFor="project-tags-filter">
+            {t("filters.tags")}
+          </FieldLabel>
+          <TagFilter
+            id="project-tags-filter"
+            value={filters.tagIds}
+            onValueChange={(next) => void setFilters({ tagIds: next })}
+          />
+        </Field>
+
         <Button
           variant="ghost"
           disabled={!hasFilters}
           onClick={() =>
-            void setFilters({ status: null, priority: null, areaId: null })
+            void setFilters({
+              status: null,
+              priority: null,
+              areaId: null,
+              tagIds: null,
+            })
           }
         >
           {t("filters.clear")}
@@ -215,6 +238,7 @@ export function ProjectsListPage() {
                       )}
                     </span>
                   </div>
+                  <TagChips tags={project.tags} />
                 </Link>
               </li>
             );

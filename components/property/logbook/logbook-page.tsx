@@ -20,6 +20,9 @@ import { Money } from "@/components/economy/money";
 import { AreaPicker } from "@/components/property/area-picker";
 import { HistoryEntryForm } from "@/components/property/logbook/history-entry-form";
 import { PropertyListSkeleton } from "@/components/property/property-skeletons";
+import { TagChips } from "@/components/property/tag-chips";
+import { TagFilter } from "@/components/property/tag-filter";
+import { TagPicker } from "@/components/property/tag-picker";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -205,15 +208,25 @@ export function LogbookPage() {
   const typeT = useTranslations("property.enums.historyType");
   const { householdId, slug } = useHousehold();
   const canWrite = useCanWriteProperty(householdId);
+  const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<HistoryEntryResponse | null>(null);
   const [filters, setFilters] = useQueryStates(logbookFilterParsers);
+
+  const invalidateHistory = () =>
+    queryClient.invalidateQueries({
+      queryKey: listPropertyHistoryQueryKey({ query: { householdId } }).slice(
+        0,
+        1,
+      ),
+    });
 
   const query = {
     householdId,
     year: filters.year ?? undefined,
     areaId: filters.areaId?.trim() || undefined,
     type: filters.type ?? undefined,
+    tagIds: filters.tagIds.length > 0 ? filters.tagIds : undefined,
   };
   const { data, isLoading } = useQuery(listPropertyHistoryOptions({ query }));
   const entries = data?.entries ?? [];
@@ -269,7 +282,7 @@ export function LogbookPage() {
         </DialogContent>
       </Dialog>
 
-      <div className="grid gap-3 border p-3 sm:grid-cols-3">
+      <div className="grid gap-3 border p-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-2">
           <Label htmlFor="logbook-year">{t("filters.year")}</Label>
           <Input
@@ -322,6 +335,14 @@ export function LogbookPage() {
               ))}
             </SelectContent>
           </Select>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="logbook-tags">{t("filters.tags")}</Label>
+          <TagFilter
+            id="logbook-tags"
+            value={filters.tagIds}
+            onValueChange={(next) => void setFilters({ tagIds: next })}
+          />
         </div>
       </div>
 
@@ -379,6 +400,15 @@ export function LogbookPage() {
                 <SourceLink entry={entry} slug={slug} />
               </div>
               <PhotoGrid entry={entry} householdId={householdId} />
+              <TagChips tags={entry.tags} />
+              {canWrite ? (
+                <TagPicker
+                  targetType="HistoryEntry"
+                  targetId={entry.historyEntryId}
+                  selectedTags={entry.tags ?? []}
+                  onAssigned={invalidateHistory}
+                />
+              ) : null}
             </article>
           ))}
         </div>

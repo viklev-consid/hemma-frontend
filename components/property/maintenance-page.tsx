@@ -15,6 +15,7 @@ import {
   XCircleIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useQueryStates } from "nuqs";
 import { toast } from "sonner";
 
 import type {
@@ -57,6 +58,9 @@ import {
 import { MoneyInput } from "@/components/economy/money";
 import { AreaPicker } from "@/components/property/area-picker";
 import { OverdueBadge } from "@/components/property/overdue-badge";
+import { TagChips } from "@/components/property/tag-chips";
+import { TagFilter } from "@/components/property/tag-filter";
+import { TagPicker } from "@/components/property/tag-picker";
 import { HistoryEntryForm } from "@/components/property/logbook/history-entry-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -98,6 +102,7 @@ import {
   PROJECT_STATUS_OPTIONS,
 } from "@/lib/property/enums";
 import { groupOccurrencesByReminderDate } from "@/lib/property/maintenance";
+import { maintenanceFilterParsers } from "@/lib/property/maintenance-filters";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 
 const TITLE_MAX = 160;
@@ -229,11 +234,13 @@ export function MaintenancePage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [suggestedHistoryDraft, setSuggestedHistoryDraft] =
     useState<SuggestedHistoryEntryResponse | null>(null);
+  const [filters, setFilters] = useQueryStates(maintenanceFilterParsers);
+  const tagIds = filters.tagIds.length > 0 ? filters.tagIds : undefined;
 
   const horizon = Math.max(1, Number.parseInt(horizonDays, 10) || 30);
   const { data: plansData, isLoading: plansLoading } = useQuery(
     listPropertyMaintenancePlansOptions({
-      query: { householdId, activeOnly },
+      query: { householdId, activeOnly, tagIds },
     }),
   );
   const { data: occurrencesData, isLoading: occurrencesLoading } = useQuery(
@@ -287,19 +294,33 @@ export function MaintenancePage() {
       ) : null}
 
       <Section title={t("plans.title")} description={t("plans.description")}>
-        <div className="flex items-center gap-2">
-          <Switch
-            id="active-only"
-            size="sm"
-            checked={activeOnly}
-            onCheckedChange={(checked) => setActiveOnly(checked === true)}
-          />
-          <label
-            htmlFor="active-only"
-            className="text-xs text-muted-foreground"
-          >
-            {t("plans.activeOnly")}
-          </label>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2">
+            <Switch
+              id="active-only"
+              size="sm"
+              checked={activeOnly}
+              onCheckedChange={(checked) => setActiveOnly(checked === true)}
+            />
+            <label
+              htmlFor="active-only"
+              className="text-xs text-muted-foreground"
+            >
+              {t("plans.activeOnly")}
+            </label>
+          </div>
+          <Field className="w-full max-w-xs">
+            <FieldLabel htmlFor="maintenance-tags-filter">
+              {t("plans.tagsFilter")}
+            </FieldLabel>
+            <FieldContent>
+              <TagFilter
+                id="maintenance-tags-filter"
+                value={filters.tagIds}
+                onValueChange={(next) => void setFilters({ tagIds: next })}
+              />
+            </FieldContent>
+          </Field>
         </div>
 
         {plansLoading ? (
@@ -517,6 +538,18 @@ function MaintenancePlanCard({
           {t("leadTimeValue", { days: plan.leadTimeDays })}
         </Detail>
       </dl>
+
+      <div className="grid gap-2">
+        <TagChips tags={plan.tags} />
+        {canWrite ? (
+          <TagPicker
+            targetType="MaintenancePlan"
+            targetId={plan.planId}
+            selectedTags={plan.tags ?? []}
+            onAssigned={invalidate}
+          />
+        ) : null}
+      </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="max-h-[min(90vh,48rem)] overflow-y-auto sm:max-w-xl">
@@ -1161,6 +1194,18 @@ function OccurrenceRow({
               {t("promote")}
             </Button>
           </div>
+        ) : null}
+      </div>
+
+      <div className="grid gap-2">
+        <TagChips tags={occurrence.tags} />
+        {canWrite ? (
+          <TagPicker
+            targetType="MaintenanceOccurrence"
+            targetId={occurrence.occurrenceId}
+            selectedTags={occurrence.tags ?? []}
+            onAssigned={invalidateOccurrences}
+          />
         ) : null}
       </div>
 

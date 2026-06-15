@@ -563,6 +563,7 @@
     },
     "picker": {
       "placeholder": "Add tags",
+      "filterPlaceholder": "All tags",
       "search": "Search tags…",
       "empty": "No tags found.",
       "savedToast": "Tags updated."

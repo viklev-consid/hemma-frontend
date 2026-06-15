@@ -30,6 +30,8 @@ import { ProjectNestedCollections } from "@/components/property/projects/project
 import { ProjectPriorityBadge } from "@/components/property/projects/project-priority-badge";
 import { ProjectStatusBadge } from "@/components/property/projects/project-status-badge";
 import { PropertyCardSkeleton } from "@/components/property/property-skeletons";
+import { TagChips } from "@/components/property/tag-chips";
+import { TagPicker } from "@/components/property/tag-picker";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -160,6 +162,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
   const ts = useTranslations("property.projects.statusControl");
   const tb = useTranslations("property.projects.budget");
   const te = useTranslations("property.enums.projectStatus");
+  const tt = useTranslations("property.tags");
   const { householdId, slug } = useHousehold();
   const canWrite = useCanWriteProperty(householdId);
   const queryClient = useQueryClient();
@@ -362,6 +365,25 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
           </Detail>
         ) : null}
       </dl>
+
+      <Section title={tt("section.title")}>
+        <TagChips tags={project.tags} />
+        {canWrite ? (
+          <TagPicker
+            targetType="Project"
+            targetId={projectId}
+            selectedTags={project.tags ?? []}
+            onAssigned={() =>
+              queryClient.invalidateQueries({
+                queryKey: getPropertyProjectQueryKey({
+                  path: { projectId },
+                  query: { householdId },
+                }),
+              })
+            }
+          />
+        ) : null}
+      </Section>
 
       {suggestedHistoryDraft ? (
         <SuggestedHistoryPrompt
