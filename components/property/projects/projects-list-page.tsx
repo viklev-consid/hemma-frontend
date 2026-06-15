@@ -9,7 +9,9 @@ import { PlusIcon } from "lucide-react";
 import { listPropertyProjectsOptions } from "@/api/generated/@tanstack/react-query.gen";
 import { Money } from "@/components/economy/money";
 import { AreaPicker } from "@/components/property/area-picker";
+import { OverdueBadge } from "@/components/property/overdue-badge";
 import { ProjectListSkeleton } from "@/components/property/property-skeletons";
+import { ProjectPriorityBadge } from "@/components/property/projects/project-priority-badge";
 import { ProjectStatusBadge } from "@/components/property/projects/project-status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -28,7 +30,10 @@ import {
 } from "@/components/ui/select";
 import { useHousehold } from "@/lib/household-context";
 import { formatDateOnly } from "@/lib/property/dates";
-import { PROJECT_STATUS_OPTIONS } from "@/lib/property/enums";
+import {
+  PROJECT_PRIORITY_OPTIONS,
+  PROJECT_STATUS_OPTIONS,
+} from "@/lib/property/enums";
 import { projectFilterParsers } from "@/lib/property/project-filters";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 
@@ -37,18 +42,21 @@ const ALL = "all";
 export function ProjectsListPage() {
   const t = useTranslations("property.projects");
   const te = useTranslations("property.enums.projectStatus");
+  const tp = useTranslations("property.enums.projectPriority");
   const { householdId, slug } = useHousehold();
   const canWrite = useCanWriteProperty(householdId);
 
   const [filters, setFilters] = useQueryStates(projectFilterParsers);
   const areaId = filters.areaId?.trim() ? filters.areaId.trim() : undefined;
-  const hasFilters = Boolean(filters.status) || Boolean(areaId);
+  const hasFilters =
+    Boolean(filters.status) || Boolean(filters.priority) || Boolean(areaId);
 
   const { data, isLoading } = useQuery(
     listPropertyProjectsOptions({
       query: {
         householdId,
         status: filters.status ?? undefined,
+        priority: filters.priority ?? undefined,
         areaId,
       },
     }),
@@ -74,7 +82,7 @@ export function ProjectsListPage() {
         ) : null}
       </div>
 
-      <div className="grid gap-3 border p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="grid gap-3 border p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
         <Field>
           <FieldLabel htmlFor="project-status-filter">
             {t("filters.status")}
@@ -105,6 +113,35 @@ export function ProjectsListPage() {
         </Field>
 
         <Field>
+          <FieldLabel htmlFor="project-priority-filter">
+            {t("filters.priority")}
+          </FieldLabel>
+          <Select
+            value={filters.priority ?? ALL}
+            onValueChange={(value) =>
+              void setFilters({
+                priority:
+                  value === ALL
+                    ? null
+                    : (value as (typeof PROJECT_PRIORITY_OPTIONS)[number]),
+              })
+            }
+          >
+            <SelectTrigger id="project-priority-filter" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("filters.all")}</SelectItem>
+              {PROJECT_PRIORITY_OPTIONS.map((priority) => (
+                <SelectItem key={priority} value={priority}>
+                  {tp(priority)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field>
           <FieldLabel htmlFor="project-area-filter">
             {t("filters.area")}
           </FieldLabel>
@@ -120,7 +157,9 @@ export function ProjectsListPage() {
         <Button
           variant="ghost"
           disabled={!hasFilters}
-          onClick={() => void setFilters({ status: null, areaId: null })}
+          onClick={() =>
+            void setFilters({ status: null, priority: null, areaId: null })
+          }
         >
           {t("filters.clear")}
         </Button>
@@ -156,7 +195,14 @@ export function ProjectsListPage() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-medium">{project.name}</span>
-                    <ProjectStatusBadge status={project.status} />
+                    <div className="flex items-center gap-2">
+                      <OverdueBadge
+                        isOverdue={project.isOverdue}
+                        daysOverdue={project.daysOverdue}
+                      />
+                      <ProjectPriorityBadge priority={project.priority} />
+                      <ProjectStatusBadge status={project.status} />
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span>{project.areaName ?? t("row.noArea")}</span>

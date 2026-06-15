@@ -45,7 +45,10 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { isValidMoneyAmount, toMoneyRequest } from "@/lib/economy/money";
 import { useHousehold } from "@/lib/household-context";
-import { PROJECT_STATUS_OPTIONS } from "@/lib/property/enums";
+import {
+  PROJECT_PRIORITY_OPTIONS,
+  PROJECT_STATUS_OPTIONS,
+} from "@/lib/property/enums";
 
 // Field limits (Property plan §1.11) — enforced in the UI; the backend returns
 // 422 for anything longer, mapped through the ProblemDetails handler.
@@ -67,6 +70,7 @@ export function ProjectForm({
 }: ProjectFormProps) {
   const t = useTranslations("property.projects.form");
   const te = useTranslations("property.enums.projectStatus");
+  const tp = useTranslations("property.enums.projectPriority");
   const queryClient = useQueryClient();
   const { householdId } = useHousehold();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -119,9 +123,8 @@ export function ProjectForm({
     defaultValues: {
       name: project?.name ?? "",
       status: (project?.status ?? "Planning") as ProjectStatus,
-      // Priority isn't editable here yet (its select lands in Phase 8); carry
-      // the existing value through and default to "Medium" so the required
-      // ProjectRequest.priority field is always sent.
+      // Defaults to "Medium" when unset so the required ProjectRequest.priority
+      // field is always sent.
       priority: (project?.priority ?? "Medium") as ProjectPriority,
       areaId: project?.areaId ?? null,
       description: project?.description ?? "",
@@ -240,6 +243,35 @@ export function ProjectForm({
                     {PROJECT_STATUS_OPTIONS.map((status) => (
                       <SelectItem key={status} value={status}>
                         {te(status)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FieldContent>
+            </Field>
+          )}
+        </form.Field>
+
+        <form.Field name="priority">
+          {(field) => (
+            <Field>
+              <FieldLabel htmlFor={field.name}>
+                {t("priority.label")}
+              </FieldLabel>
+              <FieldContent>
+                <Select
+                  value={field.state.value}
+                  onValueChange={(value) => {
+                    if (value) field.handleChange(value as ProjectPriority);
+                  }}
+                >
+                  <SelectTrigger id={field.name}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PROJECT_PRIORITY_OPTIONS.map((priority) => (
+                      <SelectItem key={priority} value={priority}>
+                        {tp(priority)}
                       </SelectItem>
                     ))}
                   </SelectContent>

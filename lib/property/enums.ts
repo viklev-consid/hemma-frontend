@@ -2,6 +2,7 @@ import type {
   HistoryEntryType,
   MaintenanceOccurrenceStatus,
   MaintenanceRecurrenceUnit,
+  ProjectPriority,
   ProjectStatus,
   ProjectTaskStatus,
 } from "@/api/generated";
@@ -9,6 +10,7 @@ import {
   zHistoryEntryType,
   zMaintenanceOccurrenceStatus,
   zMaintenanceRecurrenceUnit,
+  zProjectPriority,
   zProjectStatus,
   zProjectTaskStatus,
 } from "@/api/generated/zod.gen";
@@ -34,6 +36,8 @@ import {
 
 export const PROJECT_STATUS_OPTIONS: readonly ProjectStatus[] =
   zProjectStatus.options;
+export const PROJECT_PRIORITY_OPTIONS: readonly ProjectPriority[] =
+  zProjectPriority.options;
 export const PROJECT_TASK_STATUS_OPTIONS: readonly ProjectTaskStatus[] =
   zProjectTaskStatus.options;
 export const MAINTENANCE_RECURRENCE_UNIT_OPTIONS: readonly MaintenanceRecurrenceUnit[] =
@@ -56,6 +60,13 @@ export const PROJECT_STATUS_LABEL_KEY: Record<ProjectStatus, string> = {
   Active: "property.enums.projectStatus.Active",
   OnHold: "property.enums.projectStatus.OnHold",
   Done: "property.enums.projectStatus.Done",
+};
+
+export const PROJECT_PRIORITY_LABEL_KEY: Record<ProjectPriority, string> = {
+  Low: "property.enums.projectPriority.Low",
+  Medium: "property.enums.projectPriority.Medium",
+  High: "property.enums.projectPriority.High",
+  Critical: "property.enums.projectPriority.Critical",
 };
 
 export const PROJECT_TASK_STATUS_LABEL_KEY: Record<ProjectTaskStatus, string> =

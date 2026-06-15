@@ -16,6 +16,10 @@
       "description": "Something went wrong loading this household's property. Try again in a moment."
     }
   },
+  "overdue": {
+    "label": "Overdue",
+    "days": "{days, plural, one {1 day overdue} other {# days overdue}}"
+  },
   "projects": {
     "title": "Projects",
     "description": "Renovation and improvement projects for this household.",
@@ -31,6 +35,7 @@
     },
     "filters": {
       "status": "Status",
+      "priority": "Priority",
       "area": "Area",
       "areaPlaceholder": "Filter by area",
       "all": "All",
@@ -50,6 +55,9 @@
       },
       "status": {
         "label": "Status"
+      },
+      "priority": {
+        "label": "Priority"
       },
       "area": {
         "label": "Area",
@@ -86,6 +94,7 @@
       "edit": "Edit",
       "delete": "Delete",
       "area": "Area",
+      "priority": "Priority",
       "targetDates": "Target dates",
       "budgetEstimate": "Budget estimate",
       "completedAt": "Completed",
@@ -417,6 +426,12 @@
       "Active": "Active",
       "OnHold": "On hold",
       "Done": "Done"
+    },
+    "projectPriority": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
     },
     "taskStatus": {
       "Todo": "To do",

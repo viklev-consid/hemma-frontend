@@ -1,6 +1,6 @@
 import { parseAsString, parseAsStringLiteral } from "nuqs";
 
-import { PROJECT_STATUS_OPTIONS } from "./enums";
+import { PROJECT_PRIORITY_OPTIONS, PROJECT_STATUS_OPTIONS } from "./enums";
 
 /**
  * URL filter state for the projects list (mirrors the Economy `nuqs` filter
@@ -13,5 +13,6 @@ import { PROJECT_STATUS_OPTIONS } from "./enums";
  */
 export const projectFilterParsers = {
   status: parseAsStringLiteral(PROJECT_STATUS_OPTIONS),
+  priority: parseAsStringLiteral(PROJECT_PRIORITY_OPTIONS),
   areaId: parseAsString,
 } as const;

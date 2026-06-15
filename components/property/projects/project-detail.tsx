@@ -23,9 +23,11 @@ import {
   listPropertyProjectsQueryKey,
 } from "@/api/generated/@tanstack/react-query.gen";
 import { Money } from "@/components/economy/money";
+import { OverdueBadge } from "@/components/property/overdue-badge";
 import { HistoryEntryForm } from "@/components/property/logbook/history-entry-form";
 import { ProjectForm } from "@/components/property/projects/project-form";
 import { ProjectNestedCollections } from "@/components/property/projects/project-nested-collections";
+import { ProjectPriorityBadge } from "@/components/property/projects/project-priority-badge";
 import { ProjectStatusBadge } from "@/components/property/projects/project-status-badge";
 import { PropertyCardSkeleton } from "@/components/property/property-skeletons";
 import {
@@ -258,9 +260,14 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-2">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-lg font-semibold">{project.name}</h1>
             <ProjectStatusBadge status={project.status} />
+            <ProjectPriorityBadge priority={project.priority} />
+            <OverdueBadge
+              isOverdue={project.isOverdue}
+              daysOverdue={project.daysOverdue}
+            />
           </div>
           {project.description ? (
             <p className="max-w-prose text-sm text-muted-foreground">
@@ -331,6 +338,9 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
 
       <dl className="grid gap-4 border p-4 sm:grid-cols-2">
         <Detail label={t("area")}>{project.areaName ?? "—"}</Detail>
+        <Detail label={t("priority")}>
+          <ProjectPriorityBadge priority={project.priority} />
+        </Detail>
         <Detail label={t("targetDates")}>
           {hasDates
             ? t("dateRange", {

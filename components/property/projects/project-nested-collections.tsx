@@ -50,6 +50,7 @@ import {
   type ProblemDetails,
 } from "@/api/problems";
 import { Money, MoneyInput } from "@/components/economy/money";
+import { OverdueBadge } from "@/components/property/overdue-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Field,
@@ -286,6 +287,10 @@ function ProjectTaskRow({
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-sm">{task.title}</span>
           <span className="border px-2 py-0.5 text-xs">{te(task.status)}</span>
+          <OverdueBadge
+            isOverdue={task.isOverdue}
+            daysOverdue={task.daysOverdue}
+          />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>
