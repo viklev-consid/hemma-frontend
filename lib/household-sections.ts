@@ -27,6 +27,8 @@ export const PROPERTY_NAV_ITEMS = [
   { key: "maintenance", path: "maintenance" },
   { key: "issues", path: "issues" },
   { key: "logbook", path: "logbook" },
+  { key: "timeline", path: "timeline" },
+  { key: "activity", path: "activity" },
   { key: "areas", path: "areas" },
   { key: "tags", path: "tags" },
 ] as const;

@@ -7,7 +7,9 @@
       "issues": "Issues",
       "logbook": "Logbook",
       "areas": "Areas",
-      "tags": "Tags"
+      "tags": "Tags",
+      "timeline": "Timeline",
+      "activity": "Activity"
     },
     "noAccess": {
       "title": "No access to property",
@@ -723,5 +725,57 @@
       "empty": "No tags found.",
       "savedToast": "Tags updated."
     }
+  },
+  "activity": {
+    "title": "Activity",
+    "description": "Recent operational events across this household's property. Separate from the audit log.",
+    "empty": {
+      "title": "No recent activity",
+      "description": "Actions on projects, maintenance, issues and the logbook show up here."
+    },
+    "summary": {
+      "byVerb": "By action",
+      "byTargetType": "By type",
+      "empty": "No activity recorded yet."
+    },
+    "actor": {
+      "system": "System",
+      "member": "Member"
+    },
+    "targetType": {
+      "Project": "Project",
+      "MaintenancePlan": "Maintenance plan",
+      "MaintenanceOccurrence": "Maintenance occurrence",
+      "PropertyIssue": "Issue",
+      "HistoryEntry": "Logbook entry"
+    },
+    "filters": {
+      "targetType": "Type",
+      "all": "All"
+    },
+    "viewTarget": "View",
+    "verb": {}
+  },
+  "timeline": {
+    "title": "Timeline",
+    "description": "Your property's long-term memory — recorded work preserved over time.",
+    "filters": {
+      "year": "Year",
+      "area": "Area",
+      "type": "Type",
+      "tags": "Tags",
+      "all": "All"
+    },
+    "empty": {
+      "title": "Nothing on the timeline yet",
+      "description": "Logbook entries appear here as your property's history grows."
+    },
+    "list": {
+      "noCost": "No cost",
+      "photoCount": "{count, plural, one {1 photo} other {# photos}}"
+    },
+    "count": "{shown} of {total}",
+    "loadMore": "Load more",
+    "loading": "Loading…"
   }
 }

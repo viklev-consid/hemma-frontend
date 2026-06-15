@@ -86,7 +86,9 @@
       "issueDetail": "Issue | Hemma",
       "logbook": "Logbook | Hemma",
       "areas": "Areas | Hemma",
-      "tags": "Tags | Hemma"
+      "tags": "Tags | Hemma",
+      "activity": "Activity | Hemma",
+      "timeline": "Timeline | Hemma"
     }
   },
   "settings": {
