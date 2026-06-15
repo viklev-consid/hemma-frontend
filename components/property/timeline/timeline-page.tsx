@@ -86,19 +86,20 @@ export function TimelinePage() {
     limit: TIMELINE_PAGE_SIZE,
   };
 
-  const infinite = useInfiniteQuery({
-    ...listPropertyTimelineInfiniteOptions({ query }),
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      // Offset-based paging (§ Phase 11): advance by the number of items loaded
-      // so far while the backend reports more remain.
-      if (!lastPage.hasMore) return undefined;
-      return allPages.reduce((sum, page) => sum + page.items.length, 0);
-    },
-  });
+  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useInfiniteQuery({
+      ...listPropertyTimelineInfiniteOptions({ query }),
+      initialPageParam: 0,
+      getNextPageParam: (lastPage, allPages) => {
+        // Offset-based paging (§ Phase 11): advance by the number of items
+        // loaded so far while the backend reports more remain.
+        if (!lastPage.hasMore) return undefined;
+        return allPages.reduce((sum, page) => sum + page.items.length, 0);
+      },
+    });
 
-  const items = infinite.data?.pages.flatMap((page) => page.items) ?? [];
-  const totalCount = infinite.data?.pages[0]?.totalCount ?? items.length;
+  const items = data?.pages.flatMap((page) => page.items) ?? [];
+  const totalCount = data?.pages[0]?.totalCount ?? items.length;
 
   return (
     <div className="grid gap-5">
@@ -171,7 +172,7 @@ export function TimelinePage() {
         </div>
       </div>
 
-      {infinite.isLoading ? (
+      {isLoading ? (
         <PropertyListSkeleton />
       ) : items.length === 0 ? (
         <Empty>
@@ -190,15 +191,15 @@ export function TimelinePage() {
             <span className="text-xs text-muted-foreground">
               {t("count", { shown: items.length, total: totalCount })}
             </span>
-            {infinite.hasNextPage ? (
+            {hasNextPage ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={infinite.isFetchingNextPage}
-                onClick={() => void infinite.fetchNextPage()}
+                disabled={isFetchingNextPage}
+                onClick={() => void fetchNextPage()}
               >
-                {infinite.isFetchingNextPage ? t("loading") : t("loadMore")}
+                {isFetchingNextPage ? t("loading") : t("loadMore")}
               </Button>
             ) : null}
           </div>

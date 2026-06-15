@@ -30,7 +30,7 @@ type TagChipsProps = {
  * for a stable chip order.
  */
 export function TagChips({ tags, className }: TagChipsProps) {
-  const list = [...(tags ?? [])].sort((a, b) =>
+  const list = (tags ?? []).toSorted((a, b) =>
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
   if (list.length === 0) return null;

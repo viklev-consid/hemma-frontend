@@ -140,7 +140,7 @@ export function ActivityPage() {
     parseAsStringLiteral(PROPERTY_ACTIVITY_TARGET_TYPE_OPTIONS),
   );
 
-  const summary = useQuery(
+  const { data: summary } = useQuery(
     getPropertyActivitySummaryOptions({ query: { householdId } }),
   );
   const { data, isLoading } = useQuery(
@@ -164,12 +164,12 @@ export function ActivityPage() {
       <div className="grid gap-4">
         <SummaryTiles
           heading={summaryT("byVerb")}
-          counts={summary.data?.byVerb ?? []}
+          counts={summary?.byVerb ?? []}
           labelFor={humanizeVerb}
         />
         <SummaryTiles
           heading={summaryT("byTargetType")}
-          counts={summary.data?.byTargetType ?? []}
+          counts={summary?.byTargetType ?? []}
           labelFor={(key) =>
             PROPERTY_ACTIVITY_TARGET_TYPE_OPTIONS.includes(
               key as PropertyActivityTargetType,
