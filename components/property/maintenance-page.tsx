@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AlarmClockIcon,
+  BellOffIcon,
   CheckCircle2Icon,
   PencilIcon,
   PlusIcon,
@@ -25,6 +27,7 @@ import type {
   UpcomingOccurrenceItem,
 } from "@/api/generated";
 import {
+  clearPropertyMaintenanceOccurrenceSnoozeMutation,
   completePropertyMaintenanceOccurrenceMutation,
   createPropertyMaintenancePlanMutation,
   deactivatePropertyMaintenancePlanMutation,
@@ -36,6 +39,7 @@ import {
   listPropertyUpcomingMaintenanceOccurrencesQueryKey,
   promotePropertyMaintenanceOccurrenceMutation,
   skipPropertyMaintenanceOccurrenceMutation,
+  snoozePropertyMaintenanceOccurrenceMutation,
   updatePropertyMaintenancePlanMutation,
 } from "@/api/generated/@tanstack/react-query.gen";
 import {
@@ -43,6 +47,7 @@ import {
   zMaintenancePlanRequest,
   zPromoteOccurrenceRequest,
   zSkipOccurrenceRequest,
+  zSnoozeOccurrenceRequest,
 } from "@/api/generated/zod.gen";
 import {
   handleProblem,
@@ -51,6 +56,7 @@ import {
 } from "@/api/problems";
 import { MoneyInput } from "@/components/economy/money";
 import { AreaPicker } from "@/components/property/area-picker";
+import { OverdueBadge } from "@/components/property/overdue-badge";
 import { HistoryEntryForm } from "@/components/property/logbook/history-entry-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,12 +92,12 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { isValidMoneyAmount, toMoneyRequest } from "@/lib/economy/money";
 import { useHousehold } from "@/lib/household-context";
-import { formatDateOnly } from "@/lib/property/dates";
+import { formatDateOnly, todayDateOnly } from "@/lib/property/dates";
 import {
   MAINTENANCE_RECURRENCE_UNIT_OPTIONS,
   PROJECT_STATUS_OPTIONS,
 } from "@/lib/property/enums";
-import { groupOccurrencesByDueDate } from "@/lib/property/maintenance";
+import { groupOccurrencesByReminderDate } from "@/lib/property/maintenance";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 
 const TITLE_MAX = 160;
@@ -238,7 +244,7 @@ export function MaintenancePage() {
 
   const plans = plansData?.plans ?? [];
   const occurrenceGroups = useMemo(
-    () => groupOccurrencesByDueDate(occurrencesData?.occurrences ?? []),
+    () => groupOccurrencesByReminderDate(occurrencesData?.occurrences ?? []),
     [occurrencesData],
   );
 
@@ -358,9 +364,11 @@ export function MaintenancePage() {
         ) : (
           <div className="grid gap-4">
             {occurrenceGroups.map((group) => (
-              <div key={group.dueDate} className="grid gap-2">
+              <div key={group.reminderDate} className="grid gap-2">
                 <h3 className="text-xs font-medium text-muted-foreground">
-                  {formatDateOnly(group.dueDate)}
+                  {t("occurrences.reminderGroup", {
+                    date: formatDateOnly(group.reminderDate),
+                  })}
                 </h3>
                 <ul className="grid gap-2">
                   {group.occurrences.map((occurrence) => (
@@ -830,7 +838,10 @@ type OccurrenceDialogState = {
   completeOpen: boolean;
   skipOpen: boolean;
   promoteOpen: boolean;
+  snoozeOpen: boolean;
   notes: string;
+  snoozeUntil: string;
+  snoozeReason: string;
   fieldErrors: Record<string, string>;
 };
 
@@ -838,7 +849,10 @@ const OCCURRENCE_DIALOG_INITIAL_STATE: OccurrenceDialogState = {
   completeOpen: false,
   skipOpen: false,
   promoteOpen: false,
+  snoozeOpen: false,
   notes: "",
+  snoozeUntil: "",
+  snoozeReason: "",
   fieldErrors: {},
 };
 
@@ -846,9 +860,13 @@ type OccurrenceDialogAction =
   | { type: "openComplete"; open: boolean }
   | { type: "openSkip"; open: boolean }
   | { type: "openPromote"; open: boolean }
+  | { type: "openSnooze"; open: boolean }
   | { type: "notes"; notes: string }
+  | { type: "snoozeUntil"; snoozeUntil: string }
+  | { type: "snoozeReason"; snoozeReason: string }
   | { type: "fieldErrors"; fieldErrors: Record<string, string> }
-  | { type: "resetNotesAndDialogs" };
+  | { type: "resetNotesAndDialogs" }
+  | { type: "resetSnooze" };
 
 function occurrenceDialogReducer(
   state: OccurrenceDialogState,
@@ -861,12 +879,27 @@ function occurrenceDialogReducer(
       return { ...state, skipOpen: action.open };
     case "openPromote":
       return { ...state, promoteOpen: action.open };
+    case "openSnooze":
+      // Opening clears any stale validation error from a previous attempt.
+      return { ...state, snoozeOpen: action.open, fieldErrors: {} };
     case "notes":
       return { ...state, notes: action.notes };
+    case "snoozeUntil":
+      return { ...state, snoozeUntil: action.snoozeUntil };
+    case "snoozeReason":
+      return { ...state, snoozeReason: action.snoozeReason };
     case "fieldErrors":
       return { ...state, fieldErrors: action.fieldErrors };
     case "resetNotesAndDialogs":
       return { ...state, completeOpen: false, skipOpen: false, notes: "" };
+    case "resetSnooze":
+      return {
+        ...state,
+        snoozeOpen: false,
+        snoozeUntil: "",
+        snoozeReason: "",
+        fieldErrors: {},
+      };
   }
 }
 
@@ -958,6 +991,33 @@ function OccurrenceRow({
     },
   });
 
+  const snoozeMutation = useMutation({
+    ...snoozePropertyMaintenanceOccurrenceMutation(),
+    onSuccess: async () => {
+      await invalidateOccurrences();
+      toast.success(t("snoozedToast"));
+      dispatchDialog({ type: "resetSnooze" });
+    },
+    onError: (error) => {
+      const problem = error as unknown as ProblemDetails;
+      const errors = mapProblemToFieldErrors(problem);
+      if (Object.keys(errors).length > 0) {
+        dispatchDialog({ type: "fieldErrors", fieldErrors: errors });
+        return;
+      }
+      handleProblem(problem);
+    },
+  });
+
+  const clearSnoozeMutation = useMutation({
+    ...clearPropertyMaintenanceOccurrenceSnoozeMutation(),
+    onSuccess: async () => {
+      await invalidateOccurrences();
+      toast.success(t("snoozeClearedToast"));
+    },
+    onError: (error) => handleProblem(error as unknown as ProblemDetails),
+  });
+
   const submitComplete = () => {
     const parsed = zCompleteOccurrenceRequest.safeParse({
       householdId,
@@ -965,6 +1025,37 @@ function OccurrenceRow({
     });
     if (!parsed.success) return;
     completeMutation.mutate({
+      path: { occurrenceId: occurrence.occurrenceId },
+      body: parsed.data,
+    });
+  };
+
+  const submitSnooze = () => {
+    // The backend rejects a past/today `snoozedUntil`; validate before submit
+    // (DateOnly lexical compare, §1.18) and surface a field error otherwise.
+    if (
+      !dialogState.snoozeUntil ||
+      dialogState.snoozeUntil <= todayDateOnly()
+    ) {
+      dispatchDialog({
+        type: "fieldErrors",
+        fieldErrors: { snoozedUntil: t("snoozeFuture") },
+      });
+      return;
+    }
+    const parsed = zSnoozeOccurrenceRequest.safeParse({
+      householdId,
+      snoozedUntil: dialogState.snoozeUntil,
+      reason: dialogState.snoozeReason.trim() || null,
+    });
+    if (!parsed.success) {
+      dispatchDialog({
+        type: "fieldErrors",
+        fieldErrors: { snoozedUntil: t("snoozeFuture") },
+      });
+      return;
+    }
+    snoozeMutation.mutate({
       path: { occurrenceId: occurrence.occurrenceId },
       body: parsed.data,
     });
@@ -989,10 +1080,29 @@ function OccurrenceRow({
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-sm font-semibold">{occurrence.planTitle}</h4>
             <OccurrenceStatusBadge status={occurrence.status} />
+            {/* A snoozed-but-past-due occurrence still reports isOverdue:true
+                (§1.18) — render the overdue badge alongside the snooze info. */}
+            <OverdueBadge
+              isOverdue={occurrence.isOverdue}
+              daysOverdue={occurrence.daysOverdue}
+            />
           </div>
-          <p className="text-xs text-muted-foreground">
-            {occurrence.areaName ?? t("noArea")}
-          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>{occurrence.areaName ?? t("noArea")}</span>
+            <span>
+              {t("dueDate", { date: formatDateOnly(occurrence.dueDate) })}
+            </span>
+          </div>
+          {occurrence.snoozedUntil ? (
+            <p className="text-xs text-muted-foreground">
+              {t("snoozedUntil", {
+                date: formatDateOnly(occurrence.snoozedUntil),
+              })}
+              {occurrence.snoozeReason
+                ? ` · ${t("snoozeReasonLabel")}: ${occurrence.snoozeReason}`
+                : null}
+            </p>
+          ) : null}
         </div>
         {canWrite && occurrence.status === "Upcoming" ? (
           <div className="flex flex-wrap gap-2">
@@ -1014,6 +1124,32 @@ function OccurrenceRow({
               <XCircleIcon />
               {t("skip")}
             </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => dispatchDialog({ type: "openSnooze", open: true })}
+            >
+              <AlarmClockIcon />
+              {t("snooze")}
+            </Button>
+            {occurrence.snoozedUntil ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={clearSnoozeMutation.isPending}
+                onClick={() =>
+                  clearSnoozeMutation.mutate({
+                    path: { occurrenceId: occurrence.occurrenceId },
+                    query: { householdId },
+                  })
+                }
+              >
+                <BellOffIcon />
+                {clearSnoozeMutation.isPending
+                  ? t("clearingSnooze")
+                  : t("clearSnooze")}
+              </Button>
+            ) : null}
             <Button
               size="sm"
               variant="ghost"
@@ -1065,6 +1201,77 @@ function OccurrenceRow({
             onCancel={() => dispatchDialog({ type: "openSkip", open: false })}
             onSubmit={submitSkip}
           />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={dialogState.snoozeOpen}
+        onOpenChange={(open) => dispatchDialog({ type: "openSnooze", open })}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("snoozeTitle")}</DialogTitle>
+            <DialogDescription>{t("snoozeDescription")}</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <Field data-invalid={Boolean(dialogState.fieldErrors.snoozedUntil)}>
+              <FieldLabel htmlFor="snooze-until">
+                {t("snoozeUntil.label")}
+              </FieldLabel>
+              <FieldContent>
+                <Input
+                  id="snooze-until"
+                  type="date"
+                  min={todayDateOnly()}
+                  value={dialogState.snoozeUntil}
+                  onChange={(event) =>
+                    dispatchDialog({
+                      type: "snoozeUntil",
+                      snoozeUntil: event.target.value,
+                    })
+                  }
+                  aria-invalid={Boolean(dialogState.fieldErrors.snoozedUntil)}
+                />
+                <FieldError>{dialogState.fieldErrors.snoozedUntil}</FieldError>
+              </FieldContent>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="snooze-reason">
+                {t("snoozeReason.label")}
+              </FieldLabel>
+              <FieldContent>
+                <Textarea
+                  id="snooze-reason"
+                  maxLength={NOTES_MAX}
+                  value={dialogState.snoozeReason}
+                  onChange={(event) =>
+                    dispatchDialog({
+                      type: "snoozeReason",
+                      snoozeReason: event.target.value,
+                    })
+                  }
+                />
+              </FieldContent>
+            </Field>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() =>
+                  dispatchDialog({ type: "openSnooze", open: false })
+                }
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                type="button"
+                disabled={snoozeMutation.isPending}
+                onClick={submitSnooze}
+              >
+                {snoozeMutation.isPending ? t("saving") : t("snooze")}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 

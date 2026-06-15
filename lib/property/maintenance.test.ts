@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { UpcomingOccurrenceItem } from "@/api/generated";
 
-import { groupOccurrencesByDueDate } from "./maintenance";
+import { groupOccurrencesByReminderDate } from "./maintenance";
 
 function occurrence(
   occurrenceId: string,
   dueDate: string,
   planTitle: string,
+  effectiveReminderDate: string = dueDate,
 ): UpcomingOccurrenceItem {
   return {
     occurrenceId,
@@ -18,7 +19,7 @@ function occurrence(
     areaId: null,
     areaName: null,
     originalDueDate: dueDate,
-    effectiveReminderDate: dueDate,
+    effectiveReminderDate,
     snoozedUntil: null,
     snoozedAt: null,
     snoozeReason: null,
@@ -29,26 +30,38 @@ function occurrence(
   };
 }
 
-describe("groupOccurrencesByDueDate", () => {
-  it("groups by due date and sorts dates chronologically", () => {
+describe("groupOccurrencesByReminderDate", () => {
+  it("groups by reminder date and sorts dates chronologically", () => {
     expect(
-      groupOccurrencesByDueDate([
+      groupOccurrencesByReminderDate([
         occurrence("2", "2026-07-02", "Windows"),
         occurrence("1", "2026-07-01", "Filters"),
         occurrence("3", "2026-07-01", "Boiler"),
       ]),
     ).toEqual([
       {
-        dueDate: "2026-07-01",
+        reminderDate: "2026-07-01",
         occurrences: [
           occurrence("3", "2026-07-01", "Boiler"),
           occurrence("1", "2026-07-01", "Filters"),
         ],
       },
       {
-        dueDate: "2026-07-02",
+        reminderDate: "2026-07-02",
         occurrences: [occurrence("2", "2026-07-02", "Windows")],
       },
+    ]);
+  });
+
+  it("groups a snoozed occurrence by its effective reminder date, not its due date", () => {
+    // Snoozed until later than its due date → it nags on the reminder date,
+    // but its real due date is unchanged.
+    const snoozed = occurrence("1", "2026-07-01", "Filters", "2026-07-10");
+    const other = occurrence("2", "2026-07-05", "Boiler");
+
+    expect(groupOccurrencesByReminderDate([snoozed, other])).toEqual([
+      { reminderDate: "2026-07-05", occurrences: [other] },
+      { reminderDate: "2026-07-10", occurrences: [snoozed] },
     ]);
   });
 });

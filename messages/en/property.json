@@ -286,13 +286,29 @@
       "horizon": "Horizon days",
       "loading": "Loading occurrences…",
       "noArea": "No area",
+      "reminderGroup": "Reminder {date}",
+      "dueDate": "Due {date}",
       "complete": "Complete",
       "skip": "Skip",
       "promote": "Promote",
+      "snooze": "Snooze",
+      "clearSnooze": "Clear snooze",
+      "clearingSnooze": "Clearing…",
+      "snoozedUntil": "Snoozed until {date}",
+      "snoozeReasonLabel": "Reason",
       "completeTitle": "Complete occurrence",
       "skipTitle": "Skip occurrence",
       "promoteTitle": "Promote to project",
       "promoteDescription": "Create a renovation project from this maintenance occurrence.",
+      "snoozeTitle": "Snooze occurrence",
+      "snoozeDescription": "Push the next reminder to a future date. The real due date doesn't change.",
+      "snoozeUntil": {
+        "label": "Snooze until"
+      },
+      "snoozeReason": {
+        "label": "Reason (optional)"
+      },
+      "snoozeFuture": "Choose a date in the future.",
       "notes": "Notes",
       "cancel": "Cancel",
       "saving": "Saving…",
@@ -301,6 +317,8 @@
       "skippedToast": "Occurrence skipped",
       "skippedWithNext": "Occurrence skipped. Next due {date}.",
       "promotedToast": "Project created from occurrence",
+      "snoozedToast": "Occurrence snoozed",
+      "snoozeClearedToast": "Snooze cleared",
       "empty": {
         "title": "No upcoming occurrences",
         "description": "Nothing is scheduled in the current horizon."
