@@ -1076,10 +1076,15 @@ the same day (re-sync confirms it). Status below.
     for unknown verbs. (Activity `targetType`, timeline `sourceType`/`type` ARE
     unions.)
 
-14. **Occurrence deep-link target — DECIDE (Phase 12 dependency).** Notifications
-    can target a maintenance occurrence; confirm whether an occurrence-level route
-    or anchor exists on `property/maintenance` or needs adding so the deep-link is
-    refresh-safe (§ Phase 12).
+14. **Occurrence deep-link target — ✅ RESOLVED (Phase 12, done).** No new
+    occurrence-level route. Notifications use a backend-built `href`, and
+    `safeNotificationHref` preserves its query string, so the convention is a
+    focus query param on the existing list route: `property/maintenance?occurrence=<id>`
+    (also `?plan=<id>`, `property/projects/<id>?task=<id>`, `property/logbook?entry=<id>`).
+    `lib/property/use-focus-target.ts` scrolls to + flashes the row; landing
+    without the param degrades to the plain list. Refresh-safe by construction.
+    Timeline-entry target = logbook. Full audit + backend href contract in
+    `docs/workflows/phase-12-property-notifications.md`.
 
 ---
 
@@ -1149,8 +1154,14 @@ components/property/activity/*                  (feed + summary tiles)
 components/property/timeline/*                  (memory view, inline tag chips, offset/limit paging)
 
 # Phase 12 — notifications deep-linking (mostly verification)
-# EDITs: notifications link-builder/route map (add property target URL shapes);
-#   ensure occurrence/timeline-entry targets are refresh-safe (open items 10/11)
+#   Notifications navigate to a backend-built href (NotificationLinkDto.href),
+#   not a frontend route map — so no notification-side code. Targets resolve via
+#   the existing routes + a focus query param. (open items 10/11/14 resolved)
+lib/property/use-focus-target.ts               (?occurrence=/?plan=/?task=/?entry= → scroll + flash a row)
+docs/workflows/phase-12-property-notifications.md  (route audit + backend href contract)
+# EDITs: lib/property/activity.ts (activityTargetHref emits focus params);
+#   maintenance-page.tsx, logbook/logbook-page.tsx, projects/project-nested-collections.tsx
+#   (id + highlight ring on plan/occurrence/entry/task rows)
 ```
 
 ---
