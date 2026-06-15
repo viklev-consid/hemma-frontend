@@ -5,7 +5,8 @@
       "projects": "Projects",
       "maintenance": "Maintenance",
       "logbook": "Logbook",
-      "areas": "Areas"
+      "areas": "Areas",
+      "tags": "Tags"
     },
     "noAccess": {
       "title": "No access to property",
@@ -38,6 +39,8 @@
       "priority": "Priority",
       "area": "Area",
       "areaPlaceholder": "Filter by area",
+      "tags": "Tags",
+      "tagsPlaceholder": "Filter by tags",
       "all": "All",
       "clear": "Clear filters"
     },
@@ -222,6 +225,8 @@
       "title": "Plans",
       "description": "Define recurring work and when the household should see it coming.",
       "activeOnly": "Active plans only",
+      "tagsFilter": "Tags",
+      "tagsPlaceholder": "Filter by tags",
       "loading": "Loading plans…",
       "area": "Area",
       "recurrence": "Recurrence",
@@ -373,6 +378,8 @@
       "year": "Year",
       "area": "Area",
       "type": "Type",
+      "tags": "Tags",
+      "tagsPlaceholder": "Filter by tags",
       "all": "All"
     },
     "empty": {
@@ -513,6 +520,52 @@
       "none": "No area",
       "new": "New area",
       "archivedFallback": "Archived area"
+    }
+  },
+  "tags": {
+    "title": "Tags",
+    "description": "Labels you can apply across projects, maintenance, issues, and logbook entries.",
+    "new": "New tag",
+    "includeArchived": "Show archived",
+    "archivedBadge": "Archived",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "edit": "Edit tag",
+    "archivedToast": "Tag archived.",
+    "unarchivedToast": "Tag restored.",
+    "section": {
+      "title": "Tags"
+    },
+    "empty": {
+      "title": "No tags yet",
+      "description": "Create tags like \"Warranty\" or \"Urgent\" to label your property records."
+    },
+    "form": {
+      "createTitle": "New tag",
+      "editTitle": "Rename tag",
+      "help": "Tags are shared across projects, maintenance, issues, and the logbook.",
+      "name": {
+        "label": "Name",
+        "placeholder": "e.g. Warranty"
+      },
+      "color": {
+        "label": "Color",
+        "none": "No color"
+      },
+      "nameRequired": "Enter a name.",
+      "invalidField": "Check this field and try again.",
+      "createdToast": "Tag created.",
+      "updatedToast": "Tag updated.",
+      "submitCreate": "Create tag",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel"
+    },
+    "picker": {
+      "placeholder": "Add tags",
+      "search": "Search tags…",
+      "empty": "No tags found.",
+      "savedToast": "Tags updated."
     }
   }
 }

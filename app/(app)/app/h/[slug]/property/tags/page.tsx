@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { TagsPage } from "@/components/property/tags-page";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata.app.property");
+  return { title: t("tags") };
+}
+
+export default async function PropertyTagsPage() {
+  return <TagsPage />;
+}
