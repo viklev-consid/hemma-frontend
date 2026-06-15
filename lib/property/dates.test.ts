@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDateOnly, toDateOnly, todayDateOnly } from "./dates";
+import {
+  formatDateOnly,
+  formatTimestamp,
+  toDateOnly,
+  todayDateOnly,
+} from "./dates";
 
 describe("formatDateOnly", () => {
   it("formats a YYYY-MM-DD string with the fixed sv-SE locale", () => {
@@ -23,6 +28,25 @@ describe("formatDateOnly", () => {
   it("returns the raw value verbatim when not a DateOnly", () => {
     expect(formatDateOnly("2026-06-11T10:00:00Z")).toBe("2026-06-11T10:00:00Z");
     expect(formatDateOnly("not-a-date")).toBe("not-a-date");
+  });
+});
+
+describe("formatTimestamp", () => {
+  it("formats a full ISO timestamp in the fixed sv-SE locale and UTC", () => {
+    // 14:32 UTC stays 14:32 regardless of the runner's timezone.
+    expect(formatTimestamp("2026-06-11T14:32:00Z")).toBe(
+      "11 juni 2026 kl. 14:32",
+    );
+  });
+
+  it("returns empty string for nullish input", () => {
+    expect(formatTimestamp(null)).toBe("");
+    expect(formatTimestamp(undefined)).toBe("");
+    expect(formatTimestamp("")).toBe("");
+  });
+
+  it("returns the raw value verbatim when unparseable", () => {
+    expect(formatTimestamp("not-a-date")).toBe("not-a-date");
   });
 });
 
