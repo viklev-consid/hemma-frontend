@@ -112,6 +112,40 @@ describe("resolveBreadcrumb", () => {
     ]);
   });
 
+  it("returns Household › Property › Issues for a property issues list page", () => {
+    expect(resolveBreadcrumb("/app/h/acme/property/issues")).toEqual([
+      { ns: "dynamic", key: "householdName", href: "/app/h/acme" },
+      { ns: "app.shell", key: "orgProperty", href: "/app/h/acme/property" },
+      { ns: "property.shell.nav", key: "issues" },
+    ]);
+  });
+
+  it("links the sub-page and uses an issue-name leaf for an issue detail", () => {
+    expect(resolveBreadcrumb("/app/h/acme/property/issues/abc-123")).toEqual([
+      { ns: "dynamic", key: "householdName", href: "/app/h/acme" },
+      { ns: "app.shell", key: "orgProperty", href: "/app/h/acme/property" },
+      {
+        ns: "property.shell.nav",
+        key: "issues",
+        href: "/app/h/acme/property/issues",
+      },
+      { ns: "dynamic", key: "issueName" },
+    ]);
+  });
+
+  it("uses a named leaf for property issue create", () => {
+    expect(resolveBreadcrumb("/app/h/acme/property/issues/new")).toEqual([
+      { ns: "dynamic", key: "householdName", href: "/app/h/acme" },
+      { ns: "app.shell", key: "orgProperty", href: "/app/h/acme/property" },
+      {
+        ns: "property.shell.nav",
+        key: "issues",
+        href: "/app/h/acme/property/issues",
+      },
+      { ns: "app.shell.breadcrumb", key: "propertyIssueNew" },
+    ]);
+  });
+
   it("returns Household › Economy › Transactions for an economy page", () => {
     expect(resolveBreadcrumb("/app/h/acme/economy/transactions")).toEqual([
       { ns: "dynamic", key: "householdName", href: "/app/h/acme" },

@@ -6,7 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { getPropertyProjectOptions } from "@/api/generated/@tanstack/react-query.gen";
+import {
+  getPropertyIssueOptions,
+  getPropertyProjectOptions,
+} from "@/api/generated/@tanstack/react-query.gen";
 import { BellDropdown } from "@/components/bell-dropdown";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -46,6 +49,22 @@ export function AppHeader() {
     select: (project) => project.name,
   });
 
+  // The issue-detail trail carries a dynamic `issueName` crumb — same pattern as
+  // the project name above: read the issue's title from the prefetch-warmed
+  // cache, inert on every other page.
+  const needsIssueName = crumbs.some(
+    (crumb) => crumb.ns === "dynamic" && crumb.key === "issueName",
+  );
+  const issueId = needsIssueName ? (pathname.split("/").pop() ?? "") : "";
+  const { data: issueName } = useQuery({
+    ...getPropertyIssueOptions({
+      path: { issueId },
+      query: { householdId },
+    }),
+    enabled: needsIssueName && issueId !== "" && householdId !== "",
+    select: (issue) => issue.title,
+  });
+
   function labelFor(crumb: Crumb): string {
     switch (crumb.ns) {
       case "settings.nav":
@@ -61,9 +80,14 @@ export function AppHeader() {
       case "property.shell.nav":
         return tPropertyNav(crumb.key as Parameters<typeof tPropertyNav>[0]);
       case "dynamic":
-        return crumb.key === "householdName"
-          ? (activeHousehold?.name ?? tShell("householdsActive"))
-          : (projectName ?? tShell("propertyProjectDetail"));
+        switch (crumb.key) {
+          case "householdName":
+            return activeHousehold?.name ?? tShell("householdsActive");
+          case "projectName":
+            return projectName ?? tShell("propertyProjectDetail");
+          case "issueName":
+            return issueName ?? tShell("propertyIssueDetail");
+        }
       case "app.shell.breadcrumb":
         return tShell(crumb.key);
     }

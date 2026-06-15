@@ -20,6 +20,7 @@ import {
   getPropertyProjectBudgetQueryKey,
   getPropertyProjectOptions,
   getPropertyProjectQueryKey,
+  listPropertyIssuesQueryKey,
   listPropertyProjectsQueryKey,
 } from "@/api/generated/@tanstack/react-query.gen";
 import { Money } from "@/components/economy/money";
@@ -221,6 +222,11 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
             path: { projectId },
             query: { householdId },
           }),
+        }),
+        // Completing a project auto-closes its linked issues server-side
+        // (§Phase 10). Refresh the issues list so those closures surface.
+        queryClient.invalidateQueries({
+          queryKey: listPropertyIssuesQueryKey({ query: { householdId } }),
         }),
       ]);
       setSuggestedHistoryDraft(response.suggestedHistoryEntry);

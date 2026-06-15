@@ -90,7 +90,9 @@
       "economySubscriptionsYear": "Payment schedule",
       "economySubscriptionsMonth": "Charge calendar",
       "propertyProjectNew": "New project",
-      "propertyProjectDetail": "Project"
+      "propertyProjectDetail": "Project",
+      "propertyIssueNew": "Report issue",
+      "propertyIssueDetail": "Issue"
     }
   }
 }

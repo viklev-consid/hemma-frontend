@@ -44,7 +44,9 @@ type ShellBreadcrumbKey =
   | "economySubscriptionsYear"
   | "economySubscriptionsMonth"
   | "propertyProjectNew"
-  | "propertyProjectDetail";
+  | "propertyProjectDetail"
+  | "propertyIssueNew"
+  | "propertyIssueDetail";
 
 export type Crumb =
   | {
@@ -69,7 +71,7 @@ export type Crumb =
       // household's name and the current project's name. The header falls back
       // to an i18n string while the data loads.
       ns: "dynamic";
-      key: "householdName" | "projectName";
+      key: "householdName" | "projectName" | "issueName";
       href?: string;
     }
   | {
@@ -131,6 +133,7 @@ const SECTION_DEEP_LEAF: Record<string, ShellBreadcrumbKey> = {
   "economy/subscriptions/year": "economySubscriptionsYear",
   "economy/subscriptions/month": "economySubscriptionsMonth",
   "property/projects/new": "propertyProjectNew",
+  "property/issues/new": "propertyIssueNew",
 };
 
 function sectionCrumbs(
@@ -174,6 +177,11 @@ function sectionCrumbs(
     // header (falls back to a generic "Project" label while loading).
     crumbs.push({ ns: config.navNs, key: sub, href: subHref });
     crumbs.push({ ns: "dynamic", key: "projectName" });
+  } else if (section === "property" && sub === "issues") {
+    // Issue detail — leaf is the issue's title, resolved from cache in the
+    // header (falls back to a generic "Issue" label while loading).
+    crumbs.push({ ns: config.navNs, key: sub, href: subHref });
+    crumbs.push({ ns: "dynamic", key: "issueName" });
   } else {
     // Unknown nested page → stop at the sub-page as the leaf.
     crumbs.push({ ns: config.navNs, key: sub });
