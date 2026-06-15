@@ -47,18 +47,24 @@ describe("activityTargetHref", () => {
     );
   });
 
-  it("links maintenance plans and occurrences to the maintenance list", () => {
+  it("links maintenance plans and occurrences to the list with a focus param", () => {
     expect(activityTargetHref(slug, "MaintenancePlan", "m1")).toBe(
-      "/app/h/my-home/property/maintenance",
+      "/app/h/my-home/property/maintenance?plan=m1",
     );
     expect(activityTargetHref(slug, "MaintenanceOccurrence", "o1")).toBe(
-      "/app/h/my-home/property/maintenance",
+      "/app/h/my-home/property/maintenance?occurrence=o1",
     );
   });
 
-  it("links history entries to the logbook", () => {
+  it("links history entries to the logbook with a focus param", () => {
     expect(activityTargetHref(slug, "HistoryEntry", "h1")).toBe(
-      "/app/h/my-home/property/logbook",
+      "/app/h/my-home/property/logbook?entry=h1",
+    );
+  });
+
+  it("encodes the focus target id", () => {
+    expect(activityTargetHref(slug, "MaintenanceOccurrence", "a b&c")).toBe(
+      "/app/h/my-home/property/maintenance?occurrence=a%20b%26c",
     );
   });
 });

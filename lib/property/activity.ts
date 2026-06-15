@@ -65,10 +65,14 @@ export function humanizeVerb(verb: string): string {
 }
 
 /**
- * Deep-link target for an activity/summary item (also the Phase 12 mapping for
- * property notification targets). Mirrors the logbook's `SourceLink` shapes:
- * maintenance plans/occurrences have no per-record route yet, so both land on
- * the maintenance list; history entries open the logbook. Returns `null` for an
+ * Deep-link target for an activity/summary item — also the canonical map for
+ * property notification targets (§ Phase 12). Projects and issues have their own
+ * detail routes. Maintenance plans/occurrences and history entries have no
+ * per-record page, so they land on the relevant list route with a focus query
+ * param (`?plan=`, `?occurrence=`, `?entry=`) that scrolls to and highlights the
+ * row — see `lib/property/use-focus-target.ts`. The param is preserved verbatim
+ * through `safeNotificationHref`, so a notification deep-link and an in-app
+ * `<Link>` resolve identically and are refresh-safe. Returns `null` for an
  * unknown target type so callers render plain text instead of a dead link.
  */
 export function activityTargetHref(
@@ -77,16 +81,18 @@ export function activityTargetHref(
   targetId: string,
 ): string | null {
   const base = `/app/h/${slug}/property`;
+  const focus = encodeURIComponent(targetId);
   switch (targetType) {
     case "Project":
       return `${base}/projects/${targetId}`;
     case "PropertyIssue":
       return `${base}/issues/${targetId}`;
     case "MaintenancePlan":
+      return `${base}/maintenance?plan=${focus}`;
     case "MaintenanceOccurrence":
-      return `${base}/maintenance`;
+      return `${base}/maintenance?occurrence=${focus}`;
     case "HistoryEntry":
-      return `${base}/logbook`;
+      return `${base}/logbook?entry=${focus}`;
     default:
       return null;
   }
