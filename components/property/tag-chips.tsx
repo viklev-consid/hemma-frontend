@@ -1,12 +1,21 @@
 import type { CSSProperties } from "react";
 
-import type { PropertyTagResponse } from "@/api/generated";
 import { Badge } from "@/components/ui/badge";
-import { sortTagsByName } from "@/lib/property/tags";
+
+/**
+ * The minimal shape a chip needs. Both `PropertyTagResponse` (records, picker)
+ * and `TimelineTagResponse` (inline timeline tags, § Phase 11) satisfy it, so
+ * one chip renderer serves both without coupling to either full DTO.
+ */
+type TagChip = {
+  tagId: string;
+  name: string;
+  color: null | string;
+};
 
 type TagChipsProps = {
   /** Tags from a record's `tags` field. Code `record.tags ?? []` at the call site. */
-  tags: readonly PropertyTagResponse[] | undefined | null;
+  tags: readonly TagChip[] | undefined | null;
   className?: string;
 };
 
@@ -17,10 +26,13 @@ type TagChipsProps = {
  * rather than reading the mutation response. Renders nothing when empty.
  *
  * A tag's optional `color` (a CSS color string) tints the chip; without one it
- * falls back to the neutral `secondary` badge.
+ * falls back to the neutral `secondary` badge. Sorted by name (case-insensitive)
+ * for a stable chip order.
  */
 export function TagChips({ tags, className }: TagChipsProps) {
-  const list = sortTagsByName(tags ?? []);
+  const list = [...(tags ?? [])].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+  );
   if (list.length === 0) return null;
 
   return (
