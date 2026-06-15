@@ -3683,42 +3683,131 @@
         ]
       }
     },
-    "/v1/property/projects": {
+    "/v1/property/projects/{projectId}/attachments": {
       "post": {
         "tags": [
           "Property"
         ],
-        "operationId": "CreatePropertyProject",
+        "operationId": "AddPropertyProjectAttachment",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/ProjectRequest"
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
-                }
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/projects/{projectId}/links": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "AddPropertyProjectLink",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectLinkRequest"
               }
             }
           },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/projects/{projectId}/tasks": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "AddPropertyProjectTask",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectTaskRequest"
               }
             }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
         "security": [
@@ -3731,8 +3820,17 @@
         "tags": [
           "Property"
         ],
-        "operationId": "ListPropertyProjects",
+        "operationId": "GetPropertyProjectTasks",
         "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "householdId",
             "in": "query",
@@ -3743,30 +3841,16 @@
             }
           },
           {
-            "name": "status",
+            "name": "isOverdue",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ProjectStatus"
-            }
-          },
-          {
-            "name": "area",
-            "in": "query",
-            "schema": {
-              "type": "string"
+              "type": "boolean"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListProjectsResponse"
-                }
-              }
-            }
+            "description": "OK"
           }
         },
         "security": [
@@ -3776,15 +3860,15 @@
         ]
       }
     },
-    "/v1/property/projects/{projectId}": {
-      "get": {
+    "/v1/property/areas/{areaId}/archive": {
+      "post": {
         "tags": [
           "Property"
         ],
-        "operationId": "GetPropertyProject",
+        "operationId": "ArchivePropertyArea",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "areaId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3808,7 +3892,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
+                  "$ref": "#/components/schemas/PropertyAreaResponse"
                 }
               }
             }
@@ -3819,28 +3903,64 @@
             "Bearer": [ ]
           }
         ]
-      },
+      }
+    },
+    "/v1/property/tags/{tagId}/archive": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ArchivePropertyTag",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyTagResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/tags/assignments": {
       "put": {
         "tags": [
           "Property"
         ],
-        "operationId": "UpdatePropertyProject",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "operationId": "AssignPropertyTags",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProjectRequest"
+                "$ref": "#/components/schemas/AssignTagsRequest"
               }
             }
           },
@@ -3852,7 +3972,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
+                  "$ref": "#/components/schemas/AssignTagsResponse"
                 }
               }
             }
@@ -3873,63 +3993,18 @@
             "Bearer": [ ]
           }
         ]
-      },
-      "delete": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "DeletePropertyProject",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "householdId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
       }
     },
-    "/v1/property/projects/{projectId}/budget": {
-      "get": {
+    "/v1/property/issues/{issueId}/status": {
+      "post": {
         "tags": [
           "Property"
         ],
-        "operationId": "GetPropertyProjectBudget",
+        "operationId": "ChangePropertyIssueStatus",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "issueId",
             "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "householdId",
-            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
@@ -3937,13 +4012,33 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeIssueStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetProjectBudgetResponse"
+                  "$ref": "#/components/schemas/IssueResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -4012,15 +4107,15 @@
         ]
       }
     },
-    "/v1/property/projects/{projectId}/tasks": {
-      "get": {
+    "/v1/property/maintenance/occurrences/{occurrenceId}/snooze": {
+      "delete": {
         "tags": [
           "Property"
         ],
-        "operationId": "GetPropertyProjectTasks",
+        "operationId": "ClearPropertyMaintenanceOccurrenceSnooze",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "occurrenceId",
             "in": "path",
             "required": true,
             "schema": {
@@ -4040,7 +4135,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceOccurrenceResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4053,10 +4155,10 @@
         "tags": [
           "Property"
         ],
-        "operationId": "AddPropertyProjectTask",
+        "operationId": "SnoozePropertyMaintenanceOccurrence",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "occurrenceId",
             "in": "path",
             "required": true,
             "schema": {
@@ -4069,7 +4171,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProjectTaskRequest"
+                "$ref": "#/components/schemas/SnoozeOccurrenceRequest"
               }
             }
           },
@@ -4077,281 +4179,80 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/projects/{projectId}/tasks/{taskId}": {
-      "put": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "UpdatePropertyProjectTask",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProjectTaskRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "DeletePropertyProjectTask",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "householdId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/projects/{projectId}/tasks/reorder": {
-      "post": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "ReorderPropertyProjectTasks",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReorderTasksRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/projects/{projectId}/links": {
-      "post": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "AddPropertyProjectLink",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProjectLinkRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/projects/{projectId}/links/{linkId}": {
-      "delete": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "RemovePropertyProjectLink",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "linkId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "householdId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/projects/{projectId}/attachments": {
-      "post": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "AddPropertyProjectAttachment",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "householdId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "required": [
-                  "file"
-                ],
-                "type": "object",
-                "properties": {
-                  "file": {
-                    "$ref": "#/components/schemas/IFormFile"
-                  }
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceOccurrenceResponse"
                 }
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/maintenance/occurrences/{occurrenceId}/complete": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "CompletePropertyMaintenanceOccurrence",
+        "parameters": [
+          {
+            "name": "occurrenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteOccurrenceRequest"
+              }
+            }
+          },
           "required": true
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteOccurrenceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4361,31 +4262,56 @@
         ]
       }
     },
-    "/v1/property/projects/{projectId}/attachments/{attachmentId}/content": {
+    "/v1/property/areas": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "CreatePropertyArea",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropertyAreaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyAreaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
       "get": {
         "tags": [
           "Property"
         ],
-        "operationId": "GetPropertyProjectAttachmentContent",
+        "operationId": "ListPropertyAreas",
         "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "attachmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "householdId",
             "in": "query",
@@ -4394,11 +4320,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListAreasResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4408,31 +4348,56 @@
         ]
       }
     },
-    "/v1/property/projects/{projectId}/attachments/{attachmentId}": {
-      "delete": {
+    "/v1/property/history": {
+      "post": {
         "tags": [
           "Property"
         ],
-        "operationId": "RemovePropertyProjectAttachment",
+        "operationId": "CreatePropertyHistoryEntry",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryEntryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEntryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ListPropertyHistory",
         "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "attachmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "householdId",
             "in": "query",
@@ -4441,11 +4406,56 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "areaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/HistoryEntryType"
+            }
+          },
+          {
+            "name": "tagIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListHistoryResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4520,6 +4530,25 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "areaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tagIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
           }
         ],
         "responses": {
@@ -4541,7 +4570,520 @@
         ]
       }
     },
+    "/v1/property/projects": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "CreatePropertyProject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ListPropertyProjects",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProjectStatus"
+            }
+          },
+          {
+            "name": "areaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProjectPriority"
+            }
+          },
+          {
+            "name": "tagIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "isOverdue",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListProjectsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/tags": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "CreatePropertyTag",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropertyTagRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyTagResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ListPropertyTags",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTagsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/maintenance/plans/{planId}/deactivate": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "DeactivatePropertyMaintenancePlan",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenancePlanResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/history/{historyEntryId}": {
+      "delete": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "DeletePropertyHistoryEntry",
+        "parameters": [
+          {
+            "name": "historyEntryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UpdatePropertyHistoryEntry",
+        "parameters": [
+          {
+            "name": "historyEntryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryEntryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEntryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/issues/{issueId}": {
+      "delete": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "DeletePropertyIssue",
+        "parameters": [
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "GetPropertyIssue",
+        "parameters": [
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UpdatePropertyIssue",
+        "parameters": [
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/v1/property/maintenance/plans/{planId}": {
+      "delete": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "DeletePropertyMaintenancePlan",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
       "get": {
         "tags": [
           "Property"
@@ -4638,15 +5180,17 @@
             "Bearer": [ ]
           }
         ]
-      },
+      }
+    },
+    "/v1/property/projects/{projectId}": {
       "delete": {
         "tags": [
           "Property"
         ],
-        "operationId": "DeletePropertyMaintenancePlan",
+        "operationId": "DeletePropertyProject",
         "parameters": [
           {
-            "name": "planId",
+            "name": "projectId",
             "in": "path",
             "required": true,
             "schema": {
@@ -4674,17 +5218,15 @@
             "Bearer": [ ]
           }
         ]
-      }
-    },
-    "/v1/property/maintenance/plans/{planId}/deactivate": {
-      "post": {
+      },
+      "get": {
         "tags": [
           "Property"
         ],
-        "operationId": "DeactivatePropertyMaintenancePlan",
+        "operationId": "GetPropertyProject",
         "parameters": [
           {
-            "name": "planId",
+            "name": "projectId",
             "in": "path",
             "required": true,
             "schema": {
@@ -4708,7 +5250,777 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaintenancePlanResponse"
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UpdatePropertyProject",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/projects/{projectId}/tasks/{taskId}": {
+      "delete": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "DeletePropertyProjectTask",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UpdatePropertyProjectTask",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectTaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/projects/{projectId}/attachments/{attachmentId}/content": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "GetPropertyProjectAttachmentContent",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/history/{historyEntryId}/photos/{blobKey}/content": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "GetPropertyHistoryPhotoContent",
+        "parameters": [
+          {
+            "name": "historyEntryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blobKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/activity/summary": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "summary": "Get property activity counts.",
+        "operationId": "GetPropertyActivitySummary",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyActivitySummaryResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/projects/{projectId}/budget": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "GetPropertyProjectBudget",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProjectBudgetResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/issues/{issueId}/links/maintenance-occurrence": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "LinkPropertyIssueToMaintenanceOccurrence",
+        "parameters": [
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/issues/{issueId}/links/maintenance-plan": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "LinkPropertyIssueToMaintenancePlan",
+        "parameters": [
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/issues": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ListPropertyIssues",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PropertyIssueStatus"
+            }
+          },
+          {
+            "name": "areaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PropertyIssueSeverity"
+            }
+          },
+          {
+            "name": "tagIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "isOverdue",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "linkedProjectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListIssuesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ReportPropertyIssue",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/activity": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "summary": "List recent property activity.",
+        "operationId": "ListPropertyActivity",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "targetType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPropertyActivityResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/timeline": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "summary": "List property timeline items.",
+        "operationId": "ListPropertyTimeline",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "areaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tagIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTimelineResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -4748,6 +6060,13 @@
               ],
               "format": "int32"
             }
+          },
+          {
+            "name": "isOverdue",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -4769,15 +6088,15 @@
         ]
       }
     },
-    "/v1/property/maintenance/occurrences/{occurrenceId}/complete": {
+    "/v1/property/issues/{issueId}/promote": {
       "post": {
         "tags": [
           "Property"
         ],
-        "operationId": "CompletePropertyMaintenanceOccurrence",
+        "operationId": "PromotePropertyIssueToProject",
         "parameters": [
           {
-            "name": "occurrenceId",
+            "name": "issueId",
             "in": "path",
             "required": true,
             "schema": {
@@ -4790,75 +6109,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CompleteOccurrenceRequest"
+                "$ref": "#/components/schemas/PromoteIssueToProjectRequest"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CompleteOccurrenceResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/maintenance/occurrences/{occurrenceId}/skip": {
-      "post": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "SkipPropertyMaintenanceOccurrence",
-        "parameters": [
-          {
-            "name": "occurrenceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SkipOccurrenceRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SkipOccurrenceResponse"
+                  "$ref": "#/components/schemas/PromoteIssueToProjectResponse"
                 }
               }
             }
@@ -4937,174 +6200,15 @@
         ]
       }
     },
-    "/v1/property/history": {
-      "post": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "CreatePropertyHistoryEntry",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/HistoryEntryRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HistoryEntryResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      },
-      "get": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "ListPropertyHistory",
-        "parameters": [
-          {
-            "name": "householdId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "year",
-            "in": "query",
-            "schema": {
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
-              "format": "int32"
-            }
-          },
-          {
-            "name": "area",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "type",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/HistoryEntryType"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListHistoryResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/history/{historyEntryId}": {
-      "put": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "UpdatePropertyHistoryEntry",
-        "parameters": [
-          {
-            "name": "historyEntryId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/HistoryEntryRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HistoryEntryResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      },
+    "/v1/property/projects/{projectId}/attachments/{attachmentId}": {
       "delete": {
         "tags": [
           "Property"
         ],
-        "operationId": "DeletePropertyHistoryEntry",
+        "operationId": "RemovePropertyProjectAttachment",
         "parameters": [
           {
-            "name": "historyEntryId",
+            "name": "projectId",
             "in": "path",
             "required": true,
             "schema": {
@@ -5113,49 +6217,12 @@
             }
           },
           {
-            "name": "householdId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/property/history/{historyEntryId}/photos/{blobKey}/content": {
-      "get": {
-        "tags": [
-          "Property"
-        ],
-        "operationId": "GetPropertyHistoryPhotoContent",
-        "parameters": [
-          {
-            "name": "historyEntryId",
+            "name": "attachmentId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
-          },
-          {
-            "name": "blobKey",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
             }
           },
           {
@@ -5171,6 +6238,440 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/projects/{projectId}/links/{linkId}": {
+      "delete": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "RemovePropertyProjectLink",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/areas/reorder": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ReorderPropertyAreas",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderAreasRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListAreasResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/projects/{projectId}/tasks/reorder": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "ReorderPropertyProjectTasks",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderTasksRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/maintenance/occurrences/{occurrenceId}/skip": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "SkipPropertyMaintenanceOccurrence",
+        "parameters": [
+          {
+            "name": "occurrenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkipOccurrenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkipOccurrenceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/areas/{areaId}/unarchive": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UnarchivePropertyArea",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyAreaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/tags/{tagId}/unarchive": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UnarchivePropertyTag",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyTagResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/issues/{issueId}/links": {
+      "delete": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UnlinkPropertyIssue",
+        "parameters": [
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/areas/{areaId}": {
+      "put": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UpdatePropertyArea",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropertyAreaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyAreaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/property/tags/{tagId}": {
+      "put": {
+        "tags": [
+          "Property"
+        ],
+        "operationId": "UpdatePropertyTag",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropertyTagRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyTagResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -7137,6 +8638,58 @@
           }
         }
       },
+      "AssignTagsRequest": {
+        "required": [
+          "householdId",
+          "targetType",
+          "targetId",
+          "tagIds"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetType": {
+            "$ref": "#/components/schemas/PropertyTagTargetType"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "AssignTagsResponse": {
+        "required": [
+          "targetType",
+          "targetId",
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "$ref": "#/components/schemas/PropertyTagTargetType"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
+            }
+          }
+        }
+      },
       "AssignTransactionToProjectRequest": {
         "required": [
           "householdId",
@@ -7468,6 +9021,22 @@
           },
           "role": {
             "$ref": "#/components/schemas/HouseholdRole"
+          }
+        }
+      },
+      "ChangeIssueStatusRequest": {
+        "required": [
+          "householdId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PropertyIssueStatus"
           }
         }
       },
@@ -9224,7 +10793,7 @@
           "householdId",
           "date",
           "title",
-          "area",
+          "areaId",
           "cost",
           "type",
           "sourceProjectId",
@@ -9244,11 +10813,12 @@
           "title": {
             "type": "string"
           },
-          "area": {
+          "areaId": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "cost": {
             "oneOf": [
@@ -9291,7 +10861,8 @@
           "householdId",
           "date",
           "title",
-          "area",
+          "areaId",
+          "areaName",
           "cost",
           "type",
           "sourceProjectId",
@@ -9315,7 +10886,14 @@
           "title": {
             "type": "string"
           },
-          "area": {
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
             "type": [
               "null",
               "string"
@@ -9352,6 +10930,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HistoryPhotoResponse"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
             }
           }
         }
@@ -9777,6 +11361,190 @@
           }
         }
       },
+      "IssueRequest": {
+        "required": [
+          "householdId",
+          "title",
+          "description",
+          "areaId",
+          "severity",
+          "dueDate",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/PropertyIssueSeverity"
+          },
+          "dueDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "IssueResponse": {
+        "required": [
+          "issueId",
+          "householdId",
+          "title",
+          "description",
+          "areaId",
+          "areaName",
+          "severity",
+          "status",
+          "reportedAt",
+          "dueDate",
+          "resolvedAt",
+          "closedAt",
+          "linkedProjectId",
+          "linkedMaintenancePlanId",
+          "linkedMaintenanceOccurrenceId",
+          "notes",
+          "isOverdue",
+          "overdueSince",
+          "daysOverdue"
+        ],
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "severity": {
+            "$ref": "#/components/schemas/PropertyIssueSeverity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PropertyIssueStatus"
+          },
+          "reportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "resolvedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "linkedProjectId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "linkedMaintenancePlanId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "linkedMaintenanceOccurrenceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "overdueSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
+            }
+          }
+        }
+      },
       "LegalComplianceDocumentResponse": {
         "required": [
           "id",
@@ -9861,6 +11629,23 @@
           }
         }
       },
+      "LinkIssueRequest": {
+        "required": [
+          "householdId",
+          "targetId"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "LinkTransactionRequest": {
         "required": [
           "householdId",
@@ -9889,6 +11674,28 @@
             "items": {
               "$ref": "#/components/schemas/AccountResponse"
             }
+          }
+        }
+      },
+      "ListAreasResponse": {
+        "required": [
+          "areas"
+        ],
+        "type": "object",
+        "properties": {
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyAreaResponse"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "default": false
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -10103,6 +11910,28 @@
           }
         }
       },
+      "ListIssuesResponse": {
+        "required": [
+          "issues"
+        ],
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueResponse"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "default": false
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ListMaintenancePlansResponse": {
         "required": [
           "plans"
@@ -10172,6 +12001,28 @@
             "items": {
               "$ref": "#/components/schemas/ProjectListItemResponse"
             }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "default": false
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ListPropertyActivityResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyActivityItemResponse"
+            }
           }
         }
       },
@@ -10200,6 +12051,50 @@
             "items": {
               "$ref": "#/components/schemas/SubscriptionResponse"
             }
+          }
+        }
+      },
+      "ListTagsResponse": {
+        "required": [
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "default": false
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ListTimelineResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineItemResponse"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "default": false
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -10546,10 +12441,18 @@
           "planId",
           "householdId",
           "dueDate",
+          "originalDueDate",
+          "effectiveReminderDate",
+          "snoozedUntil",
+          "snoozedAt",
+          "snoozeReason",
           "status",
           "completedAt",
           "notes",
-          "spawnedProjectId"
+          "spawnedProjectId",
+          "isOverdue",
+          "overdueSince",
+          "daysOverdue"
         ],
         "type": "object",
         "properties": {
@@ -10568,6 +12471,34 @@
           "dueDate": {
             "type": "string",
             "format": "date"
+          },
+          "originalDueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveReminderDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "snoozedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "snoozedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "snoozeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/MaintenanceOccurrenceStatus"
@@ -10591,6 +12522,26 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "overdueSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
+            }
           }
         }
       },
@@ -10607,7 +12558,7 @@
           "householdId",
           "title",
           "description",
-          "area",
+          "areaId",
           "recurrenceUnit",
           "recurrenceInterval",
           "anchorDate",
@@ -10628,21 +12579,18 @@
               "string"
             ]
           },
-          "area": {
+          "areaId": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "recurrenceUnit": {
             "$ref": "#/components/schemas/MaintenanceRecurrenceUnit"
           },
           "recurrenceInterval": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "anchorDate": {
@@ -10650,11 +12598,7 @@
             "format": "date"
           },
           "leadTimeDays": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         }
@@ -10665,7 +12609,8 @@
           "householdId",
           "title",
           "description",
-          "area",
+          "areaId",
+          "areaName",
           "recurrenceUnit",
           "recurrenceInterval",
           "anchorDate",
@@ -10691,7 +12636,14 @@
               "string"
             ]
           },
-          "area": {
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
             "type": [
               "null",
               "string"
@@ -10701,11 +12653,7 @@
             "$ref": "#/components/schemas/MaintenanceRecurrenceUnit"
           },
           "recurrenceInterval": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "anchorDate": {
@@ -10713,15 +12661,17 @@
             "format": "date"
           },
           "leadTimeDays": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "isActive": {
             "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
+            }
           }
         }
       },
@@ -11383,12 +13333,17 @@
           "name",
           "description",
           "status",
-          "area",
+          "areaId",
+          "areaName",
+          "priority",
           "targetStartDate",
           "targetEndDate",
           "budgetEstimate",
           "completedAt",
-          "notes"
+          "notes",
+          "isOverdue",
+          "overdueSince",
+          "daysOverdue"
         ],
         "type": "object",
         "properties": {
@@ -11412,11 +13367,21 @@
           "status": {
             "$ref": "#/components/schemas/ProjectStatus"
           },
-          "area": {
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "priority": {
+            "$ref": "#/components/schemas/ProjectPriority"
           },
           "targetStartDate": {
             "type": [
@@ -11454,8 +13419,37 @@
               "null",
               "string"
             ]
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "overdueSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
+            }
           }
         }
+      },
+      "ProjectPriority": {
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "type": "string"
       },
       "ProjectRequest": {
         "required": [
@@ -11463,7 +13457,8 @@
           "name",
           "description",
           "status",
-          "area",
+          "areaId",
+          "priority",
           "targetStartDate",
           "targetEndDate",
           "budgetEstimate",
@@ -11487,11 +13482,15 @@
           "status": {
             "$ref": "#/components/schemas/ProjectStatus"
           },
-          "area": {
+          "areaId": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/ProjectPriority"
           },
           "targetStartDate": {
             "type": [
@@ -11532,12 +13531,17 @@
           "name",
           "description",
           "status",
-          "area",
+          "areaId",
+          "areaName",
+          "priority",
           "targetStartDate",
           "targetEndDate",
           "budgetEstimate",
           "completedAt",
           "notes",
+          "isOverdue",
+          "overdueSince",
+          "daysOverdue",
           "tasks",
           "links",
           "attachments"
@@ -11564,11 +13568,21 @@
           "status": {
             "$ref": "#/components/schemas/ProjectStatus"
           },
-          "area": {
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "priority": {
+            "$ref": "#/components/schemas/ProjectPriority"
           },
           "targetStartDate": {
             "type": [
@@ -11607,6 +13621,20 @@
               "string"
             ]
           },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "overdueSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "format": "int32"
+          },
           "tasks": {
             "type": "array",
             "items": {
@@ -11623,6 +13651,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProjectAttachmentResponse"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
             }
           }
         }
@@ -11692,7 +13726,10 @@
           "estimate",
           "assigneeId",
           "dueDate",
-          "sortOrder"
+          "sortOrder",
+          "isOverdue",
+          "overdueSince",
+          "daysOverdue"
         ],
         "type": "object",
         "properties": {
@@ -11735,11 +13772,21 @@
             "format": "date"
           },
           "sortOrder": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "overdueSince": {
             "type": [
-              "integer",
+              "null",
               "string"
             ],
+            "format": "date"
+          },
+          "daysOverdue": {
+            "type": "integer",
             "format": "int32"
           }
         }
@@ -11752,13 +13799,102 @@
         ],
         "type": "string"
       },
+      "PromoteIssueToProjectRequest": {
+        "required": [
+          "householdId",
+          "name",
+          "description",
+          "status",
+          "areaId",
+          "priority",
+          "targetStartDate",
+          "targetEndDate",
+          "budgetEstimate",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/ProjectPriority"
+          },
+          "targetStartDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "targetEndDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "budgetEstimate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PromoteIssueToProjectResponse": {
+        "required": [
+          "issue",
+          "project"
+        ],
+        "type": "object",
+        "properties": {
+          "issue": {
+            "$ref": "#/components/schemas/IssueResponse"
+          },
+          "project": {
+            "$ref": "#/components/schemas/ProjectResponse"
+          }
+        }
+      },
       "PromoteOccurrenceRequest": {
         "required": [
           "householdId",
           "name",
           "description",
           "status",
-          "area",
+          "areaId",
+          "priority",
           "targetStartDate",
           "targetEndDate",
           "budgetEstimate",
@@ -11782,11 +13918,15 @@
           "status": {
             "$ref": "#/components/schemas/ProjectStatus"
           },
-          "area": {
+          "areaId": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/ProjectPriority"
           },
           "targetStartDate": {
             "type": [
@@ -11845,6 +13985,263 @@
             ]
           }
         }
+      },
+      "PropertyActivityCountResponse": {
+        "required": [
+          "key",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PropertyActivityItemResponse": {
+        "required": [
+          "activityId",
+          "householdId",
+          "occurredAt",
+          "actorId",
+          "verb",
+          "targetType",
+          "targetId",
+          "summary",
+          "metadata"
+        ],
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "verb": {
+            "type": "string"
+          },
+          "targetType": {
+            "$ref": "#/components/schemas/PropertyActivityTargetType"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PropertyActivitySummaryResponse": {
+        "required": [
+          "householdId",
+          "since",
+          "byVerb",
+          "byTargetType"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "since": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "byVerb": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyActivityCountResponse"
+            }
+          },
+          "byTargetType": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyActivityCountResponse"
+            }
+          }
+        }
+      },
+      "PropertyActivityTargetType": {
+        "enum": [
+          "Project",
+          "MaintenancePlan",
+          "MaintenanceOccurrence",
+          "PropertyIssue",
+          "HistoryEntry"
+        ],
+        "type": "string"
+      },
+      "PropertyAreaRequest": {
+        "required": [
+          "householdId",
+          "name",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PropertyAreaResponse": {
+        "required": [
+          "areaId",
+          "householdId",
+          "name",
+          "description",
+          "sortOrder",
+          "isArchived"
+        ],
+        "type": "object",
+        "properties": {
+          "areaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isArchived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PropertyIssueSeverity": {
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "type": "string"
+      },
+      "PropertyIssueStatus": {
+        "enum": [
+          "Open",
+          "InProgress",
+          "Resolved",
+          "Closed"
+        ],
+        "type": "string"
+      },
+      "PropertyTagRequest": {
+        "required": [
+          "householdId",
+          "name",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PropertyTagResponse": {
+        "required": [
+          "tagId",
+          "householdId",
+          "name",
+          "color",
+          "isArchived"
+        ],
+        "type": "object",
+        "properties": {
+          "tagId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isArchived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PropertyTagTargetType": {
+        "enum": [
+          "Project",
+          "MaintenancePlan",
+          "MaintenanceOccurrence",
+          "Issue",
+          "HistoryEntry"
+        ],
+        "type": "string"
       },
       "RecordTransactionRequest": {
         "required": [
@@ -12143,6 +14540,26 @@
           }
         }
       },
+      "ReorderAreasRequest": {
+        "required": [
+          "householdId",
+          "areaIds"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "areaIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "ReorderTasksRequest": {
         "required": [
           "householdId",
@@ -12366,6 +14783,30 @@
           }
         }
       },
+      "SnoozeOccurrenceRequest": {
+        "required": [
+          "householdId",
+          "snoozedUntil",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snoozedUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SpendBreakdownSliceResponse": {
         "required": [
           "label",
@@ -12563,7 +15004,8 @@
         "required": [
           "date",
           "title",
-          "area",
+          "areaId",
+          "areaName",
           "cost",
           "type",
           "sourceProjectId",
@@ -12579,7 +15021,14 @@
           "title": {
             "type": "string"
           },
-          "area": {
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
             "type": [
               "null",
               "string"
@@ -12617,6 +15066,102 @@
             "items": {
               "$ref": "#/components/schemas/SuggestedHistoryAttachmentResponse"
             }
+          }
+        }
+      },
+      "TimelineItemResponse": {
+        "required": [
+          "sourceType",
+          "sourceId",
+          "date",
+          "title",
+          "areaId",
+          "areaName",
+          "cost",
+          "type",
+          "tags",
+          "photoCount"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "$ref": "#/components/schemas/TimelineSourceType"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "title": {
+            "type": "string"
+          },
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cost": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/HistoryEntryType"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineTagResponse"
+            }
+          },
+          "photoCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TimelineSourceType": {
+        "enum": [
+          "HistoryEntry"
+        ],
+        "type": "string"
+      },
+      "TimelineTagResponse": {
+        "required": [
+          "tagId",
+          "name",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "tagId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -12785,9 +15330,18 @@
           "planId",
           "householdId",
           "planTitle",
-          "area",
+          "areaId",
+          "areaName",
           "dueDate",
-          "status"
+          "originalDueDate",
+          "effectiveReminderDate",
+          "snoozedUntil",
+          "snoozedAt",
+          "snoozeReason",
+          "status",
+          "isOverdue",
+          "overdueSince",
+          "daysOverdue"
         ],
         "type": "object",
         "properties": {
@@ -12806,7 +15360,14 @@
           "planTitle": {
             "type": "string"
           },
-          "area": {
+          "areaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "areaName": {
             "type": [
               "null",
               "string"
@@ -12816,8 +15377,56 @@
             "type": "string",
             "format": "date"
           },
+          "originalDueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveReminderDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "snoozedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "snoozedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "snoozeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/MaintenanceOccurrenceStatus"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "overdueSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTagResponse"
+            }
           }
         }
       },

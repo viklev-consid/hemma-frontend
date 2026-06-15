@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptHouseholdInvitation, acceptLegalDocuments, addEconomyCategory, addPropertyProjectAttachment, addPropertyProjectLink, addPropertyProjectTask, archiveNotification, assignEconomyTransactionToProject, attachEconomyTransactionReceipt, changeEconomySubscriptionLifecycleState, changeHouseholdMemberRole, changePassword, changePropertyProjectStatus, changeUserRole, commitEconomyImport, completeOnboarding, completePropertyMaintenanceOccurrence, confirmEconomyEstimatedBill, confirmEmail, confirmEmailChange, confirmTotp, copyEconomyBudgetFromPreviousPeriod, createEconomyAccount, createEconomyBudget, createEconomyCategorizationRule, createEconomyRecurringBill, createEconomySettings, createEconomySubscription, createEconomyTransfer, createHousehold, createHouseholdInvitation, createInvitation, createPropertyHistoryEntry, createPropertyMaintenancePlan, createPropertyProject, deactivatePropertyMaintenancePlan, deleteAccount, deleteAvatar, deleteEconomyCategorizationRule, deleteHousehold, deletePropertyHistoryEntry, deletePropertyMaintenancePlan, deletePropertyProject, deletePropertyProjectTask, disableTwoFactor, exportEconomyGdpr, exportPersonalData, forgotPassword, getAuditTrail, getCurrentUser, getEconomyAccountBalances, getEconomyBudgetSummary, getEconomyCategoryTrend, getEconomyIncomeVsExpense, getEconomyNotificationPreferences, getEconomyPeriodComparison, getEconomySettings, getEconomySpendBreakdown, getEconomySubscription, getEconomySubscriptionChargeHistory, getEconomySubscriptionLinkCandidates, getEconomySubscriptionMonthCalendar, getEconomySubscriptionPaymentSchedule, getEconomyTopTransactions, getEconomyVarianceHistory, getHousehold, getHouseholdAudit, getLegalCompliance, getLegalDocument, getMyNotificationPreferences, getOnboardingLegalRequirements, getPropertyHistoryPhotoContent, getPropertyMaintenancePlan, getPropertyProject, getPropertyProjectAttachmentContent, getPropertyProjectBudget, getPropertyProjectTasks, getUnreadNotificationCount, getUserAvatar, getUserById, linkEconomySubscriptionTransaction, listEconomyAccounts, listEconomyCategories, listEconomyCategorizationRules, listEconomyRecurringBills, listEconomySubscriptions, listEconomyTransactions, listEconomyTransactionsForProject, listHouseholdInvitations, listHouseholdMembers, listInvitations, listMyHouseholds, listMyNotifications, listPropertyHistory, listPropertyMaintenancePlans, listPropertyProjects, listPropertyUpcomingMaintenanceOccurrences, listUsers, login, loginTwoFactor, logout, logoutAll, markAllNotificationsAsRead, markNotificationAsRead, type Options, pauseEconomyRecurringBillOccurrence, previewEconomyImport, promotePropertyMaintenanceOccurrence, recordEconomyTransaction, refreshToken, regenerateRecoveryCodes, register, removeHouseholdMember, removePropertyProjectAttachment, removePropertyProjectLink, reorderPropertyProjectTasks, requestEmailChange, resendEmailConfirmation, resetPassword, resumeEconomyRecurringBillOccurrence, revokeHouseholdInvitation, revokeInvitation, searchEconomyTransactionNotes, setEconomyCategorizationRuleEnabled, setupTotp, skipEconomyRecurringBillOccurrence, skipPropertyMaintenanceOccurrence, streamMyNotifications, unlinkEconomySubscriptionTransaction, updateAvatar, updateEconomyCategorizationRule, updateEconomyCycleStartDay, updateEconomyNotificationPreferences, updateHousehold, updateMyNotificationPreferences, updateProfile, updatePropertyHistoryEntry, updatePropertyMaintenancePlan, updatePropertyProject, updatePropertyProjectTask, upsertEconomyBudgetLine } from '../sdk.gen';
-import type { AcceptHouseholdInvitationData, AcceptHouseholdInvitationResponse2, AcceptLegalDocumentsData, AcceptLegalDocumentsError, AcceptLegalDocumentsResponse, AddEconomyCategoryData, AddEconomyCategoryError, AddEconomyCategoryResponse, AddPropertyProjectAttachmentData, AddPropertyProjectLinkData, AddPropertyProjectTaskData, ArchiveNotificationData, ArchiveNotificationError, ArchiveNotificationResponse, AssignEconomyTransactionToProjectData, AssignEconomyTransactionToProjectError, AssignEconomyTransactionToProjectResponse, AttachEconomyTransactionReceiptData, AttachEconomyTransactionReceiptError, AttachEconomyTransactionReceiptResponse, ChangeEconomySubscriptionLifecycleStateData, ChangeEconomySubscriptionLifecycleStateError, ChangeEconomySubscriptionLifecycleStateResponse, ChangeHouseholdMemberRoleData, ChangeHouseholdMemberRoleResponse2, ChangePasswordData, ChangePasswordError, ChangePasswordResponse2, ChangePropertyProjectStatusData, ChangePropertyProjectStatusError, ChangePropertyProjectStatusResponse, ChangeUserRoleData, ChangeUserRoleError, ChangeUserRoleResponse2, CommitEconomyImportData, CommitEconomyImportError, CommitEconomyImportResponse, CompleteOnboardingData, CompleteOnboardingError, CompleteOnboardingResponse, CompletePropertyMaintenanceOccurrenceData, CompletePropertyMaintenanceOccurrenceError, CompletePropertyMaintenanceOccurrenceResponse, ConfirmEconomyEstimatedBillData, ConfirmEconomyEstimatedBillError, ConfirmEconomyEstimatedBillResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse2, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse2, ConfirmTotpData, ConfirmTotpError, ConfirmTotpResponse2, CopyEconomyBudgetFromPreviousPeriodData, CopyEconomyBudgetFromPreviousPeriodError, CopyEconomyBudgetFromPreviousPeriodResponse, CreateEconomyAccountData, CreateEconomyAccountError, CreateEconomyAccountResponse, CreateEconomyBudgetData, CreateEconomyBudgetError, CreateEconomyBudgetResponse, CreateEconomyCategorizationRuleData, CreateEconomyCategorizationRuleError, CreateEconomyCategorizationRuleResponse, CreateEconomyRecurringBillData, CreateEconomyRecurringBillError, CreateEconomyRecurringBillResponse, CreateEconomySettingsData, CreateEconomySettingsError, CreateEconomySettingsResponse2, CreateEconomySubscriptionData, CreateEconomySubscriptionError, CreateEconomySubscriptionResponse, CreateEconomyTransferData, CreateEconomyTransferError, CreateEconomyTransferResponse, CreateHouseholdData, CreateHouseholdError, CreateHouseholdInvitationData, CreateHouseholdInvitationResponse2, CreateHouseholdResponse2, CreateInvitationData, CreateInvitationError, CreateInvitationResponse2, CreatePropertyHistoryEntryData, CreatePropertyHistoryEntryError, CreatePropertyHistoryEntryResponse, CreatePropertyMaintenancePlanData, CreatePropertyMaintenancePlanError, CreatePropertyMaintenancePlanResponse, CreatePropertyProjectData, CreatePropertyProjectError, CreatePropertyProjectResponse, DeactivatePropertyMaintenancePlanData, DeactivatePropertyMaintenancePlanResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteAvatarData, DeleteAvatarError, DeleteAvatarResponse, DeleteEconomyCategorizationRuleData, DeleteEconomyCategorizationRuleResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePropertyHistoryEntryData, DeletePropertyHistoryEntryResponse, DeletePropertyMaintenancePlanData, DeletePropertyMaintenancePlanResponse, DeletePropertyProjectData, DeletePropertyProjectResponse, DeletePropertyProjectTaskData, DisableTwoFactorData, DisableTwoFactorError, DisableTwoFactorResponse2, ExportEconomyGdprData, ExportEconomyGdprResponse2, ExportPersonalDataData, ExportPersonalDataError, ExportPersonalDataResponse2, ForgotPasswordData, ForgotPasswordResponse2, GetAuditTrailData, GetAuditTrailError, GetAuditTrailResponse2, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse2, GetEconomyAccountBalancesData, GetEconomyAccountBalancesResponse, GetEconomyBudgetSummaryData, GetEconomyBudgetSummaryResponse, GetEconomyCategoryTrendData, GetEconomyCategoryTrendResponse, GetEconomyIncomeVsExpenseData, GetEconomyIncomeVsExpenseResponse, GetEconomyNotificationPreferencesData, GetEconomyNotificationPreferencesResponse, GetEconomyPeriodComparisonData, GetEconomyPeriodComparisonError, GetEconomyPeriodComparisonResponse, GetEconomySettingsData, GetEconomySettingsError, GetEconomySettingsResponse2, GetEconomySpendBreakdownData, GetEconomySpendBreakdownResponse, GetEconomySubscriptionChargeHistoryData, GetEconomySubscriptionChargeHistoryResponse, GetEconomySubscriptionData, GetEconomySubscriptionLinkCandidatesData, GetEconomySubscriptionLinkCandidatesResponse, GetEconomySubscriptionMonthCalendarData, GetEconomySubscriptionMonthCalendarResponse, GetEconomySubscriptionPaymentScheduleData, GetEconomySubscriptionPaymentScheduleResponse, GetEconomySubscriptionResponse, GetEconomyTopTransactionsData, GetEconomyTopTransactionsResponse, GetEconomyVarianceHistoryData, GetEconomyVarianceHistoryResponse, GetHouseholdAuditData, GetHouseholdAuditResponse2, GetHouseholdData, GetHouseholdResponse2, GetLegalComplianceData, GetLegalComplianceError, GetLegalComplianceResponse2, GetLegalDocumentData, GetLegalDocumentError, GetLegalDocumentResponse2, GetMyNotificationPreferencesData, GetMyNotificationPreferencesError, GetMyNotificationPreferencesResponse2, GetOnboardingLegalRequirementsData, GetOnboardingLegalRequirementsError, GetOnboardingLegalRequirementsResponse2, GetPropertyHistoryPhotoContentData, GetPropertyMaintenancePlanData, GetPropertyMaintenancePlanResponse, GetPropertyProjectAttachmentContentData, GetPropertyProjectBudgetData, GetPropertyProjectBudgetResponse, GetPropertyProjectData, GetPropertyProjectResponse, GetPropertyProjectTasksData, GetUnreadNotificationCountData, GetUnreadNotificationCountError, GetUnreadNotificationCountResponse2, GetUserAvatarData, GetUserAvatarError, GetUserByIdData, GetUserByIdError, GetUserByIdResponse2, LinkEconomySubscriptionTransactionData, LinkEconomySubscriptionTransactionError, LinkEconomySubscriptionTransactionResponse, ListEconomyAccountsData, ListEconomyAccountsResponse, ListEconomyCategoriesData, ListEconomyCategoriesResponse, ListEconomyCategorizationRulesData, ListEconomyCategorizationRulesResponse, ListEconomyRecurringBillsData, ListEconomyRecurringBillsResponse, ListEconomySubscriptionsData, ListEconomySubscriptionsResponse, ListEconomyTransactionsData, ListEconomyTransactionsForProjectData, ListEconomyTransactionsForProjectResponse, ListEconomyTransactionsResponse, ListHouseholdInvitationsData, ListHouseholdInvitationsResponse2, ListHouseholdMembersData, ListHouseholdMembersResponse2, ListInvitationsData, ListInvitationsError, ListInvitationsResponse2, ListMyHouseholdsData, ListMyHouseholdsResponse2, ListMyNotificationsData, ListMyNotificationsError, ListMyNotificationsResponse2, ListPropertyHistoryData, ListPropertyHistoryResponse, ListPropertyMaintenancePlansData, ListPropertyMaintenancePlansResponse, ListPropertyProjectsData, ListPropertyProjectsResponse, ListPropertyUpcomingMaintenanceOccurrencesData, ListPropertyUpcomingMaintenanceOccurrencesResponse, ListUsersData, ListUsersError, ListUsersResponse2, LoginData, LoginError, LoginResponse2, LoginTwoFactorData, LoginTwoFactorError, LoginTwoFactorResponse2, LogoutAllData, LogoutAllError, LogoutAllResponse2, LogoutData, LogoutError, LogoutResponse2, MarkAllNotificationsAsReadData, MarkAllNotificationsAsReadError, MarkAllNotificationsAsReadResponse, MarkNotificationAsReadData, MarkNotificationAsReadError, MarkNotificationAsReadResponse, PauseEconomyRecurringBillOccurrenceData, PauseEconomyRecurringBillOccurrenceError, PauseEconomyRecurringBillOccurrenceResponse, PreviewEconomyImportData, PreviewEconomyImportError, PreviewEconomyImportResponse, PromotePropertyMaintenanceOccurrenceData, PromotePropertyMaintenanceOccurrenceError, PromotePropertyMaintenanceOccurrenceResponse, RecordEconomyTransactionData, RecordEconomyTransactionError, RecordEconomyTransactionResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse2, RegenerateRecoveryCodesData, RegenerateRecoveryCodesError, RegenerateRecoveryCodesResponse2, RegisterData, RegisterError, RegisterResponse2, RemoveHouseholdMemberData, RemoveHouseholdMemberResponse, RemovePropertyProjectAttachmentData, RemovePropertyProjectLinkData, ReorderPropertyProjectTasksData, RequestEmailChangeData, RequestEmailChangeError, RequestEmailChangeResponse2, ResendEmailConfirmationData, ResendEmailConfirmationResponse2, ResetPasswordData, ResetPasswordError, ResetPasswordResponse2, ResumeEconomyRecurringBillOccurrenceData, ResumeEconomyRecurringBillOccurrenceError, ResumeEconomyRecurringBillOccurrenceResponse, RevokeHouseholdInvitationData, RevokeHouseholdInvitationResponse, RevokeInvitationData, RevokeInvitationError, RevokeInvitationResponse2, SearchEconomyTransactionNotesData, SearchEconomyTransactionNotesError, SearchEconomyTransactionNotesResponse, SetEconomyCategorizationRuleEnabledData, SetEconomyCategorizationRuleEnabledError, SetEconomyCategorizationRuleEnabledResponse, SetupTotpData, SetupTotpError, SetupTotpResponse2, SkipEconomyRecurringBillOccurrenceData, SkipEconomyRecurringBillOccurrenceError, SkipEconomyRecurringBillOccurrenceResponse, SkipPropertyMaintenanceOccurrenceData, SkipPropertyMaintenanceOccurrenceError, SkipPropertyMaintenanceOccurrenceResponse, StreamMyNotificationsData, StreamMyNotificationsError, UnlinkEconomySubscriptionTransactionData, UnlinkEconomySubscriptionTransactionError, UnlinkEconomySubscriptionTransactionResponse, UpdateAvatarData, UpdateAvatarError, UpdateAvatarResponse2, UpdateEconomyCategorizationRuleData, UpdateEconomyCategorizationRuleError, UpdateEconomyCategorizationRuleResponse, UpdateEconomyCycleStartDayData, UpdateEconomyCycleStartDayError, UpdateEconomyCycleStartDayResponse, UpdateEconomyNotificationPreferencesData, UpdateEconomyNotificationPreferencesResponse, UpdateHouseholdData, UpdateHouseholdResponse2, UpdateMyNotificationPreferencesData, UpdateMyNotificationPreferencesError, UpdateMyNotificationPreferencesResponse, UpdateProfileData, UpdateProfileError, UpdateProfileResponse2, UpdatePropertyHistoryEntryData, UpdatePropertyHistoryEntryError, UpdatePropertyHistoryEntryResponse, UpdatePropertyMaintenancePlanData, UpdatePropertyMaintenancePlanError, UpdatePropertyMaintenancePlanResponse, UpdatePropertyProjectData, UpdatePropertyProjectError, UpdatePropertyProjectResponse, UpdatePropertyProjectTaskData, UpsertEconomyBudgetLineData, UpsertEconomyBudgetLineError, UpsertEconomyBudgetLineResponse } from '../types.gen';
+import { acceptHouseholdInvitation, acceptLegalDocuments, addEconomyCategory, addPropertyProjectAttachment, addPropertyProjectLink, addPropertyProjectTask, archiveNotification, archivePropertyArea, archivePropertyTag, assignEconomyTransactionToProject, assignPropertyTags, attachEconomyTransactionReceipt, changeEconomySubscriptionLifecycleState, changeHouseholdMemberRole, changePassword, changePropertyIssueStatus, changePropertyProjectStatus, changeUserRole, clearPropertyMaintenanceOccurrenceSnooze, commitEconomyImport, completeOnboarding, completePropertyMaintenanceOccurrence, confirmEconomyEstimatedBill, confirmEmail, confirmEmailChange, confirmTotp, copyEconomyBudgetFromPreviousPeriod, createEconomyAccount, createEconomyBudget, createEconomyCategorizationRule, createEconomyRecurringBill, createEconomySettings, createEconomySubscription, createEconomyTransfer, createHousehold, createHouseholdInvitation, createInvitation, createPropertyArea, createPropertyHistoryEntry, createPropertyMaintenancePlan, createPropertyProject, createPropertyTag, deactivatePropertyMaintenancePlan, deleteAccount, deleteAvatar, deleteEconomyCategorizationRule, deleteHousehold, deletePropertyHistoryEntry, deletePropertyIssue, deletePropertyMaintenancePlan, deletePropertyProject, deletePropertyProjectTask, disableTwoFactor, exportEconomyGdpr, exportPersonalData, forgotPassword, getAuditTrail, getCurrentUser, getEconomyAccountBalances, getEconomyBudgetSummary, getEconomyCategoryTrend, getEconomyIncomeVsExpense, getEconomyNotificationPreferences, getEconomyPeriodComparison, getEconomySettings, getEconomySpendBreakdown, getEconomySubscription, getEconomySubscriptionChargeHistory, getEconomySubscriptionLinkCandidates, getEconomySubscriptionMonthCalendar, getEconomySubscriptionPaymentSchedule, getEconomyTopTransactions, getEconomyVarianceHistory, getHousehold, getHouseholdAudit, getLegalCompliance, getLegalDocument, getMyNotificationPreferences, getOnboardingLegalRequirements, getPropertyActivitySummary, getPropertyHistoryPhotoContent, getPropertyIssue, getPropertyMaintenancePlan, getPropertyProject, getPropertyProjectAttachmentContent, getPropertyProjectBudget, getPropertyProjectTasks, getUnreadNotificationCount, getUserAvatar, getUserById, linkEconomySubscriptionTransaction, linkPropertyIssueToMaintenanceOccurrence, linkPropertyIssueToMaintenancePlan, listEconomyAccounts, listEconomyCategories, listEconomyCategorizationRules, listEconomyRecurringBills, listEconomySubscriptions, listEconomyTransactions, listEconomyTransactionsForProject, listHouseholdInvitations, listHouseholdMembers, listInvitations, listMyHouseholds, listMyNotifications, listPropertyActivity, listPropertyAreas, listPropertyHistory, listPropertyIssues, listPropertyMaintenancePlans, listPropertyProjects, listPropertyTags, listPropertyTimeline, listPropertyUpcomingMaintenanceOccurrences, listUsers, login, loginTwoFactor, logout, logoutAll, markAllNotificationsAsRead, markNotificationAsRead, type Options, pauseEconomyRecurringBillOccurrence, previewEconomyImport, promotePropertyIssueToProject, promotePropertyMaintenanceOccurrence, recordEconomyTransaction, refreshToken, regenerateRecoveryCodes, register, removeHouseholdMember, removePropertyProjectAttachment, removePropertyProjectLink, reorderPropertyAreas, reorderPropertyProjectTasks, reportPropertyIssue, requestEmailChange, resendEmailConfirmation, resetPassword, resumeEconomyRecurringBillOccurrence, revokeHouseholdInvitation, revokeInvitation, searchEconomyTransactionNotes, setEconomyCategorizationRuleEnabled, setupTotp, skipEconomyRecurringBillOccurrence, skipPropertyMaintenanceOccurrence, snoozePropertyMaintenanceOccurrence, streamMyNotifications, unarchivePropertyArea, unarchivePropertyTag, unlinkEconomySubscriptionTransaction, unlinkPropertyIssue, updateAvatar, updateEconomyCategorizationRule, updateEconomyCycleStartDay, updateEconomyNotificationPreferences, updateHousehold, updateMyNotificationPreferences, updateProfile, updatePropertyArea, updatePropertyHistoryEntry, updatePropertyIssue, updatePropertyMaintenancePlan, updatePropertyProject, updatePropertyProjectTask, updatePropertyTag, upsertEconomyBudgetLine } from '../sdk.gen';
+import type { AcceptHouseholdInvitationData, AcceptHouseholdInvitationResponse2, AcceptLegalDocumentsData, AcceptLegalDocumentsError, AcceptLegalDocumentsResponse, AddEconomyCategoryData, AddEconomyCategoryError, AddEconomyCategoryResponse, AddPropertyProjectAttachmentData, AddPropertyProjectLinkData, AddPropertyProjectTaskData, ArchiveNotificationData, ArchiveNotificationError, ArchiveNotificationResponse, ArchivePropertyAreaData, ArchivePropertyAreaResponse, ArchivePropertyTagData, ArchivePropertyTagResponse, AssignEconomyTransactionToProjectData, AssignEconomyTransactionToProjectError, AssignEconomyTransactionToProjectResponse, AssignPropertyTagsData, AssignPropertyTagsError, AssignPropertyTagsResponse, AttachEconomyTransactionReceiptData, AttachEconomyTransactionReceiptError, AttachEconomyTransactionReceiptResponse, ChangeEconomySubscriptionLifecycleStateData, ChangeEconomySubscriptionLifecycleStateError, ChangeEconomySubscriptionLifecycleStateResponse, ChangeHouseholdMemberRoleData, ChangeHouseholdMemberRoleResponse2, ChangePasswordData, ChangePasswordError, ChangePasswordResponse2, ChangePropertyIssueStatusData, ChangePropertyIssueStatusError, ChangePropertyIssueStatusResponse, ChangePropertyProjectStatusData, ChangePropertyProjectStatusError, ChangePropertyProjectStatusResponse, ChangeUserRoleData, ChangeUserRoleError, ChangeUserRoleResponse2, ClearPropertyMaintenanceOccurrenceSnoozeData, ClearPropertyMaintenanceOccurrenceSnoozeResponse, CommitEconomyImportData, CommitEconomyImportError, CommitEconomyImportResponse, CompleteOnboardingData, CompleteOnboardingError, CompleteOnboardingResponse, CompletePropertyMaintenanceOccurrenceData, CompletePropertyMaintenanceOccurrenceError, CompletePropertyMaintenanceOccurrenceResponse, ConfirmEconomyEstimatedBillData, ConfirmEconomyEstimatedBillError, ConfirmEconomyEstimatedBillResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse2, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse2, ConfirmTotpData, ConfirmTotpError, ConfirmTotpResponse2, CopyEconomyBudgetFromPreviousPeriodData, CopyEconomyBudgetFromPreviousPeriodError, CopyEconomyBudgetFromPreviousPeriodResponse, CreateEconomyAccountData, CreateEconomyAccountError, CreateEconomyAccountResponse, CreateEconomyBudgetData, CreateEconomyBudgetError, CreateEconomyBudgetResponse, CreateEconomyCategorizationRuleData, CreateEconomyCategorizationRuleError, CreateEconomyCategorizationRuleResponse, CreateEconomyRecurringBillData, CreateEconomyRecurringBillError, CreateEconomyRecurringBillResponse, CreateEconomySettingsData, CreateEconomySettingsError, CreateEconomySettingsResponse2, CreateEconomySubscriptionData, CreateEconomySubscriptionError, CreateEconomySubscriptionResponse, CreateEconomyTransferData, CreateEconomyTransferError, CreateEconomyTransferResponse, CreateHouseholdData, CreateHouseholdError, CreateHouseholdInvitationData, CreateHouseholdInvitationResponse2, CreateHouseholdResponse2, CreateInvitationData, CreateInvitationError, CreateInvitationResponse2, CreatePropertyAreaData, CreatePropertyAreaError, CreatePropertyAreaResponse, CreatePropertyHistoryEntryData, CreatePropertyHistoryEntryError, CreatePropertyHistoryEntryResponse, CreatePropertyMaintenancePlanData, CreatePropertyMaintenancePlanError, CreatePropertyMaintenancePlanResponse, CreatePropertyProjectData, CreatePropertyProjectError, CreatePropertyProjectResponse, CreatePropertyTagData, CreatePropertyTagError, CreatePropertyTagResponse, DeactivatePropertyMaintenancePlanData, DeactivatePropertyMaintenancePlanResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteAvatarData, DeleteAvatarError, DeleteAvatarResponse, DeleteEconomyCategorizationRuleData, DeleteEconomyCategorizationRuleResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePropertyHistoryEntryData, DeletePropertyHistoryEntryResponse, DeletePropertyIssueData, DeletePropertyIssueResponse, DeletePropertyMaintenancePlanData, DeletePropertyMaintenancePlanResponse, DeletePropertyProjectData, DeletePropertyProjectResponse, DeletePropertyProjectTaskData, DisableTwoFactorData, DisableTwoFactorError, DisableTwoFactorResponse2, ExportEconomyGdprData, ExportEconomyGdprResponse2, ExportPersonalDataData, ExportPersonalDataError, ExportPersonalDataResponse2, ForgotPasswordData, ForgotPasswordResponse2, GetAuditTrailData, GetAuditTrailError, GetAuditTrailResponse2, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse2, GetEconomyAccountBalancesData, GetEconomyAccountBalancesResponse, GetEconomyBudgetSummaryData, GetEconomyBudgetSummaryResponse, GetEconomyCategoryTrendData, GetEconomyCategoryTrendResponse, GetEconomyIncomeVsExpenseData, GetEconomyIncomeVsExpenseResponse, GetEconomyNotificationPreferencesData, GetEconomyNotificationPreferencesResponse, GetEconomyPeriodComparisonData, GetEconomyPeriodComparisonError, GetEconomyPeriodComparisonResponse, GetEconomySettingsData, GetEconomySettingsError, GetEconomySettingsResponse2, GetEconomySpendBreakdownData, GetEconomySpendBreakdownResponse, GetEconomySubscriptionChargeHistoryData, GetEconomySubscriptionChargeHistoryResponse, GetEconomySubscriptionData, GetEconomySubscriptionLinkCandidatesData, GetEconomySubscriptionLinkCandidatesResponse, GetEconomySubscriptionMonthCalendarData, GetEconomySubscriptionMonthCalendarResponse, GetEconomySubscriptionPaymentScheduleData, GetEconomySubscriptionPaymentScheduleResponse, GetEconomySubscriptionResponse, GetEconomyTopTransactionsData, GetEconomyTopTransactionsResponse, GetEconomyVarianceHistoryData, GetEconomyVarianceHistoryResponse, GetHouseholdAuditData, GetHouseholdAuditResponse2, GetHouseholdData, GetHouseholdResponse2, GetLegalComplianceData, GetLegalComplianceError, GetLegalComplianceResponse2, GetLegalDocumentData, GetLegalDocumentError, GetLegalDocumentResponse2, GetMyNotificationPreferencesData, GetMyNotificationPreferencesError, GetMyNotificationPreferencesResponse2, GetOnboardingLegalRequirementsData, GetOnboardingLegalRequirementsError, GetOnboardingLegalRequirementsResponse2, GetPropertyActivitySummaryData, GetPropertyActivitySummaryError, GetPropertyActivitySummaryResponse, GetPropertyHistoryPhotoContentData, GetPropertyIssueData, GetPropertyIssueResponse, GetPropertyMaintenancePlanData, GetPropertyMaintenancePlanResponse, GetPropertyProjectAttachmentContentData, GetPropertyProjectBudgetData, GetPropertyProjectBudgetResponse, GetPropertyProjectData, GetPropertyProjectResponse, GetPropertyProjectTasksData, GetUnreadNotificationCountData, GetUnreadNotificationCountError, GetUnreadNotificationCountResponse2, GetUserAvatarData, GetUserAvatarError, GetUserByIdData, GetUserByIdError, GetUserByIdResponse2, LinkEconomySubscriptionTransactionData, LinkEconomySubscriptionTransactionError, LinkEconomySubscriptionTransactionResponse, LinkPropertyIssueToMaintenanceOccurrenceData, LinkPropertyIssueToMaintenanceOccurrenceResponse, LinkPropertyIssueToMaintenancePlanData, LinkPropertyIssueToMaintenancePlanResponse, ListEconomyAccountsData, ListEconomyAccountsResponse, ListEconomyCategoriesData, ListEconomyCategoriesResponse, ListEconomyCategorizationRulesData, ListEconomyCategorizationRulesResponse, ListEconomyRecurringBillsData, ListEconomyRecurringBillsResponse, ListEconomySubscriptionsData, ListEconomySubscriptionsResponse, ListEconomyTransactionsData, ListEconomyTransactionsForProjectData, ListEconomyTransactionsForProjectResponse, ListEconomyTransactionsResponse, ListHouseholdInvitationsData, ListHouseholdInvitationsResponse2, ListHouseholdMembersData, ListHouseholdMembersResponse2, ListInvitationsData, ListInvitationsError, ListInvitationsResponse2, ListMyHouseholdsData, ListMyHouseholdsResponse2, ListMyNotificationsData, ListMyNotificationsError, ListMyNotificationsResponse2, ListPropertyActivityData, ListPropertyActivityError, ListPropertyActivityResponse2, ListPropertyAreasData, ListPropertyAreasResponse, ListPropertyHistoryData, ListPropertyHistoryResponse, ListPropertyIssuesData, ListPropertyIssuesResponse, ListPropertyMaintenancePlansData, ListPropertyMaintenancePlansResponse, ListPropertyProjectsData, ListPropertyProjectsResponse, ListPropertyTagsData, ListPropertyTagsResponse, ListPropertyTimelineData, ListPropertyTimelineError, ListPropertyTimelineResponse, ListPropertyUpcomingMaintenanceOccurrencesData, ListPropertyUpcomingMaintenanceOccurrencesResponse, ListUsersData, ListUsersError, ListUsersResponse2, LoginData, LoginError, LoginResponse2, LoginTwoFactorData, LoginTwoFactorError, LoginTwoFactorResponse2, LogoutAllData, LogoutAllError, LogoutAllResponse2, LogoutData, LogoutError, LogoutResponse2, MarkAllNotificationsAsReadData, MarkAllNotificationsAsReadError, MarkAllNotificationsAsReadResponse, MarkNotificationAsReadData, MarkNotificationAsReadError, MarkNotificationAsReadResponse, PauseEconomyRecurringBillOccurrenceData, PauseEconomyRecurringBillOccurrenceError, PauseEconomyRecurringBillOccurrenceResponse, PreviewEconomyImportData, PreviewEconomyImportError, PreviewEconomyImportResponse, PromotePropertyIssueToProjectData, PromotePropertyIssueToProjectError, PromotePropertyIssueToProjectResponse, PromotePropertyMaintenanceOccurrenceData, PromotePropertyMaintenanceOccurrenceError, PromotePropertyMaintenanceOccurrenceResponse, RecordEconomyTransactionData, RecordEconomyTransactionError, RecordEconomyTransactionResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse2, RegenerateRecoveryCodesData, RegenerateRecoveryCodesError, RegenerateRecoveryCodesResponse2, RegisterData, RegisterError, RegisterResponse2, RemoveHouseholdMemberData, RemoveHouseholdMemberResponse, RemovePropertyProjectAttachmentData, RemovePropertyProjectLinkData, ReorderPropertyAreasData, ReorderPropertyAreasError, ReorderPropertyAreasResponse, ReorderPropertyProjectTasksData, ReportPropertyIssueData, ReportPropertyIssueError, ReportPropertyIssueResponse, RequestEmailChangeData, RequestEmailChangeError, RequestEmailChangeResponse2, ResendEmailConfirmationData, ResendEmailConfirmationResponse2, ResetPasswordData, ResetPasswordError, ResetPasswordResponse2, ResumeEconomyRecurringBillOccurrenceData, ResumeEconomyRecurringBillOccurrenceError, ResumeEconomyRecurringBillOccurrenceResponse, RevokeHouseholdInvitationData, RevokeHouseholdInvitationResponse, RevokeInvitationData, RevokeInvitationError, RevokeInvitationResponse2, SearchEconomyTransactionNotesData, SearchEconomyTransactionNotesError, SearchEconomyTransactionNotesResponse, SetEconomyCategorizationRuleEnabledData, SetEconomyCategorizationRuleEnabledError, SetEconomyCategorizationRuleEnabledResponse, SetupTotpData, SetupTotpError, SetupTotpResponse2, SkipEconomyRecurringBillOccurrenceData, SkipEconomyRecurringBillOccurrenceError, SkipEconomyRecurringBillOccurrenceResponse, SkipPropertyMaintenanceOccurrenceData, SkipPropertyMaintenanceOccurrenceError, SkipPropertyMaintenanceOccurrenceResponse, SnoozePropertyMaintenanceOccurrenceData, SnoozePropertyMaintenanceOccurrenceError, SnoozePropertyMaintenanceOccurrenceResponse, StreamMyNotificationsData, StreamMyNotificationsError, UnarchivePropertyAreaData, UnarchivePropertyAreaResponse, UnarchivePropertyTagData, UnarchivePropertyTagResponse, UnlinkEconomySubscriptionTransactionData, UnlinkEconomySubscriptionTransactionError, UnlinkEconomySubscriptionTransactionResponse, UnlinkPropertyIssueData, UnlinkPropertyIssueResponse, UpdateAvatarData, UpdateAvatarError, UpdateAvatarResponse2, UpdateEconomyCategorizationRuleData, UpdateEconomyCategorizationRuleError, UpdateEconomyCategorizationRuleResponse, UpdateEconomyCycleStartDayData, UpdateEconomyCycleStartDayError, UpdateEconomyCycleStartDayResponse, UpdateEconomyNotificationPreferencesData, UpdateEconomyNotificationPreferencesResponse, UpdateHouseholdData, UpdateHouseholdResponse2, UpdateMyNotificationPreferencesData, UpdateMyNotificationPreferencesError, UpdateMyNotificationPreferencesResponse, UpdateProfileData, UpdateProfileError, UpdateProfileResponse2, UpdatePropertyAreaData, UpdatePropertyAreaError, UpdatePropertyAreaResponse, UpdatePropertyHistoryEntryData, UpdatePropertyHistoryEntryError, UpdatePropertyHistoryEntryResponse, UpdatePropertyIssueData, UpdatePropertyIssueError, UpdatePropertyIssueResponse, UpdatePropertyMaintenancePlanData, UpdatePropertyMaintenancePlanError, UpdatePropertyMaintenancePlanResponse, UpdatePropertyProjectData, UpdatePropertyProjectError, UpdatePropertyProjectResponse, UpdatePropertyProjectTaskData, UpdatePropertyTagData, UpdatePropertyTagError, UpdatePropertyTagResponse, UpsertEconomyBudgetLineData, UpsertEconomyBudgetLineError, UpsertEconomyBudgetLineResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1586,25 +1586,10 @@ export const updateMyNotificationPreferencesMutation = (options?: Partial<Option
     return mutationOptions;
 };
 
-export const listPropertyProjectsQueryKey = (options: Options<ListPropertyProjectsData>) => createQueryKey('listPropertyProjects', options);
-
-export const listPropertyProjectsOptions = (options: Options<ListPropertyProjectsData>) => queryOptions<ListPropertyProjectsResponse, DefaultError, ListPropertyProjectsResponse, ReturnType<typeof listPropertyProjectsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listPropertyProjects({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listPropertyProjectsQueryKey(options)
-});
-
-export const createPropertyProjectMutation = (options?: Partial<Options<CreatePropertyProjectData>>): UseMutationOptions<CreatePropertyProjectResponse, CreatePropertyProjectError, Options<CreatePropertyProjectData>> => {
-    const mutationOptions: UseMutationOptions<CreatePropertyProjectResponse, CreatePropertyProjectError, Options<CreatePropertyProjectData>> = {
+export const addPropertyProjectAttachmentMutation = (options?: Partial<Options<AddPropertyProjectAttachmentData>>): UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectAttachmentData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectAttachmentData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await createPropertyProject({
+            const { data } = await addPropertyProjectAttachment({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1615,68 +1600,10 @@ export const createPropertyProjectMutation = (options?: Partial<Options<CreatePr
     return mutationOptions;
 };
 
-export const deletePropertyProjectMutation = (options?: Partial<Options<DeletePropertyProjectData>>): UseMutationOptions<DeletePropertyProjectResponse, DefaultError, Options<DeletePropertyProjectData>> => {
-    const mutationOptions: UseMutationOptions<DeletePropertyProjectResponse, DefaultError, Options<DeletePropertyProjectData>> = {
+export const addPropertyProjectLinkMutation = (options?: Partial<Options<AddPropertyProjectLinkData>>): UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectLinkData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectLinkData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await deletePropertyProject({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getPropertyProjectQueryKey = (options: Options<GetPropertyProjectData>) => createQueryKey('getPropertyProject', options);
-
-export const getPropertyProjectOptions = (options: Options<GetPropertyProjectData>) => queryOptions<GetPropertyProjectResponse, DefaultError, GetPropertyProjectResponse, ReturnType<typeof getPropertyProjectQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getPropertyProject({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getPropertyProjectQueryKey(options)
-});
-
-export const updatePropertyProjectMutation = (options?: Partial<Options<UpdatePropertyProjectData>>): UseMutationOptions<UpdatePropertyProjectResponse, UpdatePropertyProjectError, Options<UpdatePropertyProjectData>> => {
-    const mutationOptions: UseMutationOptions<UpdatePropertyProjectResponse, UpdatePropertyProjectError, Options<UpdatePropertyProjectData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await updatePropertyProject({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getPropertyProjectBudgetQueryKey = (options: Options<GetPropertyProjectBudgetData>) => createQueryKey('getPropertyProjectBudget', options);
-
-export const getPropertyProjectBudgetOptions = (options: Options<GetPropertyProjectBudgetData>) => queryOptions<GetPropertyProjectBudgetResponse, DefaultError, GetPropertyProjectBudgetResponse, ReturnType<typeof getPropertyProjectBudgetQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getPropertyProjectBudget({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getPropertyProjectBudgetQueryKey(options)
-});
-
-export const changePropertyProjectStatusMutation = (options?: Partial<Options<ChangePropertyProjectStatusData>>): UseMutationOptions<ChangePropertyProjectStatusResponse, ChangePropertyProjectStatusError, Options<ChangePropertyProjectStatusData>> => {
-    const mutationOptions: UseMutationOptions<ChangePropertyProjectStatusResponse, ChangePropertyProjectStatusError, Options<ChangePropertyProjectStatusData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await changePropertyProjectStatus({
+            const { data } = await addPropertyProjectLink({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1716,10 +1643,10 @@ export const addPropertyProjectTaskMutation = (options?: Partial<Options<AddProp
     return mutationOptions;
 };
 
-export const deletePropertyProjectTaskMutation = (options?: Partial<Options<DeletePropertyProjectTaskData>>): UseMutationOptions<unknown, DefaultError, Options<DeletePropertyProjectTaskData>> => {
-    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<DeletePropertyProjectTaskData>> = {
+export const archivePropertyAreaMutation = (options?: Partial<Options<ArchivePropertyAreaData>>): UseMutationOptions<ArchivePropertyAreaResponse, DefaultError, Options<ArchivePropertyAreaData>> => {
+    const mutationOptions: UseMutationOptions<ArchivePropertyAreaResponse, DefaultError, Options<ArchivePropertyAreaData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await deletePropertyProjectTask({
+            const { data } = await archivePropertyArea({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1730,10 +1657,10 @@ export const deletePropertyProjectTaskMutation = (options?: Partial<Options<Dele
     return mutationOptions;
 };
 
-export const updatePropertyProjectTaskMutation = (options?: Partial<Options<UpdatePropertyProjectTaskData>>): UseMutationOptions<unknown, DefaultError, Options<UpdatePropertyProjectTaskData>> => {
-    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<UpdatePropertyProjectTaskData>> = {
+export const archivePropertyTagMutation = (options?: Partial<Options<ArchivePropertyTagData>>): UseMutationOptions<ArchivePropertyTagResponse, DefaultError, Options<ArchivePropertyTagData>> => {
+    const mutationOptions: UseMutationOptions<ArchivePropertyTagResponse, DefaultError, Options<ArchivePropertyTagData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await updatePropertyProjectTask({
+            const { data } = await archivePropertyTag({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1744,10 +1671,10 @@ export const updatePropertyProjectTaskMutation = (options?: Partial<Options<Upda
     return mutationOptions;
 };
 
-export const reorderPropertyProjectTasksMutation = (options?: Partial<Options<ReorderPropertyProjectTasksData>>): UseMutationOptions<unknown, DefaultError, Options<ReorderPropertyProjectTasksData>> => {
-    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<ReorderPropertyProjectTasksData>> = {
+export const assignPropertyTagsMutation = (options?: Partial<Options<AssignPropertyTagsData>>): UseMutationOptions<AssignPropertyTagsResponse, AssignPropertyTagsError, Options<AssignPropertyTagsData>> => {
+    const mutationOptions: UseMutationOptions<AssignPropertyTagsResponse, AssignPropertyTagsError, Options<AssignPropertyTagsData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await reorderPropertyProjectTasks({
+            const { data } = await assignPropertyTags({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1758,10 +1685,10 @@ export const reorderPropertyProjectTasksMutation = (options?: Partial<Options<Re
     return mutationOptions;
 };
 
-export const addPropertyProjectLinkMutation = (options?: Partial<Options<AddPropertyProjectLinkData>>): UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectLinkData>> => {
-    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectLinkData>> = {
+export const changePropertyIssueStatusMutation = (options?: Partial<Options<ChangePropertyIssueStatusData>>): UseMutationOptions<ChangePropertyIssueStatusResponse, ChangePropertyIssueStatusError, Options<ChangePropertyIssueStatusData>> => {
+    const mutationOptions: UseMutationOptions<ChangePropertyIssueStatusResponse, ChangePropertyIssueStatusError, Options<ChangePropertyIssueStatusData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await addPropertyProjectLink({
+            const { data } = await changePropertyIssueStatus({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1772,10 +1699,10 @@ export const addPropertyProjectLinkMutation = (options?: Partial<Options<AddProp
     return mutationOptions;
 };
 
-export const removePropertyProjectLinkMutation = (options?: Partial<Options<RemovePropertyProjectLinkData>>): UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectLinkData>> => {
-    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectLinkData>> = {
+export const changePropertyProjectStatusMutation = (options?: Partial<Options<ChangePropertyProjectStatusData>>): UseMutationOptions<ChangePropertyProjectStatusResponse, ChangePropertyProjectStatusError, Options<ChangePropertyProjectStatusData>> => {
+    const mutationOptions: UseMutationOptions<ChangePropertyProjectStatusResponse, ChangePropertyProjectStatusError, Options<ChangePropertyProjectStatusData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await removePropertyProjectLink({
+            const { data } = await changePropertyProjectStatus({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1786,10 +1713,10 @@ export const removePropertyProjectLinkMutation = (options?: Partial<Options<Remo
     return mutationOptions;
 };
 
-export const addPropertyProjectAttachmentMutation = (options?: Partial<Options<AddPropertyProjectAttachmentData>>): UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectAttachmentData>> => {
-    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<AddPropertyProjectAttachmentData>> = {
+export const clearPropertyMaintenanceOccurrenceSnoozeMutation = (options?: Partial<Options<ClearPropertyMaintenanceOccurrenceSnoozeData>>): UseMutationOptions<ClearPropertyMaintenanceOccurrenceSnoozeResponse, DefaultError, Options<ClearPropertyMaintenanceOccurrenceSnoozeData>> => {
+    const mutationOptions: UseMutationOptions<ClearPropertyMaintenanceOccurrenceSnoozeResponse, DefaultError, Options<ClearPropertyMaintenanceOccurrenceSnoozeData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await addPropertyProjectAttachment({
+            const { data } = await clearPropertyMaintenanceOccurrenceSnooze({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1800,11 +1727,39 @@ export const addPropertyProjectAttachmentMutation = (options?: Partial<Options<A
     return mutationOptions;
 };
 
-export const getPropertyProjectAttachmentContentQueryKey = (options: Options<GetPropertyProjectAttachmentContentData>) => createQueryKey('getPropertyProjectAttachmentContent', options);
+export const snoozePropertyMaintenanceOccurrenceMutation = (options?: Partial<Options<SnoozePropertyMaintenanceOccurrenceData>>): UseMutationOptions<SnoozePropertyMaintenanceOccurrenceResponse, SnoozePropertyMaintenanceOccurrenceError, Options<SnoozePropertyMaintenanceOccurrenceData>> => {
+    const mutationOptions: UseMutationOptions<SnoozePropertyMaintenanceOccurrenceResponse, SnoozePropertyMaintenanceOccurrenceError, Options<SnoozePropertyMaintenanceOccurrenceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await snoozePropertyMaintenanceOccurrence({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
-export const getPropertyProjectAttachmentContentOptions = (options: Options<GetPropertyProjectAttachmentContentData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof getPropertyProjectAttachmentContentQueryKey>>({
+export const completePropertyMaintenanceOccurrenceMutation = (options?: Partial<Options<CompletePropertyMaintenanceOccurrenceData>>): UseMutationOptions<CompletePropertyMaintenanceOccurrenceResponse, CompletePropertyMaintenanceOccurrenceError, Options<CompletePropertyMaintenanceOccurrenceData>> => {
+    const mutationOptions: UseMutationOptions<CompletePropertyMaintenanceOccurrenceResponse, CompletePropertyMaintenanceOccurrenceError, Options<CompletePropertyMaintenanceOccurrenceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await completePropertyMaintenanceOccurrence({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPropertyAreasQueryKey = (options: Options<ListPropertyAreasData>) => createQueryKey('listPropertyAreas', options);
+
+export const listPropertyAreasOptions = (options: Options<ListPropertyAreasData>) => queryOptions<ListPropertyAreasResponse, DefaultError, ListPropertyAreasResponse, ReturnType<typeof listPropertyAreasQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getPropertyProjectAttachmentContent({
+        const { data } = await listPropertyAreas({
             ...options,
             ...queryKey[0],
             signal,
@@ -1812,13 +1767,42 @@ export const getPropertyProjectAttachmentContentOptions = (options: Options<GetP
         });
         return data;
     },
-    queryKey: getPropertyProjectAttachmentContentQueryKey(options)
+    queryKey: listPropertyAreasQueryKey(options)
 });
 
-export const removePropertyProjectAttachmentMutation = (options?: Partial<Options<RemovePropertyProjectAttachmentData>>): UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectAttachmentData>> => {
-    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectAttachmentData>> = {
+export const createPropertyAreaMutation = (options?: Partial<Options<CreatePropertyAreaData>>): UseMutationOptions<CreatePropertyAreaResponse, CreatePropertyAreaError, Options<CreatePropertyAreaData>> => {
+    const mutationOptions: UseMutationOptions<CreatePropertyAreaResponse, CreatePropertyAreaError, Options<CreatePropertyAreaData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await removePropertyProjectAttachment({
+            const { data } = await createPropertyArea({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPropertyHistoryQueryKey = (options: Options<ListPropertyHistoryData>) => createQueryKey('listPropertyHistory', options);
+
+export const listPropertyHistoryOptions = (options: Options<ListPropertyHistoryData>) => queryOptions<ListPropertyHistoryResponse, DefaultError, ListPropertyHistoryResponse, ReturnType<typeof listPropertyHistoryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPropertyHistory({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPropertyHistoryQueryKey(options)
+});
+
+export const createPropertyHistoryEntryMutation = (options?: Partial<Options<CreatePropertyHistoryEntryData>>): UseMutationOptions<CreatePropertyHistoryEntryResponse, CreatePropertyHistoryEntryError, Options<CreatePropertyHistoryEntryData>> => {
+    const mutationOptions: UseMutationOptions<CreatePropertyHistoryEntryResponse, CreatePropertyHistoryEntryError, Options<CreatePropertyHistoryEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPropertyHistoryEntry({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1848,6 +1832,149 @@ export const createPropertyMaintenancePlanMutation = (options?: Partial<Options<
     const mutationOptions: UseMutationOptions<CreatePropertyMaintenancePlanResponse, CreatePropertyMaintenancePlanError, Options<CreatePropertyMaintenancePlanData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await createPropertyMaintenancePlan({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPropertyProjectsQueryKey = (options: Options<ListPropertyProjectsData>) => createQueryKey('listPropertyProjects', options);
+
+export const listPropertyProjectsOptions = (options: Options<ListPropertyProjectsData>) => queryOptions<ListPropertyProjectsResponse, DefaultError, ListPropertyProjectsResponse, ReturnType<typeof listPropertyProjectsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPropertyProjects({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPropertyProjectsQueryKey(options)
+});
+
+export const createPropertyProjectMutation = (options?: Partial<Options<CreatePropertyProjectData>>): UseMutationOptions<CreatePropertyProjectResponse, CreatePropertyProjectError, Options<CreatePropertyProjectData>> => {
+    const mutationOptions: UseMutationOptions<CreatePropertyProjectResponse, CreatePropertyProjectError, Options<CreatePropertyProjectData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPropertyProject({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPropertyTagsQueryKey = (options: Options<ListPropertyTagsData>) => createQueryKey('listPropertyTags', options);
+
+export const listPropertyTagsOptions = (options: Options<ListPropertyTagsData>) => queryOptions<ListPropertyTagsResponse, DefaultError, ListPropertyTagsResponse, ReturnType<typeof listPropertyTagsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPropertyTags({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPropertyTagsQueryKey(options)
+});
+
+export const createPropertyTagMutation = (options?: Partial<Options<CreatePropertyTagData>>): UseMutationOptions<CreatePropertyTagResponse, CreatePropertyTagError, Options<CreatePropertyTagData>> => {
+    const mutationOptions: UseMutationOptions<CreatePropertyTagResponse, CreatePropertyTagError, Options<CreatePropertyTagData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPropertyTag({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deactivatePropertyMaintenancePlanMutation = (options?: Partial<Options<DeactivatePropertyMaintenancePlanData>>): UseMutationOptions<DeactivatePropertyMaintenancePlanResponse, DefaultError, Options<DeactivatePropertyMaintenancePlanData>> => {
+    const mutationOptions: UseMutationOptions<DeactivatePropertyMaintenancePlanResponse, DefaultError, Options<DeactivatePropertyMaintenancePlanData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deactivatePropertyMaintenancePlan({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deletePropertyHistoryEntryMutation = (options?: Partial<Options<DeletePropertyHistoryEntryData>>): UseMutationOptions<DeletePropertyHistoryEntryResponse, DefaultError, Options<DeletePropertyHistoryEntryData>> => {
+    const mutationOptions: UseMutationOptions<DeletePropertyHistoryEntryResponse, DefaultError, Options<DeletePropertyHistoryEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePropertyHistoryEntry({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const updatePropertyHistoryEntryMutation = (options?: Partial<Options<UpdatePropertyHistoryEntryData>>): UseMutationOptions<UpdatePropertyHistoryEntryResponse, UpdatePropertyHistoryEntryError, Options<UpdatePropertyHistoryEntryData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePropertyHistoryEntryResponse, UpdatePropertyHistoryEntryError, Options<UpdatePropertyHistoryEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePropertyHistoryEntry({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deletePropertyIssueMutation = (options?: Partial<Options<DeletePropertyIssueData>>): UseMutationOptions<DeletePropertyIssueResponse, DefaultError, Options<DeletePropertyIssueData>> => {
+    const mutationOptions: UseMutationOptions<DeletePropertyIssueResponse, DefaultError, Options<DeletePropertyIssueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePropertyIssue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPropertyIssueQueryKey = (options: Options<GetPropertyIssueData>) => createQueryKey('getPropertyIssue', options);
+
+export const getPropertyIssueOptions = (options: Options<GetPropertyIssueData>) => queryOptions<GetPropertyIssueResponse, DefaultError, GetPropertyIssueResponse, ReturnType<typeof getPropertyIssueQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPropertyIssue({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPropertyIssueQueryKey(options)
+});
+
+export const updatePropertyIssueMutation = (options?: Partial<Options<UpdatePropertyIssueData>>): UseMutationOptions<UpdatePropertyIssueResponse, UpdatePropertyIssueError, Options<UpdatePropertyIssueData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePropertyIssueResponse, UpdatePropertyIssueError, Options<UpdatePropertyIssueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePropertyIssue({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1901,10 +2028,10 @@ export const updatePropertyMaintenancePlanMutation = (options?: Partial<Options<
     return mutationOptions;
 };
 
-export const deactivatePropertyMaintenancePlanMutation = (options?: Partial<Options<DeactivatePropertyMaintenancePlanData>>): UseMutationOptions<DeactivatePropertyMaintenancePlanResponse, DefaultError, Options<DeactivatePropertyMaintenancePlanData>> => {
-    const mutationOptions: UseMutationOptions<DeactivatePropertyMaintenancePlanResponse, DefaultError, Options<DeactivatePropertyMaintenancePlanData>> = {
+export const deletePropertyProjectMutation = (options?: Partial<Options<DeletePropertyProjectData>>): UseMutationOptions<DeletePropertyProjectResponse, DefaultError, Options<DeletePropertyProjectData>> => {
+    const mutationOptions: UseMutationOptions<DeletePropertyProjectResponse, DefaultError, Options<DeletePropertyProjectData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await deactivatePropertyMaintenancePlan({
+            const { data } = await deletePropertyProject({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1914,6 +2041,246 @@ export const deactivatePropertyMaintenancePlanMutation = (options?: Partial<Opti
     };
     return mutationOptions;
 };
+
+export const getPropertyProjectQueryKey = (options: Options<GetPropertyProjectData>) => createQueryKey('getPropertyProject', options);
+
+export const getPropertyProjectOptions = (options: Options<GetPropertyProjectData>) => queryOptions<GetPropertyProjectResponse, DefaultError, GetPropertyProjectResponse, ReturnType<typeof getPropertyProjectQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPropertyProject({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPropertyProjectQueryKey(options)
+});
+
+export const updatePropertyProjectMutation = (options?: Partial<Options<UpdatePropertyProjectData>>): UseMutationOptions<UpdatePropertyProjectResponse, UpdatePropertyProjectError, Options<UpdatePropertyProjectData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePropertyProjectResponse, UpdatePropertyProjectError, Options<UpdatePropertyProjectData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePropertyProject({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deletePropertyProjectTaskMutation = (options?: Partial<Options<DeletePropertyProjectTaskData>>): UseMutationOptions<unknown, DefaultError, Options<DeletePropertyProjectTaskData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<DeletePropertyProjectTaskData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePropertyProjectTask({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const updatePropertyProjectTaskMutation = (options?: Partial<Options<UpdatePropertyProjectTaskData>>): UseMutationOptions<unknown, DefaultError, Options<UpdatePropertyProjectTaskData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<UpdatePropertyProjectTaskData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePropertyProjectTask({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPropertyProjectAttachmentContentQueryKey = (options: Options<GetPropertyProjectAttachmentContentData>) => createQueryKey('getPropertyProjectAttachmentContent', options);
+
+export const getPropertyProjectAttachmentContentOptions = (options: Options<GetPropertyProjectAttachmentContentData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof getPropertyProjectAttachmentContentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPropertyProjectAttachmentContent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPropertyProjectAttachmentContentQueryKey(options)
+});
+
+export const getPropertyHistoryPhotoContentQueryKey = (options: Options<GetPropertyHistoryPhotoContentData>) => createQueryKey('getPropertyHistoryPhotoContent', options);
+
+export const getPropertyHistoryPhotoContentOptions = (options: Options<GetPropertyHistoryPhotoContentData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof getPropertyHistoryPhotoContentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPropertyHistoryPhotoContent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPropertyHistoryPhotoContentQueryKey(options)
+});
+
+export const getPropertyActivitySummaryQueryKey = (options: Options<GetPropertyActivitySummaryData>) => createQueryKey('getPropertyActivitySummary', options);
+
+/**
+ * Get property activity counts.
+ */
+export const getPropertyActivitySummaryOptions = (options: Options<GetPropertyActivitySummaryData>) => queryOptions<GetPropertyActivitySummaryResponse, GetPropertyActivitySummaryError, GetPropertyActivitySummaryResponse, ReturnType<typeof getPropertyActivitySummaryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPropertyActivitySummary({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPropertyActivitySummaryQueryKey(options)
+});
+
+export const getPropertyProjectBudgetQueryKey = (options: Options<GetPropertyProjectBudgetData>) => createQueryKey('getPropertyProjectBudget', options);
+
+export const getPropertyProjectBudgetOptions = (options: Options<GetPropertyProjectBudgetData>) => queryOptions<GetPropertyProjectBudgetResponse, DefaultError, GetPropertyProjectBudgetResponse, ReturnType<typeof getPropertyProjectBudgetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPropertyProjectBudget({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPropertyProjectBudgetQueryKey(options)
+});
+
+export const linkPropertyIssueToMaintenanceOccurrenceMutation = (options?: Partial<Options<LinkPropertyIssueToMaintenanceOccurrenceData>>): UseMutationOptions<LinkPropertyIssueToMaintenanceOccurrenceResponse, DefaultError, Options<LinkPropertyIssueToMaintenanceOccurrenceData>> => {
+    const mutationOptions: UseMutationOptions<LinkPropertyIssueToMaintenanceOccurrenceResponse, DefaultError, Options<LinkPropertyIssueToMaintenanceOccurrenceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await linkPropertyIssueToMaintenanceOccurrence({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const linkPropertyIssueToMaintenancePlanMutation = (options?: Partial<Options<LinkPropertyIssueToMaintenancePlanData>>): UseMutationOptions<LinkPropertyIssueToMaintenancePlanResponse, DefaultError, Options<LinkPropertyIssueToMaintenancePlanData>> => {
+    const mutationOptions: UseMutationOptions<LinkPropertyIssueToMaintenancePlanResponse, DefaultError, Options<LinkPropertyIssueToMaintenancePlanData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await linkPropertyIssueToMaintenancePlan({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPropertyIssuesQueryKey = (options: Options<ListPropertyIssuesData>) => createQueryKey('listPropertyIssues', options);
+
+export const listPropertyIssuesOptions = (options: Options<ListPropertyIssuesData>) => queryOptions<ListPropertyIssuesResponse, DefaultError, ListPropertyIssuesResponse, ReturnType<typeof listPropertyIssuesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPropertyIssues({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPropertyIssuesQueryKey(options)
+});
+
+export const reportPropertyIssueMutation = (options?: Partial<Options<ReportPropertyIssueData>>): UseMutationOptions<ReportPropertyIssueResponse, ReportPropertyIssueError, Options<ReportPropertyIssueData>> => {
+    const mutationOptions: UseMutationOptions<ReportPropertyIssueResponse, ReportPropertyIssueError, Options<ReportPropertyIssueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reportPropertyIssue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPropertyActivityQueryKey = (options: Options<ListPropertyActivityData>) => createQueryKey('listPropertyActivity', options);
+
+/**
+ * List recent property activity.
+ */
+export const listPropertyActivityOptions = (options: Options<ListPropertyActivityData>) => queryOptions<ListPropertyActivityResponse2, ListPropertyActivityError, ListPropertyActivityResponse2, ReturnType<typeof listPropertyActivityQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPropertyActivity({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPropertyActivityQueryKey(options)
+});
+
+export const listPropertyTimelineQueryKey = (options: Options<ListPropertyTimelineData>) => createQueryKey('listPropertyTimeline', options);
+
+/**
+ * List property timeline items.
+ */
+export const listPropertyTimelineOptions = (options: Options<ListPropertyTimelineData>) => queryOptions<ListPropertyTimelineResponse, ListPropertyTimelineError, ListPropertyTimelineResponse, ReturnType<typeof listPropertyTimelineQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPropertyTimeline({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPropertyTimelineQueryKey(options)
+});
+
+export const listPropertyTimelineInfiniteQueryKey = (options: Options<ListPropertyTimelineData>): QueryKey<Options<ListPropertyTimelineData>> => createQueryKey('listPropertyTimeline', options, true);
+
+/**
+ * List property timeline items.
+ */
+export const listPropertyTimelineInfiniteOptions = (options: Options<ListPropertyTimelineData>) => infiniteQueryOptions<ListPropertyTimelineResponse, ListPropertyTimelineError, InfiniteData<ListPropertyTimelineResponse>, QueryKey<Options<ListPropertyTimelineData>>, number | string | Pick<QueryKey<Options<ListPropertyTimelineData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<ListPropertyTimelineData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                offset: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await listPropertyTimeline({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPropertyTimelineInfiniteQueryKey(options)
+});
 
 export const listPropertyUpcomingMaintenanceOccurrencesQueryKey = (options: Options<ListPropertyUpcomingMaintenanceOccurrencesData>) => createQueryKey('listPropertyUpcomingMaintenanceOccurrences', options);
 
@@ -1930,24 +2297,10 @@ export const listPropertyUpcomingMaintenanceOccurrencesOptions = (options: Optio
     queryKey: listPropertyUpcomingMaintenanceOccurrencesQueryKey(options)
 });
 
-export const completePropertyMaintenanceOccurrenceMutation = (options?: Partial<Options<CompletePropertyMaintenanceOccurrenceData>>): UseMutationOptions<CompletePropertyMaintenanceOccurrenceResponse, CompletePropertyMaintenanceOccurrenceError, Options<CompletePropertyMaintenanceOccurrenceData>> => {
-    const mutationOptions: UseMutationOptions<CompletePropertyMaintenanceOccurrenceResponse, CompletePropertyMaintenanceOccurrenceError, Options<CompletePropertyMaintenanceOccurrenceData>> = {
+export const promotePropertyIssueToProjectMutation = (options?: Partial<Options<PromotePropertyIssueToProjectData>>): UseMutationOptions<PromotePropertyIssueToProjectResponse, PromotePropertyIssueToProjectError, Options<PromotePropertyIssueToProjectData>> => {
+    const mutationOptions: UseMutationOptions<PromotePropertyIssueToProjectResponse, PromotePropertyIssueToProjectError, Options<PromotePropertyIssueToProjectData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await completePropertyMaintenanceOccurrence({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const skipPropertyMaintenanceOccurrenceMutation = (options?: Partial<Options<SkipPropertyMaintenanceOccurrenceData>>): UseMutationOptions<SkipPropertyMaintenanceOccurrenceResponse, SkipPropertyMaintenanceOccurrenceError, Options<SkipPropertyMaintenanceOccurrenceData>> => {
-    const mutationOptions: UseMutationOptions<SkipPropertyMaintenanceOccurrenceResponse, SkipPropertyMaintenanceOccurrenceError, Options<SkipPropertyMaintenanceOccurrenceData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await skipPropertyMaintenanceOccurrence({
+            const { data } = await promotePropertyIssueToProject({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1972,25 +2325,10 @@ export const promotePropertyMaintenanceOccurrenceMutation = (options?: Partial<O
     return mutationOptions;
 };
 
-export const listPropertyHistoryQueryKey = (options: Options<ListPropertyHistoryData>) => createQueryKey('listPropertyHistory', options);
-
-export const listPropertyHistoryOptions = (options: Options<ListPropertyHistoryData>) => queryOptions<ListPropertyHistoryResponse, DefaultError, ListPropertyHistoryResponse, ReturnType<typeof listPropertyHistoryQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listPropertyHistory({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listPropertyHistoryQueryKey(options)
-});
-
-export const createPropertyHistoryEntryMutation = (options?: Partial<Options<CreatePropertyHistoryEntryData>>): UseMutationOptions<CreatePropertyHistoryEntryResponse, CreatePropertyHistoryEntryError, Options<CreatePropertyHistoryEntryData>> => {
-    const mutationOptions: UseMutationOptions<CreatePropertyHistoryEntryResponse, CreatePropertyHistoryEntryError, Options<CreatePropertyHistoryEntryData>> = {
+export const removePropertyProjectAttachmentMutation = (options?: Partial<Options<RemovePropertyProjectAttachmentData>>): UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectAttachmentData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectAttachmentData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await createPropertyHistoryEntry({
+            const { data } = await removePropertyProjectAttachment({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -2001,10 +2339,10 @@ export const createPropertyHistoryEntryMutation = (options?: Partial<Options<Cre
     return mutationOptions;
 };
 
-export const deletePropertyHistoryEntryMutation = (options?: Partial<Options<DeletePropertyHistoryEntryData>>): UseMutationOptions<DeletePropertyHistoryEntryResponse, DefaultError, Options<DeletePropertyHistoryEntryData>> => {
-    const mutationOptions: UseMutationOptions<DeletePropertyHistoryEntryResponse, DefaultError, Options<DeletePropertyHistoryEntryData>> = {
+export const removePropertyProjectLinkMutation = (options?: Partial<Options<RemovePropertyProjectLinkData>>): UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectLinkData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<RemovePropertyProjectLinkData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await deletePropertyHistoryEntry({
+            const { data } = await removePropertyProjectLink({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -2015,10 +2353,10 @@ export const deletePropertyHistoryEntryMutation = (options?: Partial<Options<Del
     return mutationOptions;
 };
 
-export const updatePropertyHistoryEntryMutation = (options?: Partial<Options<UpdatePropertyHistoryEntryData>>): UseMutationOptions<UpdatePropertyHistoryEntryResponse, UpdatePropertyHistoryEntryError, Options<UpdatePropertyHistoryEntryData>> => {
-    const mutationOptions: UseMutationOptions<UpdatePropertyHistoryEntryResponse, UpdatePropertyHistoryEntryError, Options<UpdatePropertyHistoryEntryData>> = {
+export const reorderPropertyAreasMutation = (options?: Partial<Options<ReorderPropertyAreasData>>): UseMutationOptions<ReorderPropertyAreasResponse, ReorderPropertyAreasError, Options<ReorderPropertyAreasData>> => {
+    const mutationOptions: UseMutationOptions<ReorderPropertyAreasResponse, ReorderPropertyAreasError, Options<ReorderPropertyAreasData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await updatePropertyHistoryEntry({
+            const { data } = await reorderPropertyAreas({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -2029,20 +2367,103 @@ export const updatePropertyHistoryEntryMutation = (options?: Partial<Options<Upd
     return mutationOptions;
 };
 
-export const getPropertyHistoryPhotoContentQueryKey = (options: Options<GetPropertyHistoryPhotoContentData>) => createQueryKey('getPropertyHistoryPhotoContent', options);
+export const reorderPropertyProjectTasksMutation = (options?: Partial<Options<ReorderPropertyProjectTasksData>>): UseMutationOptions<unknown, DefaultError, Options<ReorderPropertyProjectTasksData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<ReorderPropertyProjectTasksData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reorderPropertyProjectTasks({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
-export const getPropertyHistoryPhotoContentOptions = (options: Options<GetPropertyHistoryPhotoContentData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof getPropertyHistoryPhotoContentQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getPropertyHistoryPhotoContent({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getPropertyHistoryPhotoContentQueryKey(options)
-});
+export const skipPropertyMaintenanceOccurrenceMutation = (options?: Partial<Options<SkipPropertyMaintenanceOccurrenceData>>): UseMutationOptions<SkipPropertyMaintenanceOccurrenceResponse, SkipPropertyMaintenanceOccurrenceError, Options<SkipPropertyMaintenanceOccurrenceData>> => {
+    const mutationOptions: UseMutationOptions<SkipPropertyMaintenanceOccurrenceResponse, SkipPropertyMaintenanceOccurrenceError, Options<SkipPropertyMaintenanceOccurrenceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await skipPropertyMaintenanceOccurrence({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const unarchivePropertyAreaMutation = (options?: Partial<Options<UnarchivePropertyAreaData>>): UseMutationOptions<UnarchivePropertyAreaResponse, DefaultError, Options<UnarchivePropertyAreaData>> => {
+    const mutationOptions: UseMutationOptions<UnarchivePropertyAreaResponse, DefaultError, Options<UnarchivePropertyAreaData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unarchivePropertyArea({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const unarchivePropertyTagMutation = (options?: Partial<Options<UnarchivePropertyTagData>>): UseMutationOptions<UnarchivePropertyTagResponse, DefaultError, Options<UnarchivePropertyTagData>> => {
+    const mutationOptions: UseMutationOptions<UnarchivePropertyTagResponse, DefaultError, Options<UnarchivePropertyTagData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unarchivePropertyTag({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const unlinkPropertyIssueMutation = (options?: Partial<Options<UnlinkPropertyIssueData>>): UseMutationOptions<UnlinkPropertyIssueResponse, DefaultError, Options<UnlinkPropertyIssueData>> => {
+    const mutationOptions: UseMutationOptions<UnlinkPropertyIssueResponse, DefaultError, Options<UnlinkPropertyIssueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unlinkPropertyIssue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const updatePropertyAreaMutation = (options?: Partial<Options<UpdatePropertyAreaData>>): UseMutationOptions<UpdatePropertyAreaResponse, UpdatePropertyAreaError, Options<UpdatePropertyAreaData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePropertyAreaResponse, UpdatePropertyAreaError, Options<UpdatePropertyAreaData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePropertyArea({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const updatePropertyTagMutation = (options?: Partial<Options<UpdatePropertyTagData>>): UseMutationOptions<UpdatePropertyTagResponse, UpdatePropertyTagError, Options<UpdatePropertyTagData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePropertyTagResponse, UpdatePropertyTagError, Options<UpdatePropertyTagData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePropertyTag({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Register a new user account.

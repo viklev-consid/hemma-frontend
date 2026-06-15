@@ -54,6 +54,19 @@ export type AddCategoryRequest = {
     budgetable: boolean;
 };
 
+export type AssignTagsRequest = {
+    householdId: string;
+    targetType: PropertyTagTargetType;
+    targetId: string;
+    tagIds: Array<string>;
+};
+
+export type AssignTagsResponse = {
+    targetType: PropertyTagTargetType;
+    targetId: string;
+    tags: Array<PropertyTagResponse>;
+};
+
 export type AssignTransactionToProjectRequest = {
     householdId: string;
     projectId: null | string;
@@ -138,6 +151,11 @@ export type ChangeHouseholdMemberRoleRequest = {
 export type ChangeHouseholdMemberRoleResponse = {
     userId: string;
     role: HouseholdRole;
+};
+
+export type ChangeIssueStatusRequest = {
+    householdId: string;
+    status: PropertyIssueStatus;
 };
 
 export type ChangeLifecycleStateRequest = {
@@ -600,7 +618,7 @@ export type HistoryEntryRequest = {
     householdId: string;
     date: string;
     title: string;
-    area: null | string;
+    areaId: null | string;
     cost: null | MoneyDto;
     type: HistoryEntryType;
     sourceProjectId: null | string;
@@ -613,12 +631,14 @@ export type HistoryEntryResponse = {
     householdId: string;
     date: string;
     title: string;
-    area: null | string;
+    areaId: null | string;
+    areaName: null | string;
     cost: null | MoneyDto;
     type: HistoryEntryType;
     sourceProjectId: null | string;
     sourceMaintenanceOccurrenceId: null | string;
     photos: Array<HistoryPhotoResponse>;
+    tags?: Array<PropertyTagResponse>;
 };
 
 export type HistoryEntryType = 'Project' | 'Maintenance' | 'Manual';
@@ -718,6 +738,39 @@ export type IncomeVsExpensePointResponse = {
     net: MoneyDto;
 };
 
+export type IssueRequest = {
+    householdId: string;
+    title: string;
+    description: null | string;
+    areaId: null | string;
+    severity: PropertyIssueSeverity;
+    dueDate: null | string;
+    notes: null | string;
+};
+
+export type IssueResponse = {
+    issueId: string;
+    householdId: string;
+    title: string;
+    description: null | string;
+    areaId: null | string;
+    areaName: null | string;
+    severity: PropertyIssueSeverity;
+    status: PropertyIssueStatus;
+    reportedAt: string;
+    dueDate: null | string;
+    resolvedAt: null | string;
+    closedAt: null | string;
+    linkedProjectId: null | string;
+    linkedMaintenancePlanId: null | string;
+    linkedMaintenanceOccurrenceId: null | string;
+    notes: null | string;
+    isOverdue: boolean;
+    overdueSince: null | string;
+    daysOverdue: number;
+    tags?: Array<PropertyTagResponse>;
+};
+
 export type LegalComplianceDocumentResponse = {
     id: string;
     type: string;
@@ -740,6 +793,11 @@ export type LinkCandidatesResponse = {
     candidates: Array<LinkCandidateResponse>;
 };
 
+export type LinkIssueRequest = {
+    householdId: string;
+    targetId: string;
+};
+
 export type LinkTransactionRequest = {
     householdId: string;
     transactionId: string;
@@ -747,6 +805,12 @@ export type LinkTransactionRequest = {
 
 export type ListAccountsResponse = {
     accounts: Array<AccountResponse>;
+};
+
+export type ListAreasResponse = {
+    areas: Array<PropertyAreaResponse>;
+    hasMore?: boolean;
+    totalCount?: number;
 };
 
 export type ListCategoriesResponse = {
@@ -792,6 +856,12 @@ export type ListInvitationsResponse = {
     totalCount: number | string;
 };
 
+export type ListIssuesResponse = {
+    issues: Array<IssueResponse>;
+    hasMore?: boolean;
+    totalCount?: number;
+};
+
 export type ListMaintenancePlansResponse = {
     plans: Array<MaintenancePlanResponse>;
 };
@@ -808,6 +878,12 @@ export type ListMyNotificationsResponse = {
 
 export type ListProjectsResponse = {
     projects: Array<ProjectListItemResponse>;
+    hasMore?: boolean;
+    totalCount?: number;
+};
+
+export type ListPropertyActivityResponse = {
+    items: Array<PropertyActivityItemResponse>;
 };
 
 export type ListRecurringBillsResponse = {
@@ -816,6 +892,18 @@ export type ListRecurringBillsResponse = {
 
 export type ListSubscriptionsResponse = {
     subscriptions: Array<SubscriptionResponse>;
+};
+
+export type ListTagsResponse = {
+    tags: Array<PropertyTagResponse>;
+    hasMore?: boolean;
+    totalCount?: number;
+};
+
+export type ListTimelineResponse = {
+    items: Array<TimelineItemResponse>;
+    hasMore?: boolean;
+    totalCount?: number;
 };
 
 export type ListTransactionsForProjectResponse = {
@@ -908,10 +996,19 @@ export type MaintenanceOccurrenceResponse = {
     planId: string;
     householdId: string;
     dueDate: string;
+    originalDueDate: string;
+    effectiveReminderDate: string;
+    snoozedUntil: null | string;
+    snoozedAt: null | string;
+    snoozeReason: null | string;
     status: MaintenanceOccurrenceStatus;
     completedAt: null | string;
     notes: null | string;
     spawnedProjectId: null | string;
+    isOverdue: boolean;
+    overdueSince: null | string;
+    daysOverdue: number;
+    tags?: Array<PropertyTagResponse>;
 };
 
 export type MaintenanceOccurrenceStatus = 'Upcoming' | 'Done' | 'Skipped';
@@ -920,11 +1017,11 @@ export type MaintenancePlanRequest = {
     householdId: string;
     title: string;
     description: null | string;
-    area: null | string;
+    areaId: null | string;
     recurrenceUnit: MaintenanceRecurrenceUnit;
-    recurrenceInterval: number | string;
+    recurrenceInterval: number;
     anchorDate: string;
-    leadTimeDays: number | string;
+    leadTimeDays: number;
 };
 
 export type MaintenancePlanResponse = {
@@ -932,12 +1029,14 @@ export type MaintenancePlanResponse = {
     householdId: string;
     title: string;
     description: null | string;
-    area: null | string;
+    areaId: null | string;
+    areaName: null | string;
     recurrenceUnit: MaintenanceRecurrenceUnit;
-    recurrenceInterval: number | string;
+    recurrenceInterval: number;
     anchorDate: string;
-    leadTimeDays: number | string;
+    leadTimeDays: number;
     isActive: boolean;
+    tags?: Array<PropertyTagResponse>;
 };
 
 export type MaintenanceRecurrenceUnit = 'Month' | 'Year';
@@ -1110,20 +1209,29 @@ export type ProjectListItemResponse = {
     name: string;
     description: null | string;
     status: ProjectStatus;
-    area: null | string;
+    areaId: null | string;
+    areaName: null | string;
+    priority: ProjectPriority;
     targetStartDate: null | string;
     targetEndDate: null | string;
     budgetEstimate: null | MoneyDto;
     completedAt: null | string;
     notes: null | string;
+    isOverdue: boolean;
+    overdueSince: null | string;
+    daysOverdue: number;
+    tags?: Array<PropertyTagResponse>;
 };
+
+export type ProjectPriority = 'Low' | 'Medium' | 'High' | 'Critical';
 
 export type ProjectRequest = {
     householdId: string;
     name: string;
     description: null | string;
     status: ProjectStatus;
-    area: null | string;
+    areaId: null | string;
+    priority: ProjectPriority;
     targetStartDate: null | string;
     targetEndDate: null | string;
     budgetEstimate: null | MoneyDto;
@@ -1136,15 +1244,21 @@ export type ProjectResponse = {
     name: string;
     description: null | string;
     status: ProjectStatus;
-    area: null | string;
+    areaId: null | string;
+    areaName: null | string;
+    priority: ProjectPriority;
     targetStartDate: null | string;
     targetEndDate: null | string;
     budgetEstimate: null | MoneyDto;
     completedAt: null | string;
     notes: null | string;
+    isOverdue: boolean;
+    overdueSince: null | string;
+    daysOverdue: number;
     tasks: Array<ProjectTaskResponse>;
     links: Array<ProjectLinkResponse>;
     attachments: Array<ProjectAttachmentResponse>;
+    tags?: Array<PropertyTagResponse>;
 };
 
 export type ProjectStatus = 'Planning' | 'Active' | 'OnHold' | 'Done';
@@ -1166,17 +1280,39 @@ export type ProjectTaskResponse = {
     estimate: null | MoneyDto;
     assigneeId: null | string;
     dueDate: null | string;
-    sortOrder: number | string;
+    sortOrder: number;
+    isOverdue: boolean;
+    overdueSince: null | string;
+    daysOverdue: number;
 };
 
 export type ProjectTaskStatus = 'Todo' | 'Doing' | 'Done';
+
+export type PromoteIssueToProjectRequest = {
+    householdId: string;
+    name: string;
+    description: null | string;
+    status: string;
+    areaId: null | string;
+    priority: ProjectPriority;
+    targetStartDate: null | string;
+    targetEndDate: null | string;
+    budgetEstimate: null | MoneyDto;
+    notes: null | string;
+};
+
+export type PromoteIssueToProjectResponse = {
+    issue: IssueResponse;
+    project: ProjectResponse;
+};
 
 export type PromoteOccurrenceRequest = {
     householdId: string;
     name: string;
     description: null | string;
     status: ProjectStatus;
-    area: null | string;
+    areaId: null | string;
+    priority: ProjectPriority;
     targetStartDate: null | string;
     targetEndDate: null | string;
     budgetEstimate: null | MoneyDto;
@@ -1188,6 +1324,69 @@ export type PromoteOccurrenceResponse = {
     project: ProjectResponse;
     nextOccurrence: null | MaintenanceOccurrenceResponse;
 };
+
+export type PropertyActivityCountResponse = {
+    key: string;
+    count: number;
+};
+
+export type PropertyActivityItemResponse = {
+    activityId: string;
+    householdId: string;
+    occurredAt: string;
+    actorId: null | string;
+    verb: string;
+    targetType: PropertyActivityTargetType;
+    targetId: string;
+    summary: string;
+    metadata: {
+        [key: string]: string;
+    };
+};
+
+export type PropertyActivitySummaryResponse = {
+    householdId: string;
+    since: null | string;
+    byVerb: Array<PropertyActivityCountResponse>;
+    byTargetType: Array<PropertyActivityCountResponse>;
+};
+
+export type PropertyActivityTargetType = 'Project' | 'MaintenancePlan' | 'MaintenanceOccurrence' | 'PropertyIssue' | 'HistoryEntry';
+
+export type PropertyAreaRequest = {
+    householdId: string;
+    name: string;
+    description: null | string;
+};
+
+export type PropertyAreaResponse = {
+    areaId: string;
+    householdId: string;
+    name: string;
+    description: null | string;
+    sortOrder: number;
+    isArchived: boolean;
+};
+
+export type PropertyIssueSeverity = 'Low' | 'Medium' | 'High' | 'Critical';
+
+export type PropertyIssueStatus = 'Open' | 'InProgress' | 'Resolved' | 'Closed';
+
+export type PropertyTagRequest = {
+    householdId: string;
+    name: string;
+    color: null | string;
+};
+
+export type PropertyTagResponse = {
+    tagId: string;
+    householdId: string;
+    name: string;
+    color: null | string;
+    isArchived: boolean;
+};
+
+export type PropertyTagTargetType = 'Project' | 'MaintenancePlan' | 'MaintenanceOccurrence' | 'Issue' | 'HistoryEntry';
 
 export type RecordTransactionRequest = {
     householdId: string;
@@ -1263,6 +1462,11 @@ export type RegisterResponse = {
     message?: string;
 };
 
+export type ReorderAreasRequest = {
+    householdId: string;
+    areaIds: Array<string>;
+};
+
 export type ReorderTasksRequest = {
     householdId: string;
     taskIds: Array<string>;
@@ -1330,6 +1534,12 @@ export type SkipOccurrenceResponse = {
     nextOccurrence: null | MaintenanceOccurrenceResponse;
 };
 
+export type SnoozeOccurrenceRequest = {
+    householdId: string;
+    snoozedUntil: string;
+    reason: null | string;
+};
+
 export type SpendBreakdownSliceResponse = {
     label: string;
     categoryId: string;
@@ -1378,12 +1588,34 @@ export type SuggestedHistoryAttachmentResponse = {
 export type SuggestedHistoryEntryResponse = {
     date: string;
     title: string;
-    area: null | string;
+    areaId: null | string;
+    areaName: null | string;
     cost: null | MoneyDto;
     type: HistoryEntryType;
     sourceProjectId: null | string;
     sourceMaintenanceOccurrenceId: null | string;
     photoRefs: Array<SuggestedHistoryAttachmentResponse>;
+};
+
+export type TimelineItemResponse = {
+    sourceType: TimelineSourceType;
+    sourceId: string;
+    date: string;
+    title: string;
+    areaId: null | string;
+    areaName: null | string;
+    cost: null | MoneyDto;
+    type: HistoryEntryType;
+    tags: Array<TimelineTagResponse>;
+    photoCount: number;
+};
+
+export type TimelineSourceType = 'HistoryEntry';
+
+export type TimelineTagResponse = {
+    tagId: string;
+    name: string;
+    color: null | string;
 };
 
 export type TimeRange = {
@@ -1425,9 +1657,19 @@ export type UpcomingOccurrenceItem = {
     planId: string;
     householdId: string;
     planTitle: string;
-    area: null | string;
+    areaId: null | string;
+    areaName: null | string;
     dueDate: string;
+    originalDueDate: string;
+    effectiveReminderDate: string;
+    snoozedUntil: null | string;
+    snoozedAt: null | string;
+    snoozeReason: null | string;
     status: MaintenanceOccurrenceStatus;
+    isOverdue: boolean;
+    overdueSince: null | string;
+    daysOverdue: number;
+    tags?: Array<PropertyTagResponse>;
 };
 
 export type UpdateAvatarResponse = {
@@ -3197,13 +3439,417 @@ export type UpdateMyNotificationPreferencesResponses = {
 
 export type UpdateMyNotificationPreferencesResponse = UpdateMyNotificationPreferencesResponses[keyof UpdateMyNotificationPreferencesResponses];
 
+export type AddPropertyProjectAttachmentData = {
+    body: {
+        file: IFormFile;
+    };
+    path: {
+        projectId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/projects/{projectId}/attachments';
+};
+
+export type AddPropertyProjectAttachmentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type AddPropertyProjectLinkData = {
+    body: ProjectLinkRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/property/projects/{projectId}/links';
+};
+
+export type AddPropertyProjectLinkResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetPropertyProjectTasksData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query: {
+        householdId: string;
+        isOverdue?: boolean;
+    };
+    url: '/v1/property/projects/{projectId}/tasks';
+};
+
+export type GetPropertyProjectTasksResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type AddPropertyProjectTaskData = {
+    body: ProjectTaskRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/property/projects/{projectId}/tasks';
+};
+
+export type AddPropertyProjectTaskResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type ArchivePropertyAreaData = {
+    body?: never;
+    path: {
+        areaId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/areas/{areaId}/archive';
+};
+
+export type ArchivePropertyAreaResponses = {
+    /**
+     * OK
+     */
+    200: PropertyAreaResponse;
+};
+
+export type ArchivePropertyAreaResponse = ArchivePropertyAreaResponses[keyof ArchivePropertyAreaResponses];
+
+export type ArchivePropertyTagData = {
+    body?: never;
+    path: {
+        tagId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/tags/{tagId}/archive';
+};
+
+export type ArchivePropertyTagResponses = {
+    /**
+     * OK
+     */
+    200: PropertyTagResponse;
+};
+
+export type ArchivePropertyTagResponse = ArchivePropertyTagResponses[keyof ArchivePropertyTagResponses];
+
+export type AssignPropertyTagsData = {
+    body: AssignTagsRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/property/tags/assignments';
+};
+
+export type AssignPropertyTagsErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type AssignPropertyTagsError = AssignPropertyTagsErrors[keyof AssignPropertyTagsErrors];
+
+export type AssignPropertyTagsResponses = {
+    /**
+     * OK
+     */
+    200: AssignTagsResponse;
+};
+
+export type AssignPropertyTagsResponse = AssignPropertyTagsResponses[keyof AssignPropertyTagsResponses];
+
+export type ChangePropertyIssueStatusData = {
+    body: ChangeIssueStatusRequest;
+    path: {
+        issueId: string;
+    };
+    query?: never;
+    url: '/v1/property/issues/{issueId}/status';
+};
+
+export type ChangePropertyIssueStatusErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type ChangePropertyIssueStatusError = ChangePropertyIssueStatusErrors[keyof ChangePropertyIssueStatusErrors];
+
+export type ChangePropertyIssueStatusResponses = {
+    /**
+     * OK
+     */
+    200: IssueResponse;
+};
+
+export type ChangePropertyIssueStatusResponse = ChangePropertyIssueStatusResponses[keyof ChangePropertyIssueStatusResponses];
+
+export type ChangePropertyProjectStatusData = {
+    body: ChangeProjectStatusRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/property/projects/{projectId}/status';
+};
+
+export type ChangePropertyProjectStatusErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type ChangePropertyProjectStatusError = ChangePropertyProjectStatusErrors[keyof ChangePropertyProjectStatusErrors];
+
+export type ChangePropertyProjectStatusResponses = {
+    /**
+     * OK
+     */
+    200: ChangeProjectStatusResponse;
+};
+
+export type ChangePropertyProjectStatusResponse = ChangePropertyProjectStatusResponses[keyof ChangePropertyProjectStatusResponses];
+
+export type ClearPropertyMaintenanceOccurrenceSnoozeData = {
+    body?: never;
+    path: {
+        occurrenceId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/snooze';
+};
+
+export type ClearPropertyMaintenanceOccurrenceSnoozeResponses = {
+    /**
+     * OK
+     */
+    200: MaintenanceOccurrenceResponse;
+};
+
+export type ClearPropertyMaintenanceOccurrenceSnoozeResponse = ClearPropertyMaintenanceOccurrenceSnoozeResponses[keyof ClearPropertyMaintenanceOccurrenceSnoozeResponses];
+
+export type SnoozePropertyMaintenanceOccurrenceData = {
+    body: SnoozeOccurrenceRequest;
+    path: {
+        occurrenceId: string;
+    };
+    query?: never;
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/snooze';
+};
+
+export type SnoozePropertyMaintenanceOccurrenceErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type SnoozePropertyMaintenanceOccurrenceError = SnoozePropertyMaintenanceOccurrenceErrors[keyof SnoozePropertyMaintenanceOccurrenceErrors];
+
+export type SnoozePropertyMaintenanceOccurrenceResponses = {
+    /**
+     * OK
+     */
+    200: MaintenanceOccurrenceResponse;
+};
+
+export type SnoozePropertyMaintenanceOccurrenceResponse = SnoozePropertyMaintenanceOccurrenceResponses[keyof SnoozePropertyMaintenanceOccurrenceResponses];
+
+export type CompletePropertyMaintenanceOccurrenceData = {
+    body: CompleteOccurrenceRequest;
+    path: {
+        occurrenceId: string;
+    };
+    query?: never;
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/complete';
+};
+
+export type CompletePropertyMaintenanceOccurrenceErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type CompletePropertyMaintenanceOccurrenceError = CompletePropertyMaintenanceOccurrenceErrors[keyof CompletePropertyMaintenanceOccurrenceErrors];
+
+export type CompletePropertyMaintenanceOccurrenceResponses = {
+    /**
+     * OK
+     */
+    200: CompleteOccurrenceResponse;
+};
+
+export type CompletePropertyMaintenanceOccurrenceResponse = CompletePropertyMaintenanceOccurrenceResponses[keyof CompletePropertyMaintenanceOccurrenceResponses];
+
+export type ListPropertyAreasData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        includeArchived?: boolean;
+    };
+    url: '/v1/property/areas';
+};
+
+export type ListPropertyAreasResponses = {
+    /**
+     * OK
+     */
+    200: ListAreasResponse;
+};
+
+export type ListPropertyAreasResponse = ListPropertyAreasResponses[keyof ListPropertyAreasResponses];
+
+export type CreatePropertyAreaData = {
+    body: PropertyAreaRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/property/areas';
+};
+
+export type CreatePropertyAreaErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type CreatePropertyAreaError = CreatePropertyAreaErrors[keyof CreatePropertyAreaErrors];
+
+export type CreatePropertyAreaResponses = {
+    /**
+     * Created
+     */
+    201: PropertyAreaResponse;
+};
+
+export type CreatePropertyAreaResponse = CreatePropertyAreaResponses[keyof CreatePropertyAreaResponses];
+
+export type ListPropertyHistoryData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        year?: number | string;
+        areaId?: string;
+        type?: HistoryEntryType;
+        tagIds?: Array<string>;
+    };
+    url: '/v1/property/history';
+};
+
+export type ListPropertyHistoryResponses = {
+    /**
+     * OK
+     */
+    200: ListHistoryResponse;
+};
+
+export type ListPropertyHistoryResponse = ListPropertyHistoryResponses[keyof ListPropertyHistoryResponses];
+
+export type CreatePropertyHistoryEntryData = {
+    body: HistoryEntryRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/property/history';
+};
+
+export type CreatePropertyHistoryEntryErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type CreatePropertyHistoryEntryError = CreatePropertyHistoryEntryErrors[keyof CreatePropertyHistoryEntryErrors];
+
+export type CreatePropertyHistoryEntryResponses = {
+    /**
+     * Created
+     */
+    201: HistoryEntryResponse;
+};
+
+export type CreatePropertyHistoryEntryResponse = CreatePropertyHistoryEntryResponses[keyof CreatePropertyHistoryEntryResponses];
+
+export type ListPropertyMaintenancePlansData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        activeOnly?: boolean;
+        areaId?: string;
+        tagIds?: Array<string>;
+    };
+    url: '/v1/property/maintenance/plans';
+};
+
+export type ListPropertyMaintenancePlansResponses = {
+    /**
+     * OK
+     */
+    200: ListMaintenancePlansResponse;
+};
+
+export type ListPropertyMaintenancePlansResponse = ListPropertyMaintenancePlansResponses[keyof ListPropertyMaintenancePlansResponses];
+
+export type CreatePropertyMaintenancePlanData = {
+    body: MaintenancePlanRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/property/maintenance/plans';
+};
+
+export type CreatePropertyMaintenancePlanErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type CreatePropertyMaintenancePlanError = CreatePropertyMaintenancePlanErrors[keyof CreatePropertyMaintenancePlanErrors];
+
+export type CreatePropertyMaintenancePlanResponses = {
+    /**
+     * Created
+     */
+    201: GetMaintenancePlanResponse;
+};
+
+export type CreatePropertyMaintenancePlanResponse = CreatePropertyMaintenancePlanResponses[keyof CreatePropertyMaintenancePlanResponses];
+
 export type ListPropertyProjectsData = {
     body?: never;
     path?: never;
     query: {
         householdId: string;
         status?: ProjectStatus;
-        area?: string;
+        areaId?: string;
+        priority?: ProjectPriority;
+        tagIds?: Array<string>;
+        isOverdue?: boolean;
     };
     url: '/v1/property/projects';
 };
@@ -3242,342 +3888,183 @@ export type CreatePropertyProjectResponses = {
 
 export type CreatePropertyProjectResponse = CreatePropertyProjectResponses[keyof CreatePropertyProjectResponses];
 
-export type DeletePropertyProjectData = {
+export type ListPropertyTagsData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        includeArchived?: boolean;
+    };
+    url: '/v1/property/tags';
+};
+
+export type ListPropertyTagsResponses = {
+    /**
+     * OK
+     */
+    200: ListTagsResponse;
+};
+
+export type ListPropertyTagsResponse = ListPropertyTagsResponses[keyof ListPropertyTagsResponses];
+
+export type CreatePropertyTagData = {
+    body: PropertyTagRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/property/tags';
+};
+
+export type CreatePropertyTagErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type CreatePropertyTagError = CreatePropertyTagErrors[keyof CreatePropertyTagErrors];
+
+export type CreatePropertyTagResponses = {
+    /**
+     * Created
+     */
+    201: PropertyTagResponse;
+};
+
+export type CreatePropertyTagResponse = CreatePropertyTagResponses[keyof CreatePropertyTagResponses];
+
+export type DeactivatePropertyMaintenancePlanData = {
     body?: never;
     path: {
-        projectId: string;
+        planId: string;
     };
     query: {
         householdId: string;
     };
-    url: '/v1/property/projects/{projectId}';
+    url: '/v1/property/maintenance/plans/{planId}/deactivate';
 };
 
-export type DeletePropertyProjectResponses = {
+export type DeactivatePropertyMaintenancePlanResponses = {
+    /**
+     * OK
+     */
+    200: MaintenancePlanResponse;
+};
+
+export type DeactivatePropertyMaintenancePlanResponse = DeactivatePropertyMaintenancePlanResponses[keyof DeactivatePropertyMaintenancePlanResponses];
+
+export type DeletePropertyHistoryEntryData = {
+    body?: never;
+    path: {
+        historyEntryId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/history/{historyEntryId}';
+};
+
+export type DeletePropertyHistoryEntryResponses = {
     /**
      * No Content
      */
     204: void;
 };
 
-export type DeletePropertyProjectResponse = DeletePropertyProjectResponses[keyof DeletePropertyProjectResponses];
+export type DeletePropertyHistoryEntryResponse = DeletePropertyHistoryEntryResponses[keyof DeletePropertyHistoryEntryResponses];
 
-export type GetPropertyProjectData = {
-    body?: never;
+export type UpdatePropertyHistoryEntryData = {
+    body: HistoryEntryRequest;
     path: {
-        projectId: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/projects/{projectId}';
-};
-
-export type GetPropertyProjectResponses = {
-    /**
-     * OK
-     */
-    200: ProjectResponse;
-};
-
-export type GetPropertyProjectResponse = GetPropertyProjectResponses[keyof GetPropertyProjectResponses];
-
-export type UpdatePropertyProjectData = {
-    body: ProjectRequest;
-    path: {
-        projectId: string;
+        historyEntryId: string;
     };
     query?: never;
-    url: '/v1/property/projects/{projectId}';
+    url: '/v1/property/history/{historyEntryId}';
 };
 
-export type UpdatePropertyProjectErrors = {
+export type UpdatePropertyHistoryEntryErrors = {
     /**
      * Unprocessable Entity
      */
     422: HttpValidationProblemDetails;
 };
 
-export type UpdatePropertyProjectError = UpdatePropertyProjectErrors[keyof UpdatePropertyProjectErrors];
+export type UpdatePropertyHistoryEntryError = UpdatePropertyHistoryEntryErrors[keyof UpdatePropertyHistoryEntryErrors];
 
-export type UpdatePropertyProjectResponses = {
+export type UpdatePropertyHistoryEntryResponses = {
     /**
      * OK
      */
-    200: ProjectResponse;
+    200: HistoryEntryResponse;
 };
 
-export type UpdatePropertyProjectResponse = UpdatePropertyProjectResponses[keyof UpdatePropertyProjectResponses];
+export type UpdatePropertyHistoryEntryResponse = UpdatePropertyHistoryEntryResponses[keyof UpdatePropertyHistoryEntryResponses];
 
-export type GetPropertyProjectBudgetData = {
+export type DeletePropertyIssueData = {
     body?: never;
     path: {
-        projectId: string;
+        issueId: string;
     };
     query: {
         householdId: string;
     };
-    url: '/v1/property/projects/{projectId}/budget';
+    url: '/v1/property/issues/{issueId}';
 };
 
-export type GetPropertyProjectBudgetResponses = {
+export type DeletePropertyIssueResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeletePropertyIssueResponse = DeletePropertyIssueResponses[keyof DeletePropertyIssueResponses];
+
+export type GetPropertyIssueData = {
+    body?: never;
+    path: {
+        issueId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/issues/{issueId}';
+};
+
+export type GetPropertyIssueResponses = {
     /**
      * OK
      */
-    200: GetProjectBudgetResponse;
+    200: IssueResponse;
 };
 
-export type GetPropertyProjectBudgetResponse = GetPropertyProjectBudgetResponses[keyof GetPropertyProjectBudgetResponses];
+export type GetPropertyIssueResponse = GetPropertyIssueResponses[keyof GetPropertyIssueResponses];
 
-export type ChangePropertyProjectStatusData = {
-    body: ChangeProjectStatusRequest;
+export type UpdatePropertyIssueData = {
+    body: IssueRequest;
     path: {
-        projectId: string;
+        issueId: string;
     };
     query?: never;
-    url: '/v1/property/projects/{projectId}/status';
+    url: '/v1/property/issues/{issueId}';
 };
 
-export type ChangePropertyProjectStatusErrors = {
+export type UpdatePropertyIssueErrors = {
     /**
      * Unprocessable Entity
      */
     422: HttpValidationProblemDetails;
 };
 
-export type ChangePropertyProjectStatusError = ChangePropertyProjectStatusErrors[keyof ChangePropertyProjectStatusErrors];
+export type UpdatePropertyIssueError = UpdatePropertyIssueErrors[keyof UpdatePropertyIssueErrors];
 
-export type ChangePropertyProjectStatusResponses = {
+export type UpdatePropertyIssueResponses = {
     /**
      * OK
      */
-    200: ChangeProjectStatusResponse;
+    200: IssueResponse;
 };
 
-export type ChangePropertyProjectStatusResponse = ChangePropertyProjectStatusResponses[keyof ChangePropertyProjectStatusResponses];
-
-export type GetPropertyProjectTasksData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/projects/{projectId}/tasks';
-};
-
-export type GetPropertyProjectTasksResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type AddPropertyProjectTaskData = {
-    body: ProjectTaskRequest;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/v1/property/projects/{projectId}/tasks';
-};
-
-export type AddPropertyProjectTaskResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type DeletePropertyProjectTaskData = {
-    body?: never;
-    path: {
-        projectId: string;
-        taskId: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/projects/{projectId}/tasks/{taskId}';
-};
-
-export type DeletePropertyProjectTaskResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type UpdatePropertyProjectTaskData = {
-    body: ProjectTaskRequest;
-    path: {
-        projectId: string;
-        taskId: string;
-    };
-    query?: never;
-    url: '/v1/property/projects/{projectId}/tasks/{taskId}';
-};
-
-export type UpdatePropertyProjectTaskResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type ReorderPropertyProjectTasksData = {
-    body: ReorderTasksRequest;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/v1/property/projects/{projectId}/tasks/reorder';
-};
-
-export type ReorderPropertyProjectTasksResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type AddPropertyProjectLinkData = {
-    body: ProjectLinkRequest;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/v1/property/projects/{projectId}/links';
-};
-
-export type AddPropertyProjectLinkResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type RemovePropertyProjectLinkData = {
-    body?: never;
-    path: {
-        projectId: string;
-        linkId: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/projects/{projectId}/links/{linkId}';
-};
-
-export type RemovePropertyProjectLinkResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type AddPropertyProjectAttachmentData = {
-    body: {
-        file: IFormFile;
-    };
-    path: {
-        projectId: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/projects/{projectId}/attachments';
-};
-
-export type AddPropertyProjectAttachmentResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type GetPropertyProjectAttachmentContentData = {
-    body?: never;
-    path: {
-        projectId: string;
-        attachmentId: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}/content';
-};
-
-export type GetPropertyProjectAttachmentContentResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type RemovePropertyProjectAttachmentData = {
-    body?: never;
-    path: {
-        projectId: string;
-        attachmentId: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}';
-};
-
-export type RemovePropertyProjectAttachmentResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type ListPropertyMaintenancePlansData = {
-    body?: never;
-    path?: never;
-    query: {
-        householdId: string;
-        activeOnly?: boolean;
-    };
-    url: '/v1/property/maintenance/plans';
-};
-
-export type ListPropertyMaintenancePlansResponses = {
-    /**
-     * OK
-     */
-    200: ListMaintenancePlansResponse;
-};
-
-export type ListPropertyMaintenancePlansResponse = ListPropertyMaintenancePlansResponses[keyof ListPropertyMaintenancePlansResponses];
-
-export type CreatePropertyMaintenancePlanData = {
-    body: MaintenancePlanRequest;
-    path?: never;
-    query?: never;
-    url: '/v1/property/maintenance/plans';
-};
-
-export type CreatePropertyMaintenancePlanErrors = {
-    /**
-     * Unprocessable Entity
-     */
-    422: HttpValidationProblemDetails;
-};
-
-export type CreatePropertyMaintenancePlanError = CreatePropertyMaintenancePlanErrors[keyof CreatePropertyMaintenancePlanErrors];
-
-export type CreatePropertyMaintenancePlanResponses = {
-    /**
-     * Created
-     */
-    201: GetMaintenancePlanResponse;
-};
-
-export type CreatePropertyMaintenancePlanResponse = CreatePropertyMaintenancePlanResponses[keyof CreatePropertyMaintenancePlanResponses];
+export type UpdatePropertyIssueResponse = UpdatePropertyIssueResponses[keyof UpdatePropertyIssueResponses];
 
 export type DeletePropertyMaintenancePlanData = {
     body?: never;
@@ -3646,25 +4133,351 @@ export type UpdatePropertyMaintenancePlanResponses = {
 
 export type UpdatePropertyMaintenancePlanResponse = UpdatePropertyMaintenancePlanResponses[keyof UpdatePropertyMaintenancePlanResponses];
 
-export type DeactivatePropertyMaintenancePlanData = {
+export type DeletePropertyProjectData = {
     body?: never;
     path: {
-        planId: string;
+        projectId: string;
     };
     query: {
         householdId: string;
     };
-    url: '/v1/property/maintenance/plans/{planId}/deactivate';
+    url: '/v1/property/projects/{projectId}';
 };
 
-export type DeactivatePropertyMaintenancePlanResponses = {
+export type DeletePropertyProjectResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeletePropertyProjectResponse = DeletePropertyProjectResponses[keyof DeletePropertyProjectResponses];
+
+export type GetPropertyProjectData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/projects/{projectId}';
+};
+
+export type GetPropertyProjectResponses = {
     /**
      * OK
      */
-    200: MaintenancePlanResponse;
+    200: ProjectResponse;
 };
 
-export type DeactivatePropertyMaintenancePlanResponse = DeactivatePropertyMaintenancePlanResponses[keyof DeactivatePropertyMaintenancePlanResponses];
+export type GetPropertyProjectResponse = GetPropertyProjectResponses[keyof GetPropertyProjectResponses];
+
+export type UpdatePropertyProjectData = {
+    body: ProjectRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/property/projects/{projectId}';
+};
+
+export type UpdatePropertyProjectErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type UpdatePropertyProjectError = UpdatePropertyProjectErrors[keyof UpdatePropertyProjectErrors];
+
+export type UpdatePropertyProjectResponses = {
+    /**
+     * OK
+     */
+    200: ProjectResponse;
+};
+
+export type UpdatePropertyProjectResponse = UpdatePropertyProjectResponses[keyof UpdatePropertyProjectResponses];
+
+export type DeletePropertyProjectTaskData = {
+    body?: never;
+    path: {
+        projectId: string;
+        taskId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/projects/{projectId}/tasks/{taskId}';
+};
+
+export type DeletePropertyProjectTaskResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type UpdatePropertyProjectTaskData = {
+    body: ProjectTaskRequest;
+    path: {
+        projectId: string;
+        taskId: string;
+    };
+    query?: never;
+    url: '/v1/property/projects/{projectId}/tasks/{taskId}';
+};
+
+export type UpdatePropertyProjectTaskResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetPropertyProjectAttachmentContentData = {
+    body?: never;
+    path: {
+        projectId: string;
+        attachmentId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}/content';
+};
+
+export type GetPropertyProjectAttachmentContentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetPropertyHistoryPhotoContentData = {
+    body?: never;
+    path: {
+        historyEntryId: string;
+        blobKey: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/history/{historyEntryId}/photos/{blobKey}/content';
+};
+
+export type GetPropertyHistoryPhotoContentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetPropertyActivitySummaryData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        since?: string;
+    };
+    url: '/v1/property/activity/summary';
+};
+
+export type GetPropertyActivitySummaryErrors = {
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetPropertyActivitySummaryError = GetPropertyActivitySummaryErrors[keyof GetPropertyActivitySummaryErrors];
+
+export type GetPropertyActivitySummaryResponses = {
+    /**
+     * OK
+     */
+    200: PropertyActivitySummaryResponse;
+};
+
+export type GetPropertyActivitySummaryResponse = GetPropertyActivitySummaryResponses[keyof GetPropertyActivitySummaryResponses];
+
+export type GetPropertyProjectBudgetData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/projects/{projectId}/budget';
+};
+
+export type GetPropertyProjectBudgetResponses = {
+    /**
+     * OK
+     */
+    200: GetProjectBudgetResponse;
+};
+
+export type GetPropertyProjectBudgetResponse = GetPropertyProjectBudgetResponses[keyof GetPropertyProjectBudgetResponses];
+
+export type LinkPropertyIssueToMaintenanceOccurrenceData = {
+    body: LinkIssueRequest;
+    path: {
+        issueId: string;
+    };
+    query?: never;
+    url: '/v1/property/issues/{issueId}/links/maintenance-occurrence';
+};
+
+export type LinkPropertyIssueToMaintenanceOccurrenceResponses = {
+    /**
+     * OK
+     */
+    200: IssueResponse;
+};
+
+export type LinkPropertyIssueToMaintenanceOccurrenceResponse = LinkPropertyIssueToMaintenanceOccurrenceResponses[keyof LinkPropertyIssueToMaintenanceOccurrenceResponses];
+
+export type LinkPropertyIssueToMaintenancePlanData = {
+    body: LinkIssueRequest;
+    path: {
+        issueId: string;
+    };
+    query?: never;
+    url: '/v1/property/issues/{issueId}/links/maintenance-plan';
+};
+
+export type LinkPropertyIssueToMaintenancePlanResponses = {
+    /**
+     * OK
+     */
+    200: IssueResponse;
+};
+
+export type LinkPropertyIssueToMaintenancePlanResponse = LinkPropertyIssueToMaintenancePlanResponses[keyof LinkPropertyIssueToMaintenancePlanResponses];
+
+export type ListPropertyIssuesData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        status?: PropertyIssueStatus;
+        areaId?: string;
+        severity?: PropertyIssueSeverity;
+        tagIds?: Array<string>;
+        isOverdue?: boolean;
+        linkedProjectId?: string;
+    };
+    url: '/v1/property/issues';
+};
+
+export type ListPropertyIssuesResponses = {
+    /**
+     * OK
+     */
+    200: ListIssuesResponse;
+};
+
+export type ListPropertyIssuesResponse = ListPropertyIssuesResponses[keyof ListPropertyIssuesResponses];
+
+export type ReportPropertyIssueData = {
+    body: IssueRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/property/issues';
+};
+
+export type ReportPropertyIssueErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type ReportPropertyIssueError = ReportPropertyIssueErrors[keyof ReportPropertyIssueErrors];
+
+export type ReportPropertyIssueResponses = {
+    /**
+     * Created
+     */
+    201: IssueResponse;
+};
+
+export type ReportPropertyIssueResponse = ReportPropertyIssueResponses[keyof ReportPropertyIssueResponses];
+
+export type ListPropertyActivityData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        since?: string;
+        targetType?: string;
+        targetId?: string;
+        limit?: number | string;
+    };
+    url: '/v1/property/activity';
+};
+
+export type ListPropertyActivityErrors = {
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Unprocessable Entity
+     */
+    422: ProblemDetails;
+};
+
+export type ListPropertyActivityError = ListPropertyActivityErrors[keyof ListPropertyActivityErrors];
+
+export type ListPropertyActivityResponses = {
+    /**
+     * OK
+     */
+    200: ListPropertyActivityResponse;
+};
+
+export type ListPropertyActivityResponse2 = ListPropertyActivityResponses[keyof ListPropertyActivityResponses];
+
+export type ListPropertyTimelineData = {
+    body?: never;
+    path?: never;
+    query: {
+        householdId: string;
+        year?: number | string;
+        areaId?: string;
+        type?: string;
+        tagIds?: Array<string>;
+        offset?: number | string;
+        limit?: number | string;
+    };
+    url: '/v1/property/timeline';
+};
+
+export type ListPropertyTimelineErrors = {
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Unprocessable Entity
+     */
+    422: ProblemDetails;
+};
+
+export type ListPropertyTimelineError = ListPropertyTimelineErrors[keyof ListPropertyTimelineErrors];
+
+export type ListPropertyTimelineResponses = {
+    /**
+     * OK
+     */
+    200: ListTimelineResponse;
+};
+
+export type ListPropertyTimelineResponse = ListPropertyTimelineResponses[keyof ListPropertyTimelineResponses];
 
 export type ListPropertyUpcomingMaintenanceOccurrencesData = {
     body?: never;
@@ -3672,6 +4485,7 @@ export type ListPropertyUpcomingMaintenanceOccurrencesData = {
     query: {
         householdId: string;
         horizonDays?: number | string;
+        isOverdue?: boolean;
     };
     url: '/v1/property/maintenance/occurrences';
 };
@@ -3685,59 +4499,32 @@ export type ListPropertyUpcomingMaintenanceOccurrencesResponses = {
 
 export type ListPropertyUpcomingMaintenanceOccurrencesResponse = ListPropertyUpcomingMaintenanceOccurrencesResponses[keyof ListPropertyUpcomingMaintenanceOccurrencesResponses];
 
-export type CompletePropertyMaintenanceOccurrenceData = {
-    body: CompleteOccurrenceRequest;
+export type PromotePropertyIssueToProjectData = {
+    body: PromoteIssueToProjectRequest;
     path: {
-        occurrenceId: string;
+        issueId: string;
     };
     query?: never;
-    url: '/v1/property/maintenance/occurrences/{occurrenceId}/complete';
+    url: '/v1/property/issues/{issueId}/promote';
 };
 
-export type CompletePropertyMaintenanceOccurrenceErrors = {
+export type PromotePropertyIssueToProjectErrors = {
     /**
      * Unprocessable Entity
      */
     422: HttpValidationProblemDetails;
 };
 
-export type CompletePropertyMaintenanceOccurrenceError = CompletePropertyMaintenanceOccurrenceErrors[keyof CompletePropertyMaintenanceOccurrenceErrors];
+export type PromotePropertyIssueToProjectError = PromotePropertyIssueToProjectErrors[keyof PromotePropertyIssueToProjectErrors];
 
-export type CompletePropertyMaintenanceOccurrenceResponses = {
+export type PromotePropertyIssueToProjectResponses = {
     /**
-     * OK
+     * Created
      */
-    200: CompleteOccurrenceResponse;
+    201: PromoteIssueToProjectResponse;
 };
 
-export type CompletePropertyMaintenanceOccurrenceResponse = CompletePropertyMaintenanceOccurrenceResponses[keyof CompletePropertyMaintenanceOccurrenceResponses];
-
-export type SkipPropertyMaintenanceOccurrenceData = {
-    body: SkipOccurrenceRequest;
-    path: {
-        occurrenceId: string;
-    };
-    query?: never;
-    url: '/v1/property/maintenance/occurrences/{occurrenceId}/skip';
-};
-
-export type SkipPropertyMaintenanceOccurrenceErrors = {
-    /**
-     * Unprocessable Entity
-     */
-    422: HttpValidationProblemDetails;
-};
-
-export type SkipPropertyMaintenanceOccurrenceError = SkipPropertyMaintenanceOccurrenceErrors[keyof SkipPropertyMaintenanceOccurrenceErrors];
-
-export type SkipPropertyMaintenanceOccurrenceResponses = {
-    /**
-     * OK
-     */
-    200: SkipOccurrenceResponse;
-};
-
-export type SkipPropertyMaintenanceOccurrenceResponse = SkipPropertyMaintenanceOccurrenceResponses[keyof SkipPropertyMaintenanceOccurrenceResponses];
+export type PromotePropertyIssueToProjectResponse = PromotePropertyIssueToProjectResponses[keyof PromotePropertyIssueToProjectResponses];
 
 export type PromotePropertyMaintenanceOccurrenceData = {
     body: PromoteOccurrenceRequest;
@@ -3766,117 +4553,225 @@ export type PromotePropertyMaintenanceOccurrenceResponses = {
 
 export type PromotePropertyMaintenanceOccurrenceResponse = PromotePropertyMaintenanceOccurrenceResponses[keyof PromotePropertyMaintenanceOccurrenceResponses];
 
-export type ListPropertyHistoryData = {
-    body?: never;
-    path?: never;
-    query: {
-        householdId: string;
-        year?: number | string;
-        area?: string;
-        type?: HistoryEntryType;
-    };
-    url: '/v1/property/history';
-};
-
-export type ListPropertyHistoryResponses = {
-    /**
-     * OK
-     */
-    200: ListHistoryResponse;
-};
-
-export type ListPropertyHistoryResponse = ListPropertyHistoryResponses[keyof ListPropertyHistoryResponses];
-
-export type CreatePropertyHistoryEntryData = {
-    body: HistoryEntryRequest;
-    path?: never;
-    query?: never;
-    url: '/v1/property/history';
-};
-
-export type CreatePropertyHistoryEntryErrors = {
-    /**
-     * Unprocessable Entity
-     */
-    422: HttpValidationProblemDetails;
-};
-
-export type CreatePropertyHistoryEntryError = CreatePropertyHistoryEntryErrors[keyof CreatePropertyHistoryEntryErrors];
-
-export type CreatePropertyHistoryEntryResponses = {
-    /**
-     * Created
-     */
-    201: HistoryEntryResponse;
-};
-
-export type CreatePropertyHistoryEntryResponse = CreatePropertyHistoryEntryResponses[keyof CreatePropertyHistoryEntryResponses];
-
-export type DeletePropertyHistoryEntryData = {
+export type RemovePropertyProjectAttachmentData = {
     body?: never;
     path: {
-        historyEntryId: string;
+        projectId: string;
+        attachmentId: string;
     };
     query: {
         householdId: string;
     };
-    url: '/v1/property/history/{historyEntryId}';
+    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}';
 };
 
-export type DeletePropertyHistoryEntryResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type DeletePropertyHistoryEntryResponse = DeletePropertyHistoryEntryResponses[keyof DeletePropertyHistoryEntryResponses];
-
-export type UpdatePropertyHistoryEntryData = {
-    body: HistoryEntryRequest;
-    path: {
-        historyEntryId: string;
-    };
-    query?: never;
-    url: '/v1/property/history/{historyEntryId}';
-};
-
-export type UpdatePropertyHistoryEntryErrors = {
-    /**
-     * Unprocessable Entity
-     */
-    422: HttpValidationProblemDetails;
-};
-
-export type UpdatePropertyHistoryEntryError = UpdatePropertyHistoryEntryErrors[keyof UpdatePropertyHistoryEntryErrors];
-
-export type UpdatePropertyHistoryEntryResponses = {
-    /**
-     * OK
-     */
-    200: HistoryEntryResponse;
-};
-
-export type UpdatePropertyHistoryEntryResponse = UpdatePropertyHistoryEntryResponses[keyof UpdatePropertyHistoryEntryResponses];
-
-export type GetPropertyHistoryPhotoContentData = {
-    body?: never;
-    path: {
-        historyEntryId: string;
-        blobKey: string;
-    };
-    query: {
-        householdId: string;
-    };
-    url: '/v1/property/history/{historyEntryId}/photos/{blobKey}/content';
-};
-
-export type GetPropertyHistoryPhotoContentResponses = {
+export type RemovePropertyProjectAttachmentResponses = {
     /**
      * OK
      */
     200: unknown;
 };
+
+export type RemovePropertyProjectLinkData = {
+    body?: never;
+    path: {
+        projectId: string;
+        linkId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/projects/{projectId}/links/{linkId}';
+};
+
+export type RemovePropertyProjectLinkResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type ReorderPropertyAreasData = {
+    body: ReorderAreasRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/property/areas/reorder';
+};
+
+export type ReorderPropertyAreasErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type ReorderPropertyAreasError = ReorderPropertyAreasErrors[keyof ReorderPropertyAreasErrors];
+
+export type ReorderPropertyAreasResponses = {
+    /**
+     * OK
+     */
+    200: ListAreasResponse;
+};
+
+export type ReorderPropertyAreasResponse = ReorderPropertyAreasResponses[keyof ReorderPropertyAreasResponses];
+
+export type ReorderPropertyProjectTasksData = {
+    body: ReorderTasksRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/property/projects/{projectId}/tasks/reorder';
+};
+
+export type ReorderPropertyProjectTasksResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type SkipPropertyMaintenanceOccurrenceData = {
+    body: SkipOccurrenceRequest;
+    path: {
+        occurrenceId: string;
+    };
+    query?: never;
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/skip';
+};
+
+export type SkipPropertyMaintenanceOccurrenceErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type SkipPropertyMaintenanceOccurrenceError = SkipPropertyMaintenanceOccurrenceErrors[keyof SkipPropertyMaintenanceOccurrenceErrors];
+
+export type SkipPropertyMaintenanceOccurrenceResponses = {
+    /**
+     * OK
+     */
+    200: SkipOccurrenceResponse;
+};
+
+export type SkipPropertyMaintenanceOccurrenceResponse = SkipPropertyMaintenanceOccurrenceResponses[keyof SkipPropertyMaintenanceOccurrenceResponses];
+
+export type UnarchivePropertyAreaData = {
+    body?: never;
+    path: {
+        areaId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/areas/{areaId}/unarchive';
+};
+
+export type UnarchivePropertyAreaResponses = {
+    /**
+     * OK
+     */
+    200: PropertyAreaResponse;
+};
+
+export type UnarchivePropertyAreaResponse = UnarchivePropertyAreaResponses[keyof UnarchivePropertyAreaResponses];
+
+export type UnarchivePropertyTagData = {
+    body?: never;
+    path: {
+        tagId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/tags/{tagId}/unarchive';
+};
+
+export type UnarchivePropertyTagResponses = {
+    /**
+     * OK
+     */
+    200: PropertyTagResponse;
+};
+
+export type UnarchivePropertyTagResponse = UnarchivePropertyTagResponses[keyof UnarchivePropertyTagResponses];
+
+export type UnlinkPropertyIssueData = {
+    body?: never;
+    path: {
+        issueId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/property/issues/{issueId}/links';
+};
+
+export type UnlinkPropertyIssueResponses = {
+    /**
+     * OK
+     */
+    200: IssueResponse;
+};
+
+export type UnlinkPropertyIssueResponse = UnlinkPropertyIssueResponses[keyof UnlinkPropertyIssueResponses];
+
+export type UpdatePropertyAreaData = {
+    body: PropertyAreaRequest;
+    path: {
+        areaId: string;
+    };
+    query?: never;
+    url: '/v1/property/areas/{areaId}';
+};
+
+export type UpdatePropertyAreaErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type UpdatePropertyAreaError = UpdatePropertyAreaErrors[keyof UpdatePropertyAreaErrors];
+
+export type UpdatePropertyAreaResponses = {
+    /**
+     * OK
+     */
+    200: PropertyAreaResponse;
+};
+
+export type UpdatePropertyAreaResponse = UpdatePropertyAreaResponses[keyof UpdatePropertyAreaResponses];
+
+export type UpdatePropertyTagData = {
+    body: PropertyTagRequest;
+    path: {
+        tagId: string;
+    };
+    query?: never;
+    url: '/v1/property/tags/{tagId}';
+};
+
+export type UpdatePropertyTagErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type UpdatePropertyTagError = UpdatePropertyTagErrors[keyof UpdatePropertyTagErrors];
+
+export type UpdatePropertyTagResponses = {
+    /**
+     * OK
+     */
+    200: PropertyTagResponse;
+};
+
+export type UpdatePropertyTagResponse = UpdatePropertyTagResponses[keyof UpdatePropertyTagResponses];
 
 export type RegisterData = {
     body: RegisterRequest;
