@@ -4,6 +4,7 @@
       "label": "Property sections",
       "projects": "Projects",
       "maintenance": "Maintenance",
+      "issues": "Issues",
       "logbook": "Logbook",
       "areas": "Areas",
       "tags": "Tags"
@@ -445,6 +446,148 @@
       "deletedToast": "Logbook entry deleted"
     }
   },
+  "issues": {
+    "title": "Issues",
+    "description": "Problems and defects to track for this household.",
+    "new": "Report issue",
+    "backToList": "Back to issues",
+    "empty": {
+      "title": "No issues yet",
+      "description": "Problems you report and track will show up here."
+    },
+    "emptyFiltered": {
+      "title": "No matching issues",
+      "description": "No issues match the current filters."
+    },
+    "filters": {
+      "status": "Status",
+      "severity": "Severity",
+      "area": "Area",
+      "tags": "Tags",
+      "all": "All",
+      "clear": "Clear filters"
+    },
+    "row": {
+      "noArea": "No area",
+      "noDueDate": "No due date",
+      "reportedAt": "Reported {date}",
+      "dueDate": "Due {date}"
+    },
+    "form": {
+      "createTitle": "Report issue",
+      "editTitle": "Edit issue",
+      "title": {
+        "label": "Title",
+        "placeholder": "e.g. Leaking kitchen faucet"
+      },
+      "severity": {
+        "label": "Severity"
+      },
+      "area": {
+        "label": "Area",
+        "placeholder": "e.g. Kitchen"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "What is wrong?"
+      },
+      "dueDate": {
+        "label": "Due date"
+      },
+      "notes": {
+        "label": "Notes",
+        "placeholder": "Anything else worth recording"
+      },
+      "submitCreate": "Report issue",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "createdToast": "Issue reported",
+      "updatedToast": "Issue updated",
+      "invalidField": "Check this field."
+    },
+    "detail": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "area": "Area",
+      "severity": "Severity",
+      "dueDate": "Due date",
+      "reportedAt": "Reported",
+      "resolvedAt": "Resolved",
+      "closedAt": "Closed",
+      "notes": "Notes",
+      "noNotes": "No notes yet.",
+      "notFound": {
+        "title": "Issue not found",
+        "description": "This issue doesn't exist or you no longer have access."
+      }
+    },
+    "statusControl": {
+      "title": "Status",
+      "label": "Issue status",
+      "hint": "Changing the status records when the issue was resolved or closed.",
+      "saving": "Saving status…",
+      "updatedToast": "Issue status updated"
+    },
+    "links": {
+      "title": "Linked maintenance",
+      "description": "Link this issue to a maintenance plan or occurrence so they stay connected.",
+      "none": "No linked records.",
+      "linkedProject": "Linked project",
+      "linkedPlan": "Linked maintenance plan",
+      "linkedOccurrence": "Linked maintenance occurrence",
+      "viewProject": "View project",
+      "linkPlan": "Link a plan",
+      "linkOccurrence": "Link an occurrence",
+      "plan": {
+        "label": "Maintenance plan",
+        "placeholder": "Select a plan"
+      },
+      "occurrence": {
+        "label": "Maintenance occurrence",
+        "placeholder": "Select an occurrence"
+      },
+      "save": "Link",
+      "saving": "Linking…",
+      "unlink": "Unlink",
+      "unlinking": "Unlinking…",
+      "noPlans": "No maintenance plans to link.",
+      "noOccurrences": "No upcoming occurrences to link.",
+      "linkedToast": "Issue linked",
+      "unlinkedToast": "Issue unlinked"
+    },
+    "promote": {
+      "title": "Promote to project",
+      "trigger": "Promote to project",
+      "description": "Create a renovation project from this issue.",
+      "name": {
+        "label": "Project name"
+      },
+      "priority": {
+        "label": "Priority"
+      },
+      "description_field": {
+        "label": "Description"
+      },
+      "notes": {
+        "label": "Notes"
+      },
+      "submit": "Create project",
+      "saving": "Creating…",
+      "cancel": "Cancel",
+      "required": "This field is required.",
+      "invalidField": "Check this field.",
+      "promotedToast": "Project created from issue"
+    },
+    "deleteConfirm": {
+      "title": "Delete issue?",
+      "description": "“{title}” will be permanently deleted. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete issue",
+      "deleting": "Deleting…",
+      "deletedToast": "Issue deleted"
+    }
+  },
   "enums": {
     "projectStatus": {
       "Planning": "Planning",
@@ -476,6 +619,18 @@
       "Project": "Project",
       "Maintenance": "Maintenance",
       "Manual": "Manual"
+    },
+    "issueStatus": {
+      "Open": "Open",
+      "InProgress": "In progress",
+      "Resolved": "Resolved",
+      "Closed": "Closed"
+    },
+    "issueSeverity": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
     }
   },
   "areas": {

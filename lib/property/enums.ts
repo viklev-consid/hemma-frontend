@@ -5,6 +5,8 @@ import type {
   ProjectPriority,
   ProjectStatus,
   ProjectTaskStatus,
+  PropertyIssueSeverity,
+  PropertyIssueStatus,
 } from "@/api/generated";
 import {
   zHistoryEntryType,
@@ -13,6 +15,8 @@ import {
   zProjectPriority,
   zProjectStatus,
   zProjectTaskStatus,
+  zPropertyIssueSeverity,
+  zPropertyIssueStatus,
 } from "@/api/generated/zod.gen";
 
 /**
@@ -46,6 +50,10 @@ export const MAINTENANCE_OCCURRENCE_STATUS_OPTIONS: readonly MaintenanceOccurren
   zMaintenanceOccurrenceStatus.options;
 export const HISTORY_ENTRY_TYPE_OPTIONS: readonly HistoryEntryType[] =
   zHistoryEntryType.options;
+export const PROPERTY_ISSUE_STATUS_OPTIONS: readonly PropertyIssueStatus[] =
+  zPropertyIssueStatus.options;
+export const PROPERTY_ISSUE_SEVERITY_OPTIONS: readonly PropertyIssueSeverity[] =
+  zPropertyIssueSeverity.options;
 
 /**
  * Full i18n message ids per enum value. Keyed by the union type, so a new
@@ -97,4 +105,24 @@ export const HISTORY_ENTRY_TYPE_LABEL_KEY: Record<HistoryEntryType, string> = {
   Project: "property.enums.historyType.Project",
   Maintenance: "property.enums.historyType.Maintenance",
   Manual: "property.enums.historyType.Manual",
+};
+
+export const PROPERTY_ISSUE_STATUS_LABEL_KEY: Record<
+  PropertyIssueStatus,
+  string
+> = {
+  Open: "property.enums.issueStatus.Open",
+  InProgress: "property.enums.issueStatus.InProgress",
+  Resolved: "property.enums.issueStatus.Resolved",
+  Closed: "property.enums.issueStatus.Closed",
+};
+
+export const PROPERTY_ISSUE_SEVERITY_LABEL_KEY: Record<
+  PropertyIssueSeverity,
+  string
+> = {
+  Low: "property.enums.issueSeverity.Low",
+  Medium: "property.enums.issueSeverity.Medium",
+  High: "property.enums.issueSeverity.High",
+  Critical: "property.enums.issueSeverity.Critical",
 };

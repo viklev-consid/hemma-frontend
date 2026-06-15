@@ -25,6 +25,7 @@ export const ECONOMY_NAV_ITEMS = [
 export const PROPERTY_NAV_ITEMS = [
   { key: "projects", path: "projects" },
   { key: "maintenance", path: "maintenance" },
+  { key: "issues", path: "issues" },
   { key: "logbook", path: "logbook" },
   { key: "areas", path: "areas" },
   { key: "tags", path: "tags" },
