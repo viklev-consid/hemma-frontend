@@ -10,7 +10,8 @@ Phase 6 landed the Property history/logbook surface at
   form used by the logbook page and by project/maintenance suggested-history
   prompts.
 - URL filters use `nuqs` through `lib/property/logbook-filters.ts`:
-  `?year=`, `?area=`, and `?type=`.
+  `?year=`, `?areaId=`, and `?type=` (the free-text `?area=` became an `areaId`
+  select in Phase 7).
 - Pure form/source/photo helpers live in `lib/property/logbook.ts` and are
   covered by `lib/property/logbook.test.ts`.
 
