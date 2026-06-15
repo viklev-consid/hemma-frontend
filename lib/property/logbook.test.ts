@@ -12,7 +12,7 @@ import {
 const base: HistoryEntryFormValues = {
   date: "2026-06-12",
   title: "Paint hallway",
-  area: "Hallway",
+  areaId: null,
   cost: "100",
   type: "Manual",
   sourceProjectId: "",
@@ -27,7 +27,8 @@ describe("logbook helpers", () => {
         householdId: "household-id",
         date: "2026-06-12",
         title: "Paint hallway",
-        area: null,
+        areaId: null,
+        areaName: null,
         cost: { amount: 123.45 as unknown as string, currency: "SEK" },
         type: "Manual",
         sourceProjectId: null,
@@ -39,7 +40,8 @@ describe("logbook helpers", () => {
       historyEntryValuesFromSuggestion({
         date: "2026-06-12",
         title: "Paint hallway",
-        area: null,
+        areaId: null,
+        areaName: null,
         cost: { amount: "200.00", currency: "SEK" },
         type: "Manual",
         sourceProjectId: null,

@@ -8,7 +8,7 @@ import type {
 export type HistoryEntryFormValues = {
   date: string;
   title: string;
-  area: string;
+  areaId: string | null;
   cost: string;
   type: HistoryEntryType;
   sourceProjectId: string;
@@ -20,7 +20,7 @@ export type HistoryEntryFormMode = "create" | "edit";
 export const EMPTY_HISTORY_ENTRY_VALUES: HistoryEntryFormValues = {
   date: "",
   title: "",
-  area: "",
+  areaId: null,
   cost: "",
   type: "Manual",
   sourceProjectId: "",
@@ -37,7 +37,7 @@ export function historyEntryValuesFromSuggestion(
   return {
     date: suggestion.date,
     title: suggestion.title,
-    area: suggestion.area ?? "",
+    areaId: suggestion.areaId ?? null,
     cost: moneyAmountInput(suggestion.cost?.amount),
     type: suggestion.type,
     sourceProjectId: suggestion.sourceProjectId ?? "",
@@ -52,7 +52,7 @@ export function historyEntryValuesFromEntry(
   return {
     date: entry.date,
     title: entry.title,
-    area: entry.area ?? "",
+    areaId: entry.areaId ?? null,
     cost: moneyAmountInput(entry.cost?.amount),
     type: entry.type,
     sourceProjectId: entry.sourceProjectId ?? "",

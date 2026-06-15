@@ -330,7 +330,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       </div>
 
       <dl className="grid gap-4 border p-4 sm:grid-cols-2">
-        <Detail label={t("area")}>{project.area || "—"}</Detail>
+        <Detail label={t("area")}>{project.areaName ?? "—"}</Detail>
         <Detail label={t("targetDates")}>
           {hasDates
             ? t("dateRange", {

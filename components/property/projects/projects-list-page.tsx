@@ -8,6 +8,7 @@ import { PlusIcon } from "lucide-react";
 
 import { listPropertyProjectsOptions } from "@/api/generated/@tanstack/react-query.gen";
 import { Money } from "@/components/economy/money";
+import { AreaPicker } from "@/components/property/area-picker";
 import { ProjectListSkeleton } from "@/components/property/property-skeletons";
 import { ProjectStatusBadge } from "@/components/property/projects/project-status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -41,15 +41,15 @@ export function ProjectsListPage() {
   const canWrite = useCanWriteProperty(householdId);
 
   const [filters, setFilters] = useQueryStates(projectFilterParsers);
-  const area = filters.area?.trim() ? filters.area.trim() : undefined;
-  const hasFilters = Boolean(filters.status) || Boolean(area);
+  const areaId = filters.areaId?.trim() ? filters.areaId.trim() : undefined;
+  const hasFilters = Boolean(filters.status) || Boolean(areaId);
 
   const { data, isLoading } = useQuery(
     listPropertyProjectsOptions({
       query: {
         householdId,
         status: filters.status ?? undefined,
-        area,
+        areaId,
       },
     }),
   );
@@ -108,21 +108,19 @@ export function ProjectsListPage() {
           <FieldLabel htmlFor="project-area-filter">
             {t("filters.area")}
           </FieldLabel>
-          <Input
+          <AreaPicker
             id="project-area-filter"
-            type="text"
-            value={filters.area ?? ""}
-            placeholder={t("filters.areaPlaceholder")}
-            onChange={(event) =>
-              void setFilters({ area: event.target.value || null })
-            }
+            value={filters.areaId}
+            onChange={(next) => void setFilters({ areaId: next })}
+            showCreate={false}
+            noneLabel={t("filters.all")}
           />
         </Field>
 
         <Button
           variant="ghost"
           disabled={!hasFilters}
-          onClick={() => void setFilters({ status: null, area: null })}
+          onClick={() => void setFilters({ status: null, areaId: null })}
         >
           {t("filters.clear")}
         </Button>
@@ -161,7 +159,7 @@ export function ProjectsListPage() {
                     <ProjectStatusBadge status={project.status} />
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                    <span>{project.area || t("row.noArea")}</span>
+                    <span>{project.areaName ?? t("row.noArea")}</span>
                     <span>{dates}</span>
                     <span>
                       {project.budgetEstimate ? (

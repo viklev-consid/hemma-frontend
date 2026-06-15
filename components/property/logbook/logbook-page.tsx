@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { parseAsString, useQueryState, useQueryStates } from "nuqs";
+import { useQueryStates } from "nuqs";
 import { toast } from "sonner";
 
 import type { HistoryEntryResponse, HistoryEntryType } from "@/api/generated";
@@ -17,6 +17,7 @@ import {
 } from "@/api/generated/@tanstack/react-query.gen";
 import { handleProblem, type ProblemDetails } from "@/api/problems";
 import { Money } from "@/components/economy/money";
+import { AreaPicker } from "@/components/property/area-picker";
 import { HistoryEntryForm } from "@/components/property/logbook/history-entry-form";
 import { PropertyListSkeleton } from "@/components/property/property-skeletons";
 import {
@@ -207,15 +208,11 @@ export function LogbookPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<HistoryEntryResponse | null>(null);
   const [filters, setFilters] = useQueryStates(logbookFilterParsers);
-  const [areaInput, setAreaInput] = useQueryState(
-    "area",
-    parseAsString.withDefault(""),
-  );
 
   const query = {
     householdId,
     year: filters.year ?? undefined,
-    area: filters.area?.trim() || undefined,
+    areaId: filters.areaId?.trim() || undefined,
     type: filters.type ?? undefined,
   };
   const { data, isLoading } = useQuery(listPropertyHistoryOptions({ query }));
@@ -289,10 +286,12 @@ export function LogbookPage() {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="logbook-area">{t("filters.area")}</Label>
-          <Input
+          <AreaPicker
             id="logbook-area"
-            value={areaInput}
-            onChange={(event) => void setAreaInput(event.target.value)}
+            value={filters.areaId}
+            onChange={(next) => void setFilters({ areaId: next })}
+            showCreate={false}
+            noneLabel={t("filters.all")}
           />
         </div>
         <div className="grid gap-2">
@@ -348,7 +347,7 @@ export function LogbookPage() {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {formatDateOnly(entry.date)}
-                    {entry.area ? ` · ${entry.area}` : ""}
+                    {entry.areaName ? ` · ${entry.areaName}` : ""}
                   </p>
                 </div>
                 {canWrite ? (

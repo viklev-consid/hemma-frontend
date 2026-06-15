@@ -4,7 +4,8 @@
       "label": "Property sections",
       "projects": "Projects",
       "maintenance": "Maintenance",
-      "logbook": "Logbook"
+      "logbook": "Logbook",
+      "areas": "Areas"
     },
     "noAccess": {
       "title": "No access to property",
@@ -435,6 +436,50 @@
       "Project": "Project",
       "Maintenance": "Maintenance",
       "Manual": "Manual"
+    }
+  },
+  "areas": {
+    "title": "Areas",
+    "description": "Rooms and zones you can tag projects, maintenance, and logbook entries with.",
+    "new": "New area",
+    "includeArchived": "Show archived",
+    "archivedBadge": "Archived",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "edit": "Edit area",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "archivedToast": "Area archived.",
+    "unarchivedToast": "Area restored.",
+    "empty": {
+      "title": "No areas yet",
+      "description": "Create areas like \"Kitchen\" or \"Roof\" to organize your property records."
+    },
+    "form": {
+      "createTitle": "New area",
+      "editTitle": "Rename area",
+      "help": "Areas are shared across projects, maintenance, and the logbook.",
+      "name": {
+        "label": "Name",
+        "placeholder": "e.g. Kitchen"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "Optional notes about this area"
+      },
+      "nameRequired": "Enter a name.",
+      "invalidField": "Check this field and try again.",
+      "createdToast": "Area created.",
+      "updatedToast": "Area updated.",
+      "submitCreate": "Create area",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel"
+    },
+    "picker": {
+      "none": "No area",
+      "new": "New area",
+      "archivedFallback": "Archived area"
     }
   }
 }

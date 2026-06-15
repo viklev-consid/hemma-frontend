@@ -19,6 +19,7 @@ import type {
   MaintenanceOccurrenceStatus,
   MaintenancePlanResponse,
   MaintenanceRecurrenceUnit,
+  ProjectPriority,
   ProjectStatus,
   SuggestedHistoryEntryResponse,
   UpcomingOccurrenceItem,
@@ -49,6 +50,7 @@ import {
   type ProblemDetails,
 } from "@/api/problems";
 import { MoneyInput } from "@/components/economy/money";
+import { AreaPicker } from "@/components/property/area-picker";
 import { HistoryEntryForm } from "@/components/property/logbook/history-entry-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -93,7 +95,6 @@ import { groupOccurrencesByDueDate } from "@/lib/property/maintenance";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 
 const TITLE_MAX = 160;
-const AREA_MAX = 100;
 const DESCRIPTION_MAX = 2000;
 const NOTES_MAX = 2000;
 
@@ -494,7 +495,7 @@ function MaintenancePlanCard({
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-4">
-        <Detail label={t("area")}>{plan.area || "—"}</Detail>
+        <Detail label={t("area")}>{plan.areaName ?? "—"}</Detail>
         <Detail label={t("recurrence")}>
           {t("recurrenceValue", {
             interval: plan.recurrenceInterval,
@@ -597,7 +598,7 @@ function MaintenancePlanForm({
     defaultValues: {
       title: plan?.title ?? "",
       description: plan?.description ?? "",
-      area: plan?.area ?? "",
+      areaId: plan?.areaId ?? null,
       recurrenceInterval: String(plan?.recurrenceInterval ?? "1"),
       recurrenceUnit: (plan?.recurrenceUnit ??
         "Month") as MaintenanceRecurrenceUnit,
@@ -629,7 +630,7 @@ function MaintenancePlanForm({
         householdId,
         title: value.title.trim(),
         description: value.description.trim() || null,
-        area: value.area.trim() || null,
+        areaId: value.areaId,
         recurrenceUnit: value.recurrenceUnit,
         recurrenceInterval: interval,
         anchorDate: value.anchorDate,
@@ -671,20 +672,19 @@ function MaintenancePlanForm({
             </Field>
           )}
         </form.Field>
-        <form.Field name="area">
+        <form.Field name="areaId">
           {(field) => (
-            <Field data-invalid={Boolean(fieldErrors.area)}>
+            <Field data-invalid={Boolean(fieldErrors.areaId)}>
               <FieldLabel htmlFor={field.name}>{t("area.label")}</FieldLabel>
               <FieldContent>
-                <Input
+                <AreaPicker
                   id={field.name}
-                  maxLength={AREA_MAX}
                   value={field.state.value}
-                  placeholder={t("area.placeholder")}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={Boolean(fieldErrors.area)}
+                  onChange={field.handleChange}
+                  selectedAreaName={plan?.areaName}
+                  ariaInvalid={Boolean(fieldErrors.areaId)}
                 />
-                <FieldError>{fieldErrors.area}</FieldError>
+                <FieldError>{fieldErrors.areaId}</FieldError>
               </FieldContent>
             </Field>
           )}
@@ -991,7 +991,7 @@ function OccurrenceRow({
             <OccurrenceStatusBadge status={occurrence.status} />
           </div>
           <p className="text-xs text-muted-foreground">
-            {occurrence.area || t("noArea")}
+            {occurrence.areaName ?? t("noArea")}
           </p>
         </div>
         {canWrite && occurrence.status === "Upcoming" ? (
@@ -1142,7 +1142,9 @@ type PromoteDraftState = {
   name?: string;
   description: string;
   status: ProjectStatus;
-  area?: string;
+  // `undefined` → fall back to the occurrence's area; `null` → explicitly no
+  // area; a string → a chosen areaId.
+  areaId?: string | null;
   targetStartDate?: string;
   targetEndDate: string;
   budgetEstimate: string;
@@ -1162,9 +1164,10 @@ const PROMOTE_DRAFT_INITIAL_STATE: PromoteDraftState = {
 type PromoteDraftAction =
   | {
       type: "field";
-      field: keyof Omit<PromoteDraftState, "localErrors">;
+      field: keyof Omit<PromoteDraftState, "localErrors" | "areaId">;
       value: string;
     }
+  | { type: "areaId"; areaId: string | null }
   | { type: "status"; status: ProjectStatus }
   | { type: "localErrors"; localErrors: Record<string, string> };
 
@@ -1175,6 +1178,8 @@ function promoteDraftReducer(
   switch (action.type) {
     case "field":
       return { ...state, [action.field]: action.value };
+    case "areaId":
+      return { ...state, areaId: action.areaId };
     case "status":
       return { ...state, status: action.status };
     case "localErrors":
@@ -1197,7 +1202,8 @@ function PromoteOccurrenceForm({
     name: string;
     description: string | null;
     status: ProjectStatus;
-    area: string | null;
+    areaId: string | null;
+    priority: ProjectPriority;
     targetStartDate: string | null;
     targetEndDate: string | null;
     budgetEstimate: ReturnType<typeof toMoneyRequest> | null;
@@ -1213,7 +1219,8 @@ function PromoteOccurrenceForm({
     PROMOTE_DRAFT_INITIAL_STATE,
   );
   const name = draft.name ?? occurrence.planTitle;
-  const area = draft.area ?? occurrence.area ?? "";
+  const areaId =
+    draft.areaId !== undefined ? draft.areaId : (occurrence.areaId ?? null);
   const targetStartDate = draft.targetStartDate ?? occurrence.dueDate;
 
   const submit = () => {
@@ -1237,7 +1244,10 @@ function PromoteOccurrenceForm({
       name: name.trim(),
       description: draft.description.trim() || null,
       status: draft.status,
-      area: area.trim() || null,
+      areaId,
+      // Priority isn't surfaced in the promote dialog yet (Phase 8); default to
+      // "Medium" so the required PromoteOccurrenceRequest.priority is sent.
+      priority: "Medium" satisfies ProjectPriority,
       targetStartDate: targetStartDate || null,
       targetEndDate: draft.targetEndDate || null,
       budgetEstimate: draft.budgetEstimate
@@ -1309,17 +1319,13 @@ function PromoteOccurrenceForm({
         <Field>
           <FieldLabel htmlFor="promote-area">{t("area.label")}</FieldLabel>
           <FieldContent>
-            <Input
+            <AreaPicker
               id="promote-area"
-              maxLength={AREA_MAX}
-              value={area}
-              onChange={(event) =>
-                dispatchDraft({
-                  type: "field",
-                  field: "area",
-                  value: event.target.value,
-                })
+              value={areaId}
+              onChange={(next) =>
+                dispatchDraft({ type: "areaId", areaId: next })
               }
+              selectedAreaName={occurrence.areaName}
             />
           </FieldContent>
         </Field>

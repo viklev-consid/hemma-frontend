@@ -23,6 +23,7 @@ import {
   type ProblemDetails,
 } from "@/api/problems";
 import { MoneyInput } from "@/components/economy/money";
+import { AreaPicker } from "@/components/property/area-picker";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -53,7 +54,6 @@ import {
 } from "@/lib/property/logbook";
 
 const TITLE_MAX = 160;
-const AREA_MAX = 100;
 
 type HistoryEntryFormProps = {
   householdId: string;
@@ -108,7 +108,7 @@ export function HistoryEntryForm({
         householdId,
         date: value.date,
         title: value.title.trim(),
-        area: value.area.trim() || null,
+        areaId: value.areaId,
         cost: value.cost.trim() ? toMoneyRequest(value.cost) : null,
         type: value.type,
         ...normalizeHistorySourceFields(value),
@@ -203,19 +203,19 @@ export function HistoryEntryForm({
           )}
         </form.Field>
 
-        <form.Field name="area">
+        <form.Field name="areaId">
           {(field) => (
-            <Field data-invalid={Boolean(fieldErrors.area)}>
+            <Field data-invalid={Boolean(fieldErrors.areaId)}>
               <FieldLabel htmlFor={field.name}>{t("area.label")}</FieldLabel>
               <FieldContent>
-                <Input
+                <AreaPicker
                   id={field.name}
-                  maxLength={AREA_MAX}
                   value={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={Boolean(fieldErrors.area)}
+                  onChange={field.handleChange}
+                  selectedAreaName={entry?.areaName}
+                  ariaInvalid={Boolean(fieldErrors.areaId)}
                 />
-                <FieldError>{fieldErrors.area}</FieldError>
+                <FieldError>{fieldErrors.areaId}</FieldError>
               </FieldContent>
             </Field>
           )}

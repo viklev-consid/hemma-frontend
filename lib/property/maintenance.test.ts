@@ -15,8 +15,17 @@ function occurrence(
     planTitle,
     planId: `00000000-0000-0000-0000-00000000000${occurrenceId}`,
     householdId: "00000000-0000-0000-0000-000000000099",
-    area: null,
+    areaId: null,
+    areaName: null,
+    originalDueDate: dueDate,
+    effectiveReminderDate: dueDate,
+    snoozedUntil: null,
+    snoozedAt: null,
+    snoozeReason: null,
     status: "Upcoming",
+    isOverdue: false,
+    overdueSince: null,
+    daysOverdue: 0,
   };
 }
 
