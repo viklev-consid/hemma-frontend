@@ -76,6 +76,28 @@ these shapes so the deep-link lands focused:
 A bare list route (`…/property/maintenance`, `…/property/logbook`) without the
 focus param is still valid — it just lands on the list without a precise scroll.
 
+## Backend checklist (hard requirements)
+
+The frontend cannot repair a malformed notification href: `MyNotificationResponse`
+carries no household id, the path itself is the only scoping signal, and
+`safeNotificationHref` passes the path straight to the router. So the backend
+must emit a correct, fully-scoped same-origin path.
+
+1. **Always include the `/app/h/{householdRef}` prefix.** Every property route
+   lives under the household shell. A path without it does **not** resolve.
+   - ❌ `/property/issues/{issueId}` → 404 (observed in the wild).
+   - ✅ `/app/h/{householdRef}/property/issues/{issueId}`
+2. **`{householdRef}` is the slug** (e.g. `phase-11-home`). If the notification
+   builder only has the household GUID, confirm `GET /v1/households/{householdRef}`
+   accepts a GUID — the route resolves the ref through that endpoint
+   (`lib/economy/resolve-household-id.ts`). If it does not, resolve the slug
+   before building the href.
+3. **Same-origin only.** Emit a relative path (`/app/h/…`) or a URL on the app
+   origin — never the API origin (`https://localhost:7297/…`); `safeNotificationHref`
+   drops cross-origin hrefs.
+4. **Match the route + focus-param shapes** in the contract above. The focus
+   param is optional (degrades to the plain list); the prefix and route are not.
+
 ## Acceptance
 
 - ✅ Every property notification target resolves to a real, refresh-safe route.
