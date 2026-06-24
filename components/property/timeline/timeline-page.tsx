@@ -27,6 +27,7 @@ import { useHousehold } from "@/lib/household-context";
 import { formatDateOnly } from "@/lib/property/dates";
 import { HISTORY_ENTRY_TYPE_OPTIONS } from "@/lib/property/enums";
 import { logbookFilterParsers } from "@/lib/property/logbook-filters";
+import { tagIdsFilterParam } from "@/lib/property/tags";
 
 const ALL = "__all__";
 const TIMELINE_PAGE_SIZE = 50;
@@ -82,7 +83,7 @@ export function TimelinePage() {
     year: filters.year ?? undefined,
     areaId: filters.areaId?.trim() || undefined,
     type: filters.type ?? undefined,
-    tagIds: filters.tagIds.length > 0 ? filters.tagIds : undefined,
+    tagIds: tagIdsFilterParam(filters.tagIds),
     limit: TIMELINE_PAGE_SIZE,
   };
 

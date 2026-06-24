@@ -37,6 +37,7 @@ import {
   PROJECT_STATUS_OPTIONS,
 } from "@/lib/property/enums";
 import { projectFilterParsers } from "@/lib/property/project-filters";
+import { tagIdsFilterParam } from "@/lib/property/tags";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 
 const ALL = "all";
@@ -50,7 +51,7 @@ export function ProjectsListPage() {
 
   const [filters, setFilters] = useQueryStates(projectFilterParsers);
   const areaId = filters.areaId?.trim() ? filters.areaId.trim() : undefined;
-  const tagIds = filters.tagIds.length > 0 ? filters.tagIds : undefined;
+  const tagIds = tagIdsFilterParam(filters.tagIds);
   const hasFilters =
     Boolean(filters.status) ||
     Boolean(filters.priority) ||

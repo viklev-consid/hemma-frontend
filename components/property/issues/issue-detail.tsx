@@ -21,7 +21,9 @@ import {
   getPropertyIssueQueryKey,
   getPropertyProjectQueryKey,
   listPropertyIssuesQueryKey,
+  listPropertyMaintenancePlansQueryKey,
   listPropertyProjectsQueryKey,
+  listPropertyUpcomingMaintenanceOccurrencesQueryKey,
 } from "@/api/generated/@tanstack/react-query.gen";
 import { OverdueBadge } from "@/components/property/overdue-badge";
 import { IssueLinks } from "@/components/property/issues/issue-links";
@@ -147,6 +149,42 @@ export function IssueDetail({ issueId }: { issueId: string }) {
             query: { householdId },
           }),
         }),
+        // Linked project/maintenance surfaces render this issue's status, so
+        // refresh whichever the issue is linked to. Skipped when there is no
+        // link, to avoid needless refetches.
+        ...(issue?.linkedProjectId
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: getPropertyProjectQueryKey({
+                  path: { projectId: issue.linkedProjectId },
+                  query: { householdId },
+                }),
+              }),
+              queryClient.invalidateQueries({
+                queryKey: listPropertyProjectsQueryKey({
+                  query: { householdId },
+                }),
+              }),
+            ]
+          : []),
+        ...(issue?.linkedMaintenancePlanId
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: listPropertyMaintenancePlansQueryKey({
+                  query: { householdId },
+                }),
+              }),
+            ]
+          : []),
+        ...(issue?.linkedMaintenanceOccurrenceId
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: listPropertyUpcomingMaintenanceOccurrencesQueryKey({
+                  query: { householdId },
+                }),
+              }),
+            ]
+          : []),
       ]);
       toast.success(ts("updatedToast"));
     },
@@ -170,13 +208,19 @@ export function IssueDetail({ issueId }: { issueId: string }) {
     );
   }
 
-  const invalidateIssue = () =>
+  const invalidateIssue = () => {
     queryClient.invalidateQueries({
       queryKey: getPropertyIssueQueryKey({
         path: { issueId },
         query: { householdId },
       }),
     });
+    // The list query renders tag chips with a 30s staleTime — bust it too so a
+    // back-navigation doesn't show stale tags.
+    queryClient.invalidateQueries({
+      queryKey: listPropertyIssuesQueryKey({ query: { householdId } }),
+    });
+  };
 
   // Seed both caches from the single promote response and navigate — no GET on
   // the new project (mirrors promoteOccurrence, §Phase 10).

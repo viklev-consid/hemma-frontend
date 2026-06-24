@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -12,7 +12,9 @@ import {
   linkPropertyIssueToMaintenanceOccurrenceMutation,
   linkPropertyIssueToMaintenancePlanMutation,
   listPropertyMaintenancePlansOptions,
+  listPropertyMaintenancePlansQueryKey,
   listPropertyUpcomingMaintenanceOccurrencesOptions,
+  listPropertyUpcomingMaintenanceOccurrencesQueryKey,
   unlinkPropertyIssueMutation,
 } from "@/api/generated/@tanstack/react-query.gen";
 import { Button } from "@/components/ui/button";
@@ -64,6 +66,7 @@ export function IssueLinks({
   onChanged,
 }: IssueLinksProps) {
   const t = useTranslations("property.issues.links");
+  const queryClient = useQueryClient();
   const { householdId } = useHousehold();
   const [planId, setPlanId] = useState("");
   const [occurrenceId, setOccurrenceId] = useState("");
@@ -94,7 +97,21 @@ export function IssueLinks({
   );
 
   const onSettled = async () => {
-    await onChanged();
+    // The link/unlink also flips the maintenance plan/occurrence's back-
+    // reference to this issue, so refresh those catalogs alongside the issue.
+    await Promise.all([
+      onChanged(),
+      queryClient.invalidateQueries({
+        queryKey: listPropertyMaintenancePlansQueryKey({
+          query: { householdId },
+        }),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: listPropertyUpcomingMaintenanceOccurrencesQueryKey({
+          query: { householdId },
+        }),
+      }),
+    ]);
     setPlanId("");
     setOccurrenceId("");
   };

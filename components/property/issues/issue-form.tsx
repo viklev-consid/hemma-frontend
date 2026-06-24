@@ -118,7 +118,7 @@ export function IssueForm({ issue, onSuccess, onCancel }: IssueFormProps) {
       setFieldErrors({});
       const title = value.title.trim();
       if (!title) {
-        setFieldErrors({ title: t("title.label") });
+        setFieldErrors({ title: t("required") });
         return;
       }
 

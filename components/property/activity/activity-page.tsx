@@ -222,6 +222,11 @@ export function ActivityPage() {
           {items.map((item) => (
             <ActivityRow key={item.activityId} item={item} slug={slug} />
           ))}
+          {items.length === ACTIVITY_LIMIT ? (
+            <p className="text-center text-xs text-muted-foreground">
+              {t("truncated", { limit: ACTIVITY_LIMIT })}
+            </p>
+          ) : null}
         </div>
       )}
     </div>

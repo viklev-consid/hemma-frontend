@@ -57,6 +57,7 @@ import { formatDateOnly } from "@/lib/property/dates";
 import { HISTORY_ENTRY_TYPE_OPTIONS } from "@/lib/property/enums";
 import { logbookFilterParsers } from "@/lib/property/logbook-filters";
 import { historyPhotoContentUrl } from "@/lib/property/logbook";
+import { tagIdsFilterParam } from "@/lib/property/tags";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 import {
   FOCUS_RING_CLASS,
@@ -131,7 +132,7 @@ function PhotoGrid({
             key={`${photo.container}:${photo.key}`}
             href={url}
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             className="relative block size-16 overflow-hidden border bg-muted/30"
           >
             <Image
@@ -232,7 +233,7 @@ export function LogbookPage() {
     year: filters.year ?? undefined,
     areaId: filters.areaId?.trim() || undefined,
     type: filters.type ?? undefined,
-    tagIds: filters.tagIds.length > 0 ? filters.tagIds : undefined,
+    tagIds: tagIdsFilterParam(filters.tagIds),
   };
   const { data, isLoading } = useQuery(listPropertyHistoryOptions({ query }));
   const entries = data?.entries ?? [];

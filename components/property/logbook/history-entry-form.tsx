@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import type {
-  HistoryEntryRequest,
   HistoryEntryResponse,
   SuggestedHistoryEntryResponse,
 } from "@/api/generated";
@@ -104,7 +103,14 @@ export function HistoryEntryForm({
         return;
       }
 
-      const baseBody = {
+      // photoRefs on create are the refs copied from a suggestion; on edit they
+      // are the entry's existing photos, sent back so the full-replace update
+      // doesn't drop them (a missing photoRefs fails the schema and would wipe
+      // attachments server-side).
+      const photoRefs = (
+        mode === "create" ? suggestionPhotoRefs : (entry?.photos ?? [])
+      ).map(({ container, key }) => ({ container, key }));
+      const body = {
         householdId,
         date: value.date,
         title: value.title.trim(),
@@ -112,17 +118,21 @@ export function HistoryEntryForm({
         cost: value.cost.trim() ? toMoneyRequest(value.cost) : null,
         type: value.type,
         ...normalizeHistorySourceFields(value),
+        photoRefs,
       };
-      const createBody: HistoryEntryRequest = {
-        ...baseBody,
-        photoRefs: suggestionPhotoRefs.map(({ container, key }) => ({
-          container,
-          key,
-        })),
-      };
-      const parsed = zHistoryEntryRequest.safeParse(createBody);
+      // Validate both create and update with the same schema, surfacing
+      // per-field errors instead of pinning everything to `title`.
+      const parsed = zHistoryEntryRequest.safeParse(body);
       if (!parsed.success) {
-        setFieldErrors({ title: t("invalidField") });
+        const flat = parsed.error.flatten().fieldErrors;
+        setFieldErrors(
+          Object.fromEntries(
+            Object.entries(flat).map(([field, messages]) => [
+              field,
+              messages?.[0] ?? t("invalidField"),
+            ]),
+          ),
+        );
         return;
       }
 
@@ -131,10 +141,9 @@ export function HistoryEntryForm({
           await createMutation.mutateAsync({ body: parsed.data });
           toast.success(t("createdToast"));
         } else if (entry) {
-          const updateBody = baseBody as HistoryEntryRequest;
           await updateMutation.mutateAsync({
             path: { historyEntryId: entry.historyEntryId },
-            body: updateBody,
+            body: parsed.data,
           });
           toast.success(t("updatedToast"));
         }

@@ -224,7 +224,7 @@ function TagForm({
                 <button
                   key={swatch}
                   type="button"
-                  aria-label={swatch}
+                  aria-label={t("color.swatch", { color: swatch })}
                   aria-pressed={color === swatch}
                   onClick={() => setColor(swatch)}
                   style={{ backgroundColor: swatch }}

@@ -4,15 +4,14 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { IssueForm } from "@/components/property/issues/issue-form";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { useHousehold } from "@/lib/household-context";
 
+/**
+ * Standalone "report issue" page. Rendered as a normal page (not a forced-open
+ * modal) so a direct visit or refresh shows the form in context rather than a
+ * dialog floating over a blank route. The shared `<IssueForm/>` navigates to the
+ * created issue on success and back to the list on cancel.
+ */
 export function NewIssuePage() {
   const t = useTranslations("property.issues");
   const tf = useTranslations("property.issues.form");
@@ -20,20 +19,17 @@ export function NewIssuePage() {
   const { push } = useRouter();
 
   const listHref = `/app/h/${slug}/property/issues`;
-  const close = () => push(listHref);
 
   return (
-    <Dialog open onOpenChange={(open) => (!open ? close() : undefined)}>
-      <DialogContent className="max-h-[min(90vh,48rem)] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{tf("createTitle")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
-        </DialogHeader>
-        <IssueForm
-          onSuccess={(issue) => push(`${listHref}/${issue.issueId}`)}
-          onCancel={close}
-        />
-      </DialogContent>
-    </Dialog>
+    <div className="grid max-w-xl gap-5">
+      <header className="grid gap-1">
+        <h1 className="text-lg font-semibold">{tf("createTitle")}</h1>
+        <p className="text-sm text-muted-foreground">{t("description")}</p>
+      </header>
+      <IssueForm
+        onSuccess={(issue) => push(`${listHref}/${issue.issueId}`)}
+        onCancel={() => push(listHref)}
+      />
+    </div>
   );
 }

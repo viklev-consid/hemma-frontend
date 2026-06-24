@@ -36,6 +36,7 @@ import {
   PROPERTY_ISSUE_STATUS_OPTIONS,
 } from "@/lib/property/enums";
 import { issueFilterParsers } from "@/lib/property/issue-filters";
+import { tagIdsFilterParam } from "@/lib/property/tags";
 import { useCanWriteProperty } from "@/lib/property/use-can-write-property";
 
 const ALL = "all";
@@ -49,7 +50,7 @@ export function IssuesListPage() {
 
   const [filters, setFilters] = useQueryStates(issueFilterParsers);
   const areaId = filters.areaId?.trim() ? filters.areaId.trim() : undefined;
-  const tagIds = filters.tagIds.length > 0 ? filters.tagIds : undefined;
+  const tagIds = tagIdsFilterParam(filters.tagIds);
   const hasFilters =
     Boolean(filters.status) ||
     Boolean(filters.severity) ||

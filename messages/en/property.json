@@ -506,6 +506,7 @@
       "cancel": "Cancel",
       "createdToast": "Issue reported",
       "updatedToast": "Issue updated",
+      "required": "This field is required.",
       "invalidField": "Check this field."
     },
     "detail": {
@@ -707,7 +708,8 @@
       },
       "color": {
         "label": "Color",
-        "none": "No color"
+        "none": "No color",
+        "swatch": "Color {color}"
       },
       "nameRequired": "Enter a name.",
       "invalidField": "Check this field and try again.",
@@ -729,6 +731,7 @@
   "activity": {
     "title": "Activity",
     "description": "Recent operational events across this household's property. Separate from the audit log.",
+    "truncated": "Showing the {limit} most recent events. Use the filter to narrow older activity.",
     "empty": {
       "title": "No recent activity",
       "description": "Actions on projects, maintenance, issues and the logbook show up here."

@@ -379,14 +379,21 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
             targetType="Project"
             targetId={projectId}
             selectedTags={project.tags ?? []}
-            onAssigned={() =>
+            onAssigned={() => {
               queryClient.invalidateQueries({
                 queryKey: getPropertyProjectQueryKey({
                   path: { projectId },
                   query: { householdId },
                 }),
-              })
-            }
+              });
+              // The list query renders tag chips with a 30s staleTime — bust it
+              // too so a back-navigation doesn't show stale tags.
+              queryClient.invalidateQueries({
+                queryKey: listPropertyProjectsQueryKey({
+                  query: { householdId },
+                }),
+              });
+            }}
           />
         ) : null}
       </Section>

@@ -16,7 +16,24 @@ import {
 } from "@/lib/session";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 
+// Render-safe: NEVER refreshes or writes the cookie. Server Components have a
+// read-only cookie store, so `session.save()` here throws "Cookies can only be
+// modified in a Server Action or Route Handler." The silent refresh happens in
+// `proxy.ts` before render; by the time this runs the cookie already carries a
+// fresh token. Returns the session only when it is both refreshable and usable.
 export const getUsableServerSession = cache(async () => {
+  const session = await getSession();
+
+  if (!hasRefreshableSession(session) || !hasUsableSession(session)) {
+    return null;
+  }
+
+  return session;
+});
+
+// Refresh-and-save variant for Route Handlers, which CAN write cookies. The
+// proxy matcher excludes `/api`, so refreshes for API routes happen here.
+export const ensureUsableServerSession = cache(async () => {
   const session = await getSession();
 
   if (!hasRefreshableSession(session)) {
@@ -91,21 +108,4 @@ export async function requireServerPermission(permission: string) {
   }
 
   return currentUser;
-}
-
-export async function syncServerOnboardingState(
-  hasCompletedOnboarding: boolean,
-) {
-  const session = await getSession();
-
-  if (!hasUsableSession(session)) {
-    return;
-  }
-
-  if (session.hasCompletedOnboarding === hasCompletedOnboarding) {
-    return;
-  }
-
-  session.hasCompletedOnboarding = hasCompletedOnboarding;
-  await session.save();
 }

@@ -30,6 +30,9 @@ import {
   PROPERTY_NAV_ITEMS,
 } from "@/lib/household-sections";
 
+/** Collapsible nav groups; only one is expanded at a time. */
+type NavSection = "economy" | "property";
+
 /**
  * Middle sidebar section — the active household's contextual nav.
  *
@@ -43,11 +46,13 @@ export function HouseholdNav() {
   const tp = useTranslations("property.shell.nav");
   const { activeHousehold } = useActiveHousehold();
   const pathname = usePathname();
-  // Both groups start collapsed; `*Open` only tracks an explicit user toggle.
-  // The section whose route is active is force-expanded below (derived), so
-  // landing on or navigating to a sub-page always reveals that section's nav.
-  const [economyOpen, setEconomyOpen] = useState(false);
-  const [propertyOpen, setPropertyOpen] = useState(false);
+  // Only one section is open at a time. `openSection` tracks the user's explicit
+  // choice: `null` means "follow the active route" (so landing on a sub-page
+  // reveals that section's nav), a concrete section is an explicit open, and
+  // "none" is an explicit collapse that overrides the route default.
+  const [openSection, setOpenSection] = useState<NavSection | "none" | null>(
+    null,
+  );
   // Override-aware read gate: a PlatformOverride admin isn't in `/my`, so a raw
   // permission lookup would hide the group from them — `useCanInActiveHousehold`
   // grants them through (see lib/active-household-permissions.ts).
@@ -61,11 +66,26 @@ export function HouseholdNav() {
   const isPropertyRoute =
     pathname === propertyHref || pathname.startsWith(`${propertyHref}/`);
 
-  // Expanded when the user opened it OR its route is active. Derived (not an
-  // effect) so it's hydration-safe and never flashes; the active section can't
-  // be collapsed while you're in it, which is the intended behaviour.
-  const economyExpanded = economyOpen || isEconomyRoute;
-  const propertyExpanded = propertyOpen || isPropertyRoute;
+  // Derived (not an effect) so it's hydration-safe and never flashes. When the
+  // user hasn't toggled anything (`openSection === null`), the active route's
+  // section is shown; otherwise the user's explicit choice wins. Only one
+  // section can be expanded at once.
+  const activeSection: NavSection | null = isEconomyRoute
+    ? "economy"
+    : isPropertyRoute
+      ? "property"
+      : null;
+  const effectiveSection = openSection ?? activeSection;
+  const economyExpanded = effectiveSection === "economy";
+  const propertyExpanded = effectiveSection === "property";
+
+  // Toggle the arrow: collapse if this section is already the open one,
+  // otherwise open it (which collapses whichever other section was open).
+  const toggleSection = (section: NavSection) =>
+    setOpenSection((prev) => {
+      const current = prev ?? activeSection;
+      return current === section ? "none" : section;
+    });
 
   if (!activeHousehold) return null;
 
@@ -89,7 +109,7 @@ export function HouseholdNav() {
             isActive={isEconomyRoute}
             tooltip={t("orgEconomy")}
             aria-expanded={economyExpanded}
-            onClick={() => setEconomyOpen((open) => !open)}
+            onClick={() => toggleSection("economy")}
           >
             <WalletIcon />
             <span>{t("orgEconomy")}</span>
@@ -127,7 +147,7 @@ export function HouseholdNav() {
               isActive={isPropertyRoute}
               tooltip={t("orgProperty")}
               aria-expanded={propertyExpanded}
-              onClick={() => setPropertyOpen((open) => !open)}
+              onClick={() => toggleSection("property")}
             >
               <HouseIcon />
               <span>{t("orgProperty")}</span>

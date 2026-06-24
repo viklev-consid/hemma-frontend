@@ -79,15 +79,23 @@ export function AppHeader() {
         return tEconomyNav(crumb.key as Parameters<typeof tEconomyNav>[0]);
       case "property.shell.nav":
         return tPropertyNav(crumb.key as Parameters<typeof tPropertyNav>[0]);
-      case "dynamic":
-        switch (crumb.key) {
+      case "dynamic": {
+        const key = crumb.key;
+        switch (key) {
           case "householdName":
             return activeHousehold?.name ?? tShell("householdsActive");
           case "projectName":
             return projectName ?? tShell("propertyProjectDetail");
           case "issueName":
             return issueName ?? tShell("propertyIssueDetail");
+          // Exhaustiveness guard: a new dynamic crumb key becomes a compile
+          // error here instead of silently falling through to `tShell`.
+          default: {
+            const exhaustive: never = key;
+            return exhaustive;
+          }
         }
+      }
       case "app.shell.breadcrumb":
         return tShell(crumb.key);
     }
