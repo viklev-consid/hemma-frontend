@@ -257,6 +257,106 @@ touch the area; `npx -y react-doctor@latest . --verbose --diff` for UI changes
 (no score regression); `pnpm build` when layouts/routes change. The
 `permission-review` skill applies because permission-gated UI changes.
 
+### 1.16 Areas & Tags resolution (Phases 7+ — backend Phase 5)
+
+Backend turned the free-text `area` string into an `areaId: Guid?` reference, and
+added household-scoped **Tags**. Rules governing everything downstream (all
+**re-confirmed against the synced client, 2026-06-15**):
+
+- **`areaName` IS populated server-side (resolved 2026-06-15).** Earlier guidance
+  said it was always null and that we needed a client-side `areaId → name` cache —
+  **that is no longer true.** The backend now rides `areaName` along with `areaId`
+  on every area-bearing response (projects, issues, maintenance plans/occurrences,
+  history, timeline, upcoming occurrences). → **Render `record.areaName` directly.
+  Do NOT build `lib/property/areas.ts` `useAreaMap` / `useAreaName` resolution
+  cache** (the original Phase 7 WS7.2/WS7.5 plan is obsolete on this point). The
+  field is still typed `null | string`, so keep a `?? "—"`/"No area" fallback for
+  the genuinely-unset case.
+- **Pickers filter archived by default.** Areas and Tags are _archived_, never
+  deleted (`isArchived`); the areas/tags list queries take `includeArchived?`. The
+  `AreaPicker` / `TagPicker` show only non-archived options **plus** the
+  currently-selected value even if it was since archived (so editing an old record
+  doesn't silently drop its area). Management screens pass `includeArchived: true`,
+  and **un-archive via the dedicated endpoints** `POST …/areas/{id}/unarchive` /
+  `POST …/tags/{id}/unarchive` (the create/update request bodies — `PropertyAreaRequest`
+  / `PropertyTagRequest` — carry no `isArchived` field; archive/unarchive are
+  separate commands).
+- **Areas are reorderable** (not in the original summary): `reorderPropertyAreas`
+  (POST `/areas/reorder`, body `{ householdId, areaIds[] }`) + `sortOrder` on
+  `PropertyAreaResponse`. Areas management needs an order control (reuse the
+  project-task Up/Down pattern, § Phase 3). **Tags are not reorderable.**
+- **Names are unique case-insensitive per household** — surface the backend's
+  409/422 as a field error on create/rename, don't pre-validate uniqueness
+  client-side.
+- **`AssignTags` is a full replace** (`PUT /v1/property/tags/assignments`). The
+  request body's `tagIds[]` is the _complete desired set_, not a delta; it is
+  polymorphic via `targetType` + `targetId`. **`targetType` accepts all five
+  target types** — `Project`, `MaintenancePlan`, `MaintenanceOccurrence`, `Issue`,
+  `HistoryEntry` — so a `TagPicker` belongs on all five detail screens. The
+  mutation response returns an **empty** tag set by design; **read endpoints are
+  the source of truth** (re-read the record to repopulate chips, §1.19).
+
+### 1.17 Server-computed overdue (Phases 8+ — backend Phase B)
+
+`isOverdue` / `overdueSince` / `daysOverdue` now appear on **project**,
+**project-task**, **issue**, and **maintenance-occurrence** responses. They are
+computed server-side at read time against UTC "today" — not persisted, no status
+enum.
+
+- **Render the returned fields. Never recompute overdue client-side** from
+  `dueDate`/`targetEndDate` — you will disagree with the server near timezone
+  midnight.
+- Because it's read-time, it goes stale across day boundaries — rely on React
+  Query refetch (focus/invalidation) to refresh; don't memo it into a status that
+  outlives the data.
+- Add one presentation helper + badge (`components/property/overdue-badge.tsx`)
+  driven purely by `{ isOverdue, daysOverdue }`, reused on every list/detail.
+
+### 1.18 Snooze semantics (Phase 8 — maintenance occurrences)
+
+Occurrence responses gained `originalDueDate`, `effectiveReminderDate`,
+`snoozedUntil`, `snoozedAt`, `snoozeReason`. New commands: `snoozePropertyMaintenanceOccurrence`
+(POST; body `SnoozeOccurrenceRequest` = `{ householdId, snoozedUntil, reason }` —
+needs a future `snoozedUntil`) and `clearPropertyMaintenanceOccurrenceSnooze`
+(**DELETE**).
+
+- **Snooze does not move `dueDate`.** For "when does this nag next" always use
+  `effectiveReminderDate` (= `snoozedUntil ?? dueDate`). Sort/group the upcoming
+  list by `effectiveReminderDate`, but keep `dueDate` visible as the real due
+  date.
+- **Validate `snoozedUntil` is in the future before submit** (`> today`,
+  DateOnly per §1.6) — the backend rejects past dates; map 422 to a field error
+  anyway.
+- ✅ **Snooze vs. overdue — RESOLVED 2026-06-15, and the behavior FLIPPED from the
+  earlier draft.** Overdue is now measured against the planned `dueDate` only, so a
+  **snoozed-but-past-due occurrence reports `isOverdue: true`** — snoozing shifts
+  `effectiveReminderDate` but does **not** clear the overdue state. The
+  `?isOverdue=true/false` maintenance filter matches this. → A snoozed row can show
+  **both** the overdue badge (§1.17) **and** the snoozed/next-reminder info. Do not
+  suppress the overdue badge for snoozed rows. (Per §1.17, render the returned
+  `isOverdue`; never recompute.)
+- ⚠️ **Naming gotcha:** the request field is `reason`, but the occurrence response
+  field is `snoozeReason` — they are not the same identifier.
+
+### 1.19 Tag read-back (Phases 9+ — RESOLVED 2026-06-15)
+
+Earlier guidance said read endpoints didn't return assigned tags — **fixed.**
+Read/detail responses now carry `tags?: PropertyTagResponse[]`:
+`ProjectResponse`, `ProjectListItemResponse`, `IssueResponse`,
+`MaintenancePlanResponse`, `HistoryEntryResponse`, `UpcomingOccurrenceItem`, and
+timeline items. → **Render tag chips from `record.tags` on those surfaces.**
+
+- `tags` is **optional** (`tags?:`) and mutation responses return an **empty**
+  set by design — treat reads as source of truth, code `record.tags ?? []`, and
+  after an `AssignTags` mutation invalidate/refetch the record to repopulate chips
+  rather than reading the mutation echo.
+- You can still also _filter_ a list by `tagIds` (AND-matched).
+- ⚠️ **One residual gap:** `IssueListItemResponse` (the issue **list** item) has
+  **no** `tags[]` — every other read surface including `ProjectListItemResponse`
+  does. So tag chips work on the issue **detail** screen but not on issue **list
+  cards**. If a design needs chips on issue list rows, request that field from the
+  backend (§ Phase 10) — don't fetch each issue's detail to fake it.
+
 ### 1.15 Do NOT build (out of scope)
 
 - Server actions for mutations (keep client-side).
@@ -551,6 +651,343 @@ intake used by Phases 4 & 5.
 
 ---
 
+---
+
+## 3b. Phases 7–12 — backend Property Phases 5–9 follow-up
+
+> Added after the backender's "Phases 5–9" summary (2026-06-15), then **revised
+> after the spec was re-synced and the backender shipped fixes for the review
+> feedback the same day.** Phases 1–6 above shipped against the **pre-Phase-5**
+> contract; the backend has since changed contracts those screens consume
+> (Section A) and added new surfaces.
+>
+> **Sync status: DONE.** `pnpm api:sync` + `pnpm api:generate` have run — the new
+> contract is in `api/generated/`. Identifiers below marked "confirmed post-sync"
+> were verified against the generated files; the only thing still red is the 19
+> area→areaId typecheck errors, which Phase 7's migration resolves.
+>
+> **Backender fixes verified 2026-06-15 (re-sync confirmed):** new enums are real
+> unions (`ProjectPriority`, `PropertyIssueStatus`, `PropertyIssueSeverity`, …);
+> property integer fields un-widened to `int32`; `areaName` populated server-side
+> (no client cache); `tags[]` on read responses; unarchive + areas-reorder +
+> timeline `offset`/`limit` endpoints added; snooze-vs-overdue behavior settled
+> (snoozed-but-overdue stays overdue). See §4b for the full status list.
+
+### Mapping: backend phase → frontend phase
+
+| Backend (summary)                                                 | Frontend phase                           | Nature                       |
+| ----------------------------------------------------------------- | ---------------------------------------- | ---------------------------- |
+| A. `area` string → `areaId` (breaks projects/maintenance/logbook) | **Phase 7**                              | Breaking migration           |
+| Phase 5: Areas & Tags CRUD                                        | **Phase 7** (Areas) + **Phase 9** (Tags) | Net-new + migration enabler  |
+| B. `priority`, overdue triple, snooze fields, new list filters    | **Phase 8**                              | Additive on existing screens |
+| Phase 6: Issue tracker                                            | **Phase 10**                             | Net-new                      |
+| Phase 8: Activity feed + Timeline                                 | **Phase 11**                             | Net-new read surfaces        |
+| Phase 9: Notifications deep-linking                               | **Phase 12**                             | Route verification           |
+
+---
+
+### Phase 7 — Spec re-sync + Areas foundation + `area` → `areaId` migration ⚠️ BLOCKING
+
+**Goal:** re-sync the spec, replace every free-text `area` input/display with an
+`areaId`-based picker + client-side name resolution, ship Areas CRUD, and restore
+a green `pnpm typecheck` / `pnpm build`.
+
+This is the single biggest item (backender Section A). It touches **live shipped
+code** and the tree will not typecheck between the sync and the end of this phase.
+Do it as one focused branch; do not interleave with the additive phases.
+
+**Workstreams**
+
+> **Updated 2026-06-15 after the sync + backender follow-up.** The spec is now
+> synced (this is done). The area-resolution **cache is obsolete** — backend
+> populates `areaName` on every response (§1.16), so WS7.2/WS7.3/WS7.5 below no
+> longer build `useAreaMap`/`useAreaName`; the `AreaPicker` still needs the
+> ListAreas catalog (for the _option list_), but **display** reads `record.areaName`
+> directly. Areas also gained **reorder** + dedicated **unarchive** (§1.16). The 19
+> typecheck errors after sync are exactly the area→areaId migration below.
+
+- **WS7.1 Re-sync & assess.** ✅ Done — `pnpm api:sync` + `pnpm api:generate` ran;
+  generated types now carry `areaId` + `areaName`, and `priority` is the typed
+  `ProjectPriority` union. `pnpm typecheck` reports **19 errors**, all the
+  area→areaId fallout below: `components/property/projects/project-form.tsx`
+  (`area` field),
+  `project-detail.tsx:333` (`project.area` display),
+  `components/property/maintenance-page.tsx` (plan form area, occurrence/promote
+  area, `plan.area`/`occurrence.area` display), and
+  `components/property/logbook/history-entry-form.tsx` + `logbook-page.tsx`
+  (`entry.area` display + `area` filter input). The `area` filter on the
+  **projects** list (`project-filters.ts`, `projects-list-page.tsx`) also moves
+  from a free-text param to an `areaId` select.
+- **WS7.2 Areas CRUD.** A management surface
+  `app/(app)/app/h/[slug]/property/areas/page.tsx` (or a dialog off the property
+  shell — decide; a dedicated page is simpler and deep-linkable for Phase 12):
+  list (default non-archived; `includeArchived` toggle), create
+  (`createPropertyAreaMutation`, body `zPropertyAreaRequest`), rename
+  (`updatePropertyAreaMutation`), archive (`archivePropertyAreaMutation`, POST
+  `…/archive`), **unarchive** (`unarchivePropertyAreaMutation`, POST
+  `…/unarchive`), and **reorder** (`reorderPropertyAreasMutation`, body
+  `{ householdId, areaIds[] }`, Up/Down per § Phase 3). Write-gated on
+  `PROPERTY_PERMISSION.Write`. Names unique case-insensitive → surface 409/422 as a
+  field error (§1.16). **No area-resolution cache** — `areaName` is populated.
+- **WS7.3 AreaPicker.** `components/property/area-picker.tsx` — a shadcn
+  `Select`/combobox whose **option list** subscribes to `listPropertyAreasOptions`
+  (non-archived areas **plus** the current value if since-archived), with a
+  nullable/"No area" option and an inline "＋ New area" affordance. Reused by
+  project / maintenance-plan / occurrence-promote / history forms. (This is the one
+  place that still queries the catalog — for options, not for name display.)
+- **WS7.4 Migrate writes.** In `zProjectRequest` / `zMaintenancePlanRequest` /
+  `zHistoryEntryRequest` / `zPromoteOccurrenceRequest`-driven forms, replace the
+  free-text `area` field with `areaId` (send `null` when cleared). Update TanStack
+  Form default values (`area: x.area ?? ""` → `areaId: x.areaId ?? null`). Note
+  `PromoteOccurrenceRequest`/`PromoteIssueToProjectRequest` now also require
+  `priority` (typed `ProjectPriority`) — default `"Medium"`.
+- **WS7.5 Migrate reads.** Everywhere an area renders (projects list/detail,
+  maintenance plans/occurrences, logbook list, upcoming-occurrence list), render
+  **`record.areaName ?? "—"`** directly — the removed `record.area` is gone and
+  `areaName` is now populated server-side (§1.16). No client resolution.
+- **WS7.6 List filters.** Projects/maintenance/logbook `area` text filters become
+  `areaId` selects sourced from the `AreaPicker`/ListAreas catalog. Update the
+  `nuqs` parsers in `lib/property/*-filters.ts` (param renamed `area` → `areaId`,
+  value is a GUID or cleared).
+- **WS7.7 i18n.** Add `property.areas.*` (management UI, picker, empty states) to
+  `messages/en/property.json`. Add an `areas` sidebar sub-item (§1.13) if a
+  dedicated page is chosen.
+
+**Acceptance**
+
+- `pnpm api:sync && pnpm api:generate` ran; generated types now carry `areaId`
+  (and the removed `area` string is gone). `pnpm typecheck` / `pnpm lint` /
+  `pnpm build` green again.
+- Every area input is now a picker; every area display reads `record.areaName`
+  directly; archived areas are hidden from pickers but a record already on an
+  archived area still shows it.
+- Areas CRUD works (create/rename/archive/unarchive/reorder; duplicate name →
+  field error).
+- `permission-review` skill run (write affordances gated).
+
+---
+
+### Phase 8 — Additive response fields: priority, overdue, snooze
+
+**Goal:** surface the new additive fields (backender Section B) on screens that
+already exist. No new routes.
+
+**Surfaces**
+
+- **Project priority.** `Low/Medium/High/Critical`, default `Medium`. Add to
+  `lib/property/enums.ts` (ordered array + label-key map, derived from the new
+  `zProjectPriority.options`) and to `messages/en/property.json`
+  (`property.enums.projectPriority.*`). Add a priority `<Select>` to the project
+  create/edit form, a priority badge on list rows + detail header, and a
+  `priority?` filter on the projects list (`nuqs` + `project-filters.ts`).
+- **Overdue triple.** Per §1.17: `components/property/overdue-badge.tsx` driven by
+  `{ isOverdue, daysOverdue }`. Render on project list/detail, project tasks,
+  maintenance occurrences, and (Phase 10) issues. Re-fetch on focus so it refreshes
+  across day boundaries; never recompute client-side.
+- **Snooze.** Per §1.18, on the upcoming-occurrences surface in
+  `maintenance-page.tsx`:
+  - Show `effectiveReminderDate` as "next reminder", keep `dueDate` visible as the
+    real due date; sort/group by `effectiveReminderDate`.
+  - **Snooze** action (write-gated) → dialog with a future-dated `snoozedUntil`
+    (DateOnly, validate `> today`) + optional **`reason`** (request field name;
+    the response echoes it as `snoozeReason` — §1.18); calls
+    `snoozePropertyMaintenanceOccurrenceMutation`; show `snoozedUntil`/`snoozeReason`
+    on snoozed rows with a "Clear snooze" action
+    (`clearPropertyMaintenanceOccurrenceSnoozeMutation`, **DELETE**). Invalidate
+    the upcoming-occurrences list.
+  - A snoozed-but-past-due occurrence **still shows the overdue badge**
+    (`isOverdue: true` — behavior resolved 2026-06-15, §1.18). Render snooze info
+    and overdue together; do not suppress.
+
+**Generated identifiers (confirmed post-sync 2026-06-15):** `ProjectPriority`
+union + `zProjectPriority` enum; `snoozePropertyMaintenanceOccurrenceMutation` +
+`zSnoozeOccurrenceRequest`; `clearPropertyMaintenanceOccurrenceSnoozeMutation`.
+Priority is the **generated enum** — `lib/property/enums.ts` adds only the ordered
+array (`zProjectPriority.options`) + i18n label map, same as the other enums (§1.4).
+
+**Acceptance**
+
+- Project priority shows on form/list/detail and filters; default `Medium` when
+  unset.
+- Overdue badge appears wherever the triple is returned (incl. snoozed-but-overdue
+  rows); nothing recomputes it client-side (grep the diff for date math on
+  `dueDate`/`targetEndDate`); no `Number()` coercion on `daysOverdue` (it's `int32`).
+- Snooze sets a future reminder without moving `dueDate`; past dates rejected
+  before submit; clear-snooze restores; lists refetch.
+
+---
+
+### Phase 9 — Tags: CRUD + filters
+
+**Goal:** household-scoped Tags management, tag assignment, and tag filtering —
+within the read-back constraint (§1.19).
+
+**Surfaces**
+
+- **Tags CRUD** (mirror Areas, §1.16): management page/dialog —
+  list (non-archived default, `includeArchived` toggle), create, rename, archive,
+  unarchive. Names unique case-insensitive → field error on conflict. Write-gated.
+- **TagPicker** (`components/property/tag-picker.tsx`): multi-select of
+  non-archived tags (+ keep already-selected archived ones), backing `AssignTags`
+  (`PUT /v1/property/tags/assignments`). Because assign is a **full replace**
+  (§1.16), submit the complete `tagIds[]`. The request is polymorphic
+  (`targetType` + `targetId`); **`targetType` accepts all five target types**, so
+  mount the picker on **all five detail screens**: project, issue, maintenance
+  plan, maintenance occurrence, history entry. The assign **response returns an
+  empty tag set by design** → after a successful assign, invalidate/refetch the
+  record (its GET now includes `tags`, §1.19) rather than reading the mutation echo.
+- **Tag chips render from `record.tags`** (resolved 2026-06-15 — §1.19): show them
+  on every read surface that now carries `tags?` (projects incl. list, issue
+  detail, maintenance, history, occurrences, timeline). Code `record.tags ?? []`.
+  Residual: the issue **list** item has no `tags[]` — no chips on issue list rows
+  until backend adds it.
+- **Tag filters** on projects / maintenance / logbook lists: `tagIds[]`
+  (**AND-matched** — all selected tags must be present). `nuqs` array param in the
+  `*-filters.ts` helpers.
+
+**Generated identifiers (confirmed post-sync 2026-06-15):** `listPropertyTags*`,
+`createPropertyTagMutation` (body `zPropertyTagRequest`), `updatePropertyTagMutation`,
+`archivePropertyTagMutation`, `unarchivePropertyTagMutation`,
+`assignPropertyTagsMutation` + `zAssignTagsRequest`; projects/maintenance/history
+list query params gained `tagIds`. (Tags are **not** reorderable — no tag reorder
+endpoint.)
+
+**Acceptance**
+
+- Tags CRUD works (create/rename/archive/unarchive); duplicate name → field error.
+- Tag filters AND-match and reflect in the URL.
+- AssignTags sends the full desired set; chips repopulate from the record's GET
+  after refetch (not from the empty mutation echo).
+
+---
+
+### Phase 10 — Issue tracker (backend Phase 6)
+
+**Goal:** net-new issue tracking surface under the property shell.
+
+**Surfaces**
+
+- Route group `app/(app)/app/h/[slug]/property/issues/`: list (prefetched),
+  `[issueId]` detail, `new`. Sidebar sub-item (§1.13).
+- **Status** `Open/InProgress/Resolved/Closed`, **severity** `Low→Critical` — both
+  are now generated enums (`PropertyIssueStatus`, `PropertyIssueSeverity` +
+  `z*`), so `lib/property/enums.ts` adds only ordered arrays + label maps (§1.4).
+  Status & severity badges; overdue badge (§1.17). Filters: status, severity,
+  `areaId`, `tagIds`.
+- **CRUD.** Create is `reportPropertyIssue` (body `zIssueRequest` =
+  `{ householdId, title, description, areaId, severity, dueDate, notes }` — note
+  **no `status` field**: status is set only via `changePropertyIssueStatusMutation`).
+  Update is `updatePropertyIssueMutation`; delete `deletePropertyIssueMutation`.
+  `areaId` via `AreaPicker` (§1.16); tags via `TagPicker` on detail (§ Phase 9).
+- **Issue ↔ maintenance links (NOT in the original summary — new scope).**
+  `IssueResponse` carries `linkedProjectId`, `linkedMaintenancePlanId`,
+  `linkedMaintenanceOccurrenceId`. Endpoints: `linkPropertyIssueToMaintenancePlanMutation`,
+  `linkPropertyIssueToMaintenanceOccurrenceMutation`, and `unlinkPropertyIssueMutation`.
+  On the issue detail, show linked records and a link/unlink affordance
+  (write-gated). Invalidate the issue on link/unlink.
+- **Auto-close behavior:** completing a project auto-closes its linked issues
+  server-side. After a project goes `Done` (Phase 4 status flow), **invalidate the
+  issues list** so the auto-closed issues refresh. Wire this into the existing
+  `changePropertyProjectStatusMutation` success handler.
+- **PromoteIssueToProject** returns `{ issue, project }` in one response — seed
+  both caches from the response and navigate to the new project; **no refetch**
+  (mirrors `promoteOccurrence → { occurrence, project, nextOccurrence }`). The
+  promote request (`PromoteIssueToProjectRequest`) requires `priority` (typed
+  `ProjectPriority`) — default `"Medium"`.
+- **No suggested logbook entry on resolve** — resolving an issue does _not_ emit a
+  `suggestedHistoryEntry` (unlike project/maintenance completion). Do not wire the
+  §1.9 prompt to issue resolution.
+
+**Generated identifiers (confirmed post-sync 2026-06-15):** `listPropertyIssuesOptions`,
+`getPropertyIssueOptions`, `reportPropertyIssueMutation` (⚠️ not `create…`),
+`updatePropertyIssueMutation`, `changePropertyIssueStatusMutation`,
+`promotePropertyIssueToProjectMutation`, `deletePropertyIssueMutation`,
+`link/unlinkPropertyIssue…Mutation`; `zIssueRequest`, `zPromoteIssueToProjectRequest`,
+`PropertyIssueStatus`, `PropertyIssueSeverity`.
+
+**Acceptance**
+
+- Issue CRUD + status transitions work; badges and filters render; link/unlink to
+  maintenance plan/occurrence works.
+- Completing a project refetches issues and shows the linked ones auto-closed.
+- Promote lands on the new project from the single response (no extra GET).
+
+---
+
+### Phase 11 — Activity feed + Timeline (backend Phase 8)
+
+**Goal:** two net-new read surfaces, both distinct from the existing Logbook.
+
+**Surfaces**
+
+- **Activity feed** — recent operational events. `PropertyActivityItemResponse`:
+  `verb`, `actorId` (nullable = system action → render "System"),
+  `targetType`/`targetId`, `summary`, `metadata` (string→string map), `occurredAt`;
+  query params `since?` / `targetType?` / `targetId?` / `limit?`. Surface as a
+  property-overview/dashboard feed (e.g. `property/page.tsx` could host it instead
+  of a bare redirect, or a dedicated `property/activity/`). `GetPropertyActivitySummary`
+  gives counts by verb/target (`byVerb`/`byTargetType` arrays of `{ key, count }`)
+  — render as dashboard stat tiles. This is **product activity, separate from
+  Audit** — do not route it through the audit UI.
+  - **`verb` is an open `string`** (backend keeps it extensible by design, decided
+    2026-06-15) → render via an i18n label map with a **humanized fallback** for
+    unknown verbs. `targetType` IS a union (safe to switch on exhaustively).
+- **Timeline** — the long-term "property memory" (`ListTimeline`). v1 sources
+  **only** from history entries (same data as the Logbook `ListHistory` screen) —
+  so **keep the Logbook page as-is** (Phase 6) and add Timeline as a separate
+  memory view if/when desired. Timeline carries inline `tags[]` (`TimelineTagResponse`)
+  → render tag chips here. Render `areaName` directly (§1.16).
+  - ✅ **Paging available (resolved 2026-06-15):** `ListTimeline` now takes
+    `offset` + `limit` (limit clamped to 100) with `hasMore` / `totalCount` — build
+    real pagination (load-more or pages), not a hard 100-cap notice. The `year`
+    filter still narrows.
+
+**Generated identifiers (confirmed post-sync 2026-06-15):** `listPropertyActivityOptions`,
+`getPropertyActivitySummaryOptions`, `listPropertyTimelineOptions`; the timeline
+query (`zListPropertyTimelineData`/query) includes `year? / offset? / limit?`.
+
+**Acceptance**
+
+- Activity feed renders verbs/summaries with system vs. actor attribution
+  (unknown verbs humanized via fallback); summary tiles show counts; it is visibly
+  separate from Audit.
+- Timeline renders history-sourced memory with inline tag chips and `areaName`;
+  paging beyond 100 works via `offset`/`limit`.
+
+---
+
+### Phase 12 — Notifications deep-linking (backend Phase 9)
+
+**Goal:** ensure property notifications deep-link cleanly. Property emits into the
+**existing Notifications module** (read/managed through the Notifications API
+already integrated) — **nothing new to build on the read side.** The only
+obligation: the client routes a notification can target must exist and be
+deep-linkable.
+
+**Work**
+
+- Audit the notification link → route mapping for every property target type:
+  **project** (`…/property/projects/[projectId]`), **project task** (deep-link to
+  the project detail, anchored/scrolled to the task), **maintenance occurrence**
+  (`…/property/maintenance` focused on the occurrence — confirm whether an
+  occurrence-level route/anchor exists or needs adding), **issue**
+  (`…/property/issues/[issueId]`, from Phase 10), **timeline entry**
+  (`…/property/…` — decide Logbook entry vs. Timeline view, from Phase 11).
+- Each target must work on **hard navigation** (refresh/standalone), not only
+  in-app `<Link>` — verify the route resolves server-side with the household
+  `[slug]`.
+- Confirm the Notifications module's link builder knows the property URL shapes;
+  if it builds links from a central map, add the property entries there.
+
+**Acceptance**
+
+- Every property notification target resolves to a real, refresh-safe route.
+- No new property-side notification read/write code (confirmed against the
+  Notifications integration).
+- `pnpm build` green (route additions).
+
+---
+
 ## 4. Open items — RESOLVED (backender reply, 2026-06-11)
 
 All blocking unknowns were landed with the backender. Recorded here so the
@@ -597,6 +1034,58 @@ implementing agent has the answers inline; none remain open for v1.
    to import from `lib/economy/*` (recommended — avoids drift) or duplicate under
    `lib/property/*` (§1.5).
 
+### 4b. Open items — Phases 7–12 (backend Phases 5–9)
+
+Most of the items raised after the 2026-06-15 sync were resolved by the backender
+the same day (re-sync confirms it). Status below.
+
+7. **Snooze vs. overdue — ✅ RESOLVED 2026-06-15 (behavior FLIPPED).** Overdue is
+   now measured against planned `dueDate` only: a snoozed-but-past-due occurrence
+   reports `isOverdue: true`; snooze does not clear overdue. Render both badges
+   (§1.18). No UI suppression.
+
+8. **Tag read-back — ✅ RESOLVED 2026-06-15.** Read/detail responses now carry
+   `tags?: PropertyTagResponse[]` on projects, issues, maintenance, history,
+   occurrences, timeline. Render chips from `record.tags` (§1.19). Residual: the
+   issue **list** item still lacks `tags[]` — request it if chips are needed on
+   issue list rows.
+
+9. **Timeline depth — ✅ RESOLVED 2026-06-15.** `ListTimeline` now takes `offset` +
+   `limit` (limit clamped to 100) with `hasMore`/`totalCount` for paging beyond the
+   first 100; the `year` filter still narrows (§ Phase 11). Build real pagination.
+
+10. **Areas/Tags management home — DECIDE (non-blocking, frontend).** Dedicated
+    routes (`property/areas`, `property/tags`) vs. dialogs off the shell.
+    Recommended: dedicated pages — simpler and deep-linkable (helps Phase 12). Pick
+    once and be consistent (§ Phase 7/9).
+
+11. **`areaName` resolution — ✅ RESOLVED 2026-06-15.** Backend now populates
+    `areaName` on every area-bearing response. **Drop the planned `useAreaMap`
+    cache**; render `record.areaName` directly with a `?? "—"` fallback (§1.16).
+    The original Phase 7 area-cache workstream is obsolete.
+
+12. **Integer widening — ✅ RESOLVED 2026-06-15.** Property `daysOverdue`,
+    `sortOrder`, `photoCount`, `count`, `totalCount` are now `int32` (a backend
+    smoke test guards against regression); drop any `Number()` coercion. (Remaining
+    `number | string` in the spec are pre-existing non-property economy/admin
+    types, out of scope.)
+
+13. **Activity `verb` typing — DECIDED: leave as `string`.** Backend keeps `verb`
+    an open token set (jobs can extend it; pinning would make adding a verb a
+    breaking spec change). Render via an i18n label map with a humanized fallback
+    for unknown verbs. (Activity `targetType`, timeline `sourceType`/`type` ARE
+    unions.)
+
+14. **Occurrence deep-link target — ✅ RESOLVED (Phase 12, done).** No new
+    occurrence-level route. Notifications use a backend-built `href`, and
+    `safeNotificationHref` preserves its query string, so the convention is a
+    focus query param on the existing list route: `property/maintenance?occurrence=<id>`
+    (also `?plan=<id>`, `property/projects/<id>?task=<id>`, `property/logbook?entry=<id>`).
+    `lib/property/use-focus-target.ts` scrolls to + flashes the row; landing
+    without the param degrades to the plain list. Refresh-safe by construction.
+    Timeline-entry target = logbook. Full audit + backend href contract in
+    `docs/workflows/phase-12-property-notifications.md`.
+
 ---
 
 ## 5. Cross-cutting file manifest (what gets created)
@@ -627,11 +1116,60 @@ components/property/logbook/*  (list, history-entry-form [reusable], photo grid)
 components/property/status-badge.tsx, money.tsx (if duplicating)
 ```
 
+### Phases 7–12 additions (backend Phases 5–9)
+
+```
+# Phase 7 — Areas + area→areaId migration
+#   (NO areaId→name cache — areaName is populated server-side, §1.16/open item 11)
+components/property/area-picker.tsx            (§1.16 — option list from ListAreas; reused by project/plan/promote/history forms)
+components/property/areas/*                    (areas management: list/create/rename/archive/unarchive/reorder)
+app/(app)/app/h/[slug]/property/areas/page.tsx (if dedicated page chosen — open item 10)
+# EDITs (migration): project-form.tsx, project-detail.tsx, maintenance-page.tsx,
+#   logbook/history-entry-form.tsx, logbook/logbook-page.tsx, lib/property/*-filters.ts
+#   (area string field/display/filter → areaId)
+
+# Phase 8 — additive fields
+components/property/overdue-badge.tsx          (§1.17 — driven by { isOverdue, daysOverdue })
+# EDITs: lib/property/enums.ts (+ProjectPriority), project-form/list/detail (priority),
+#   maintenance-page.tsx (snooze dialog + effectiveReminderDate; clear-snooze)
+
+# Phase 9 — tags
+components/property/tag-picker.tsx             (§1.16 — full-replace AssignTags; on all 5 detail screens)
+components/property/tag-chips.tsx              (render record.tags ?? []; §1.19)
+components/property/tags/*                     (tags management, mirrors areas; no reorder)
+# EDITs: lib/property/*-filters.ts (+tagIds AND-match); project/issue/maintenance/history detail (TagPicker + chips)
+
+# Phase 10 — issues
+app/(app)/app/h/[slug]/property/issues/page.tsx
+app/(app)/app/h/[slug]/property/issues/new/page.tsx
+app/(app)/app/h/[slug]/property/issues/[issueId]/page.tsx
+components/property/issues/*                    (list, detail, form, status/severity badges, promote)
+# EDITs: lib/property/enums.ts (+PropertyIssueStatus/PropertyIssueSeverity arrays+labels),
+#   project status handler (invalidate issues on project Done — auto-close); issue↔maintenance link/unlink
+
+# Phase 11 — activity + timeline
+app/(app)/app/h/[slug]/property/activity/page.tsx   (or fold the feed into property/page.tsx)
+app/(app)/app/h/[slug]/property/timeline/page.tsx
+components/property/activity/*                  (feed + summary tiles)
+components/property/timeline/*                  (memory view, inline tag chips, offset/limit paging)
+
+# Phase 12 — notifications deep-linking (mostly verification)
+#   Notifications navigate to a backend-built href (NotificationLinkDto.href),
+#   not a frontend route map — so no notification-side code. Targets resolve via
+#   the existing routes + a focus query param. (open items 10/11/14 resolved)
+lib/property/use-focus-target.ts               (?occurrence=/?plan=/?task=/?entry= → scroll + flash a row)
+docs/workflows/phase-12-property-notifications.md  (route audit + backend href contract)
+# EDITs: lib/property/activity.ts (activityTargetHref emits focus params);
+#   maintenance-page.tsx, logbook/logbook-page.tsx, projects/project-nested-collections.tsx
+#   (id + highlight ring on plan/occurrence/entry/task rows)
+```
+
 ---
 
 ## 6. Suggested doc split (optional, to match Economy)
 
-If you want the Economy-style per-phase docs, split §3 into
-`docs/workflows/phase-1-property-shell.md` … `phase-6-property-logbook.md`, each
-restating the relevant Global rules callouts + Acceptance. This master file is
-sufficient to build from as-is.
+If you want the Economy-style per-phase docs, split §3 + §3b into
+`docs/workflows/phase-1-property-shell.md` … `phase-12-property-notifications.md`,
+each restating the relevant Global rules callouts + Acceptance. This master file is
+sufficient to build from as-is. The §3b spec re-sync is **done** and Phase 7–12
+endpoint names are confirmed against the generated client (2026-06-15).

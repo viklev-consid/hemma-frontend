@@ -233,24 +233,55 @@ export function publicUser(user: SessionUser) {
   };
 }
 
-export async function refreshSession(session: SessionData) {
+type RefreshedSession = ReturnType<typeof sessionFromTokenResponse>;
+
+// Refresh tokens rotate on every use, so two concurrent refreshes of the same
+// token would race: the second loses and invalidates the first. Dedupe by token
+// so concurrent callers (parallel prefetches, proxy + render) share one backend
+// call.
+const inflightRefreshes = new Map<string, Promise<RefreshedSession | null>>();
+
+export async function refreshSession(
+  session: SessionData,
+): Promise<RefreshedSession | null> {
   if (!session.refreshToken) {
     return null;
   }
 
-  const response = await fetchBackend("/v1/users/token/refresh", {
-    method: "POST",
-    body: JSON.stringify({ refreshToken: session.refreshToken }),
-    headers: {
-      "content-type": "application/json",
-    },
-  });
-
-  if (!response.ok) {
-    return null;
+  const refreshToken = session.refreshToken;
+  const inflight = inflightRefreshes.get(refreshToken);
+  if (inflight) {
+    return inflight;
   }
 
-  return sessionFromTokenResponse((await response.json()) as TokenResponse);
+  const pending = (async (): Promise<RefreshedSession | null> => {
+    try {
+      const response = await fetchBackend("/v1/users/token/refresh", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
+        headers: {
+          "content-type": "application/json",
+        },
+        signal: AbortSignal.timeout(10_000),
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      return sessionFromTokenResponse((await response.json()) as TokenResponse);
+    } catch {
+      // Network error, abort/timeout, or malformed body — treat as a failed
+      // refresh so callers fall back to signing the session out.
+      return null;
+    }
+  })();
+
+  inflightRefreshes.set(refreshToken, pending);
+
+  return pending.finally(() => {
+    inflightRefreshes.delete(refreshToken);
+  });
 }
 
 export async function getHasCompletedOnboarding(accessToken: string) {

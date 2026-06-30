@@ -50,6 +50,30 @@ export function formatDateOnly(
 }
 
 /**
+ * Format a full ISO timestamp (DateTimeOffset, e.g. activity `occurredAt`) for
+ * display, e.g. `"11 juni 2026 14:32"`. Rendered in a fixed locale and UTC so
+ * the server and client agree (no hydration mismatch). Unlike DateOnly values
+ * this carries a time-of-day, which is meaningful for an event feed. Returns
+ * `""` for nullish input and the raw value for anything unparseable.
+ */
+export function formatTimestamp(
+  value: string | null | undefined,
+  locale: string = ECONOMY_LOCALE,
+): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/**
  * Convert a `Date` to the `"YYYY-MM-DD"` DateOnly shape the backend expects,
  * built from **local** date parts (like the date the user sees in a picker).
  * Deliberately avoids `toISOString()` so the date isn't shifted by the UTC

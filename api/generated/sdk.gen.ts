@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptHouseholdInvitationData, AcceptHouseholdInvitationResponses, AcceptLegalDocumentsData, AcceptLegalDocumentsErrors, AcceptLegalDocumentsResponses, AddEconomyCategoryData, AddEconomyCategoryErrors, AddEconomyCategoryResponses, AddPropertyProjectAttachmentData, AddPropertyProjectAttachmentResponses, AddPropertyProjectLinkData, AddPropertyProjectLinkResponses, AddPropertyProjectTaskData, AddPropertyProjectTaskResponses, ArchiveNotificationData, ArchiveNotificationErrors, ArchiveNotificationResponses, AssignEconomyTransactionToProjectData, AssignEconomyTransactionToProjectErrors, AssignEconomyTransactionToProjectResponses, AttachEconomyTransactionReceiptData, AttachEconomyTransactionReceiptErrors, AttachEconomyTransactionReceiptResponses, ChangeEconomySubscriptionLifecycleStateData, ChangeEconomySubscriptionLifecycleStateErrors, ChangeEconomySubscriptionLifecycleStateResponses, ChangeHouseholdMemberRoleData, ChangeHouseholdMemberRoleResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChangePropertyProjectStatusData, ChangePropertyProjectStatusErrors, ChangePropertyProjectStatusResponses, ChangeUserRoleData, ChangeUserRoleErrors, ChangeUserRoleResponses, CommitEconomyImportData, CommitEconomyImportErrors, CommitEconomyImportResponses, CompleteOnboardingData, CompleteOnboardingErrors, CompleteOnboardingResponses, CompletePropertyMaintenanceOccurrenceData, CompletePropertyMaintenanceOccurrenceErrors, CompletePropertyMaintenanceOccurrenceResponses, ConfirmEconomyEstimatedBillData, ConfirmEconomyEstimatedBillErrors, ConfirmEconomyEstimatedBillResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, ConfirmTotpData, ConfirmTotpErrors, ConfirmTotpResponses, CopyEconomyBudgetFromPreviousPeriodData, CopyEconomyBudgetFromPreviousPeriodErrors, CopyEconomyBudgetFromPreviousPeriodResponses, CreateEconomyAccountData, CreateEconomyAccountErrors, CreateEconomyAccountResponses, CreateEconomyBudgetData, CreateEconomyBudgetErrors, CreateEconomyBudgetResponses, CreateEconomyCategorizationRuleData, CreateEconomyCategorizationRuleErrors, CreateEconomyCategorizationRuleResponses, CreateEconomyRecurringBillData, CreateEconomyRecurringBillErrors, CreateEconomyRecurringBillResponses, CreateEconomySettingsData, CreateEconomySettingsErrors, CreateEconomySettingsResponses, CreateEconomySubscriptionData, CreateEconomySubscriptionErrors, CreateEconomySubscriptionResponses, CreateEconomyTransferData, CreateEconomyTransferErrors, CreateEconomyTransferResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdInvitationData, CreateHouseholdInvitationResponses, CreateHouseholdResponses, CreateInvitationData, CreateInvitationErrors, CreateInvitationResponses, CreatePropertyHistoryEntryData, CreatePropertyHistoryEntryErrors, CreatePropertyHistoryEntryResponses, CreatePropertyMaintenancePlanData, CreatePropertyMaintenancePlanErrors, CreatePropertyMaintenancePlanResponses, CreatePropertyProjectData, CreatePropertyProjectErrors, CreatePropertyProjectResponses, DeactivatePropertyMaintenancePlanData, DeactivatePropertyMaintenancePlanResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteAvatarData, DeleteAvatarErrors, DeleteAvatarResponses, DeleteEconomyCategorizationRuleData, DeleteEconomyCategorizationRuleResponses, DeleteHouseholdData, DeleteHouseholdResponses, DeletePropertyHistoryEntryData, DeletePropertyHistoryEntryResponses, DeletePropertyMaintenancePlanData, DeletePropertyMaintenancePlanResponses, DeletePropertyProjectData, DeletePropertyProjectResponses, DeletePropertyProjectTaskData, DeletePropertyProjectTaskResponses, DisableTwoFactorData, DisableTwoFactorErrors, DisableTwoFactorResponses, ExportEconomyGdprData, ExportEconomyGdprResponses, ExportPersonalDataData, ExportPersonalDataErrors, ExportPersonalDataResponses, ForgotPasswordData, ForgotPasswordResponses, GetAuditTrailData, GetAuditTrailErrors, GetAuditTrailResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetEconomyAccountBalancesData, GetEconomyAccountBalancesResponses, GetEconomyBudgetSummaryData, GetEconomyBudgetSummaryResponses, GetEconomyCategoryTrendData, GetEconomyCategoryTrendResponses, GetEconomyIncomeVsExpenseData, GetEconomyIncomeVsExpenseResponses, GetEconomyNotificationPreferencesData, GetEconomyNotificationPreferencesResponses, GetEconomyPeriodComparisonData, GetEconomyPeriodComparisonErrors, GetEconomyPeriodComparisonResponses, GetEconomySettingsData, GetEconomySettingsErrors, GetEconomySettingsResponses, GetEconomySpendBreakdownData, GetEconomySpendBreakdownResponses, GetEconomySubscriptionChargeHistoryData, GetEconomySubscriptionChargeHistoryResponses, GetEconomySubscriptionData, GetEconomySubscriptionLinkCandidatesData, GetEconomySubscriptionLinkCandidatesResponses, GetEconomySubscriptionMonthCalendarData, GetEconomySubscriptionMonthCalendarResponses, GetEconomySubscriptionPaymentScheduleData, GetEconomySubscriptionPaymentScheduleResponses, GetEconomySubscriptionResponses, GetEconomyTopTransactionsData, GetEconomyTopTransactionsResponses, GetEconomyVarianceHistoryData, GetEconomyVarianceHistoryResponses, GetHouseholdAuditData, GetHouseholdAuditResponses, GetHouseholdData, GetHouseholdResponses, GetLegalComplianceData, GetLegalComplianceErrors, GetLegalComplianceResponses, GetLegalDocumentData, GetLegalDocumentErrors, GetLegalDocumentResponses, GetMyNotificationPreferencesData, GetMyNotificationPreferencesErrors, GetMyNotificationPreferencesResponses, GetOnboardingLegalRequirementsData, GetOnboardingLegalRequirementsErrors, GetOnboardingLegalRequirementsResponses, GetPropertyHistoryPhotoContentData, GetPropertyHistoryPhotoContentResponses, GetPropertyMaintenancePlanData, GetPropertyMaintenancePlanResponses, GetPropertyProjectAttachmentContentData, GetPropertyProjectAttachmentContentResponses, GetPropertyProjectBudgetData, GetPropertyProjectBudgetResponses, GetPropertyProjectData, GetPropertyProjectResponses, GetPropertyProjectTasksData, GetPropertyProjectTasksResponses, GetUnreadNotificationCountData, GetUnreadNotificationCountErrors, GetUnreadNotificationCountResponses, GetUserAvatarData, GetUserAvatarErrors, GetUserAvatarResponses, GetUserByIdData, GetUserByIdErrors, GetUserByIdResponses, LinkEconomySubscriptionTransactionData, LinkEconomySubscriptionTransactionErrors, LinkEconomySubscriptionTransactionResponses, ListEconomyAccountsData, ListEconomyAccountsResponses, ListEconomyCategoriesData, ListEconomyCategoriesResponses, ListEconomyCategorizationRulesData, ListEconomyCategorizationRulesResponses, ListEconomyRecurringBillsData, ListEconomyRecurringBillsResponses, ListEconomySubscriptionsData, ListEconomySubscriptionsResponses, ListEconomyTransactionsData, ListEconomyTransactionsForProjectData, ListEconomyTransactionsForProjectResponses, ListEconomyTransactionsResponses, ListHouseholdInvitationsData, ListHouseholdInvitationsResponses, ListHouseholdMembersData, ListHouseholdMembersResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMyHouseholdsData, ListMyHouseholdsResponses, ListMyNotificationsData, ListMyNotificationsErrors, ListMyNotificationsResponses, ListPropertyHistoryData, ListPropertyHistoryResponses, ListPropertyMaintenancePlansData, ListPropertyMaintenancePlansResponses, ListPropertyProjectsData, ListPropertyProjectsResponses, ListPropertyUpcomingMaintenanceOccurrencesData, ListPropertyUpcomingMaintenanceOccurrencesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LoginTwoFactorData, LoginTwoFactorErrors, LoginTwoFactorResponses, LogoutAllData, LogoutAllErrors, LogoutAllResponses, LogoutData, LogoutErrors, LogoutResponses, MarkAllNotificationsAsReadData, MarkAllNotificationsAsReadErrors, MarkAllNotificationsAsReadResponses, MarkNotificationAsReadData, MarkNotificationAsReadErrors, MarkNotificationAsReadResponses, PauseEconomyRecurringBillOccurrenceData, PauseEconomyRecurringBillOccurrenceErrors, PauseEconomyRecurringBillOccurrenceResponses, PreviewEconomyImportData, PreviewEconomyImportErrors, PreviewEconomyImportResponses, PromotePropertyMaintenanceOccurrenceData, PromotePropertyMaintenanceOccurrenceErrors, PromotePropertyMaintenanceOccurrenceResponses, RecordEconomyTransactionData, RecordEconomyTransactionErrors, RecordEconomyTransactionResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegenerateRecoveryCodesData, RegenerateRecoveryCodesErrors, RegenerateRecoveryCodesResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveHouseholdMemberData, RemoveHouseholdMemberResponses, RemovePropertyProjectAttachmentData, RemovePropertyProjectAttachmentResponses, RemovePropertyProjectLinkData, RemovePropertyProjectLinkResponses, ReorderPropertyProjectTasksData, ReorderPropertyProjectTasksResponses, RequestEmailChangeData, RequestEmailChangeErrors, RequestEmailChangeResponses, ResendEmailConfirmationData, ResendEmailConfirmationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResumeEconomyRecurringBillOccurrenceData, ResumeEconomyRecurringBillOccurrenceErrors, ResumeEconomyRecurringBillOccurrenceResponses, RevokeHouseholdInvitationData, RevokeHouseholdInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, SearchEconomyTransactionNotesData, SearchEconomyTransactionNotesErrors, SearchEconomyTransactionNotesResponses, SetEconomyCategorizationRuleEnabledData, SetEconomyCategorizationRuleEnabledErrors, SetEconomyCategorizationRuleEnabledResponses, SetupTotpData, SetupTotpErrors, SetupTotpResponses, SkipEconomyRecurringBillOccurrenceData, SkipEconomyRecurringBillOccurrenceErrors, SkipEconomyRecurringBillOccurrenceResponses, SkipPropertyMaintenanceOccurrenceData, SkipPropertyMaintenanceOccurrenceErrors, SkipPropertyMaintenanceOccurrenceResponses, StreamMyNotificationsData, StreamMyNotificationsErrors, StreamMyNotificationsResponses, UnlinkEconomySubscriptionTransactionData, UnlinkEconomySubscriptionTransactionErrors, UnlinkEconomySubscriptionTransactionResponses, UpdateAvatarData, UpdateAvatarErrors, UpdateAvatarResponses, UpdateEconomyCategorizationRuleData, UpdateEconomyCategorizationRuleErrors, UpdateEconomyCategorizationRuleResponses, UpdateEconomyCycleStartDayData, UpdateEconomyCycleStartDayErrors, UpdateEconomyCycleStartDayResponses, UpdateEconomyNotificationPreferencesData, UpdateEconomyNotificationPreferencesResponses, UpdateHouseholdData, UpdateHouseholdResponses, UpdateMyNotificationPreferencesData, UpdateMyNotificationPreferencesErrors, UpdateMyNotificationPreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdatePropertyHistoryEntryData, UpdatePropertyHistoryEntryErrors, UpdatePropertyHistoryEntryResponses, UpdatePropertyMaintenancePlanData, UpdatePropertyMaintenancePlanErrors, UpdatePropertyMaintenancePlanResponses, UpdatePropertyProjectData, UpdatePropertyProjectErrors, UpdatePropertyProjectResponses, UpdatePropertyProjectTaskData, UpdatePropertyProjectTaskResponses, UpsertEconomyBudgetLineData, UpsertEconomyBudgetLineErrors, UpsertEconomyBudgetLineResponses } from './types.gen';
+import type { AcceptHouseholdInvitationData, AcceptHouseholdInvitationResponses, AcceptLegalDocumentsData, AcceptLegalDocumentsErrors, AcceptLegalDocumentsResponses, AddEconomyCategoryData, AddEconomyCategoryErrors, AddEconomyCategoryResponses, AddPropertyProjectAttachmentData, AddPropertyProjectAttachmentResponses, AddPropertyProjectLinkData, AddPropertyProjectLinkResponses, AddPropertyProjectTaskData, AddPropertyProjectTaskResponses, ArchiveNotificationData, ArchiveNotificationErrors, ArchiveNotificationResponses, ArchivePropertyAreaData, ArchivePropertyAreaResponses, ArchivePropertyTagData, ArchivePropertyTagResponses, AssignEconomyTransactionToProjectData, AssignEconomyTransactionToProjectErrors, AssignEconomyTransactionToProjectResponses, AssignPropertyTagsData, AssignPropertyTagsErrors, AssignPropertyTagsResponses, AttachEconomyTransactionReceiptData, AttachEconomyTransactionReceiptErrors, AttachEconomyTransactionReceiptResponses, ChangeEconomySubscriptionLifecycleStateData, ChangeEconomySubscriptionLifecycleStateErrors, ChangeEconomySubscriptionLifecycleStateResponses, ChangeHouseholdMemberRoleData, ChangeHouseholdMemberRoleResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChangePropertyIssueStatusData, ChangePropertyIssueStatusErrors, ChangePropertyIssueStatusResponses, ChangePropertyProjectStatusData, ChangePropertyProjectStatusErrors, ChangePropertyProjectStatusResponses, ChangeUserRoleData, ChangeUserRoleErrors, ChangeUserRoleResponses, ClearPropertyMaintenanceOccurrenceSnoozeData, ClearPropertyMaintenanceOccurrenceSnoozeResponses, CommitEconomyImportData, CommitEconomyImportErrors, CommitEconomyImportResponses, CompleteOnboardingData, CompleteOnboardingErrors, CompleteOnboardingResponses, CompletePropertyMaintenanceOccurrenceData, CompletePropertyMaintenanceOccurrenceErrors, CompletePropertyMaintenanceOccurrenceResponses, ConfirmEconomyEstimatedBillData, ConfirmEconomyEstimatedBillErrors, ConfirmEconomyEstimatedBillResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, ConfirmTotpData, ConfirmTotpErrors, ConfirmTotpResponses, CopyEconomyBudgetFromPreviousPeriodData, CopyEconomyBudgetFromPreviousPeriodErrors, CopyEconomyBudgetFromPreviousPeriodResponses, CreateEconomyAccountData, CreateEconomyAccountErrors, CreateEconomyAccountResponses, CreateEconomyBudgetData, CreateEconomyBudgetErrors, CreateEconomyBudgetResponses, CreateEconomyCategorizationRuleData, CreateEconomyCategorizationRuleErrors, CreateEconomyCategorizationRuleResponses, CreateEconomyRecurringBillData, CreateEconomyRecurringBillErrors, CreateEconomyRecurringBillResponses, CreateEconomySettingsData, CreateEconomySettingsErrors, CreateEconomySettingsResponses, CreateEconomySubscriptionData, CreateEconomySubscriptionErrors, CreateEconomySubscriptionResponses, CreateEconomyTransferData, CreateEconomyTransferErrors, CreateEconomyTransferResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdInvitationData, CreateHouseholdInvitationResponses, CreateHouseholdResponses, CreateInvitationData, CreateInvitationErrors, CreateInvitationResponses, CreatePropertyAreaData, CreatePropertyAreaErrors, CreatePropertyAreaResponses, CreatePropertyHistoryEntryData, CreatePropertyHistoryEntryErrors, CreatePropertyHistoryEntryResponses, CreatePropertyMaintenancePlanData, CreatePropertyMaintenancePlanErrors, CreatePropertyMaintenancePlanResponses, CreatePropertyProjectData, CreatePropertyProjectErrors, CreatePropertyProjectResponses, CreatePropertyTagData, CreatePropertyTagErrors, CreatePropertyTagResponses, DeactivatePropertyMaintenancePlanData, DeactivatePropertyMaintenancePlanResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteAvatarData, DeleteAvatarErrors, DeleteAvatarResponses, DeleteEconomyCategorizationRuleData, DeleteEconomyCategorizationRuleResponses, DeleteHouseholdData, DeleteHouseholdResponses, DeletePropertyHistoryEntryData, DeletePropertyHistoryEntryResponses, DeletePropertyIssueData, DeletePropertyIssueResponses, DeletePropertyMaintenancePlanData, DeletePropertyMaintenancePlanResponses, DeletePropertyProjectData, DeletePropertyProjectResponses, DeletePropertyProjectTaskData, DeletePropertyProjectTaskResponses, DisableTwoFactorData, DisableTwoFactorErrors, DisableTwoFactorResponses, ExportEconomyGdprData, ExportEconomyGdprResponses, ExportPersonalDataData, ExportPersonalDataErrors, ExportPersonalDataResponses, ForgotPasswordData, ForgotPasswordResponses, GetAuditTrailData, GetAuditTrailErrors, GetAuditTrailResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetEconomyAccountBalancesData, GetEconomyAccountBalancesResponses, GetEconomyBudgetSummaryData, GetEconomyBudgetSummaryResponses, GetEconomyCategoryTrendData, GetEconomyCategoryTrendResponses, GetEconomyIncomeVsExpenseData, GetEconomyIncomeVsExpenseResponses, GetEconomyNotificationPreferencesData, GetEconomyNotificationPreferencesResponses, GetEconomyPeriodComparisonData, GetEconomyPeriodComparisonErrors, GetEconomyPeriodComparisonResponses, GetEconomySettingsData, GetEconomySettingsErrors, GetEconomySettingsResponses, GetEconomySpendBreakdownData, GetEconomySpendBreakdownResponses, GetEconomySubscriptionChargeHistoryData, GetEconomySubscriptionChargeHistoryResponses, GetEconomySubscriptionData, GetEconomySubscriptionLinkCandidatesData, GetEconomySubscriptionLinkCandidatesResponses, GetEconomySubscriptionMonthCalendarData, GetEconomySubscriptionMonthCalendarResponses, GetEconomySubscriptionPaymentScheduleData, GetEconomySubscriptionPaymentScheduleResponses, GetEconomySubscriptionResponses, GetEconomyTopTransactionsData, GetEconomyTopTransactionsResponses, GetEconomyVarianceHistoryData, GetEconomyVarianceHistoryResponses, GetHouseholdAuditData, GetHouseholdAuditResponses, GetHouseholdData, GetHouseholdResponses, GetLegalComplianceData, GetLegalComplianceErrors, GetLegalComplianceResponses, GetLegalDocumentData, GetLegalDocumentErrors, GetLegalDocumentResponses, GetMyNotificationPreferencesData, GetMyNotificationPreferencesErrors, GetMyNotificationPreferencesResponses, GetOnboardingLegalRequirementsData, GetOnboardingLegalRequirementsErrors, GetOnboardingLegalRequirementsResponses, GetPropertyActivitySummaryData, GetPropertyActivitySummaryErrors, GetPropertyActivitySummaryResponses, GetPropertyHistoryPhotoContentData, GetPropertyHistoryPhotoContentResponses, GetPropertyIssueData, GetPropertyIssueResponses, GetPropertyMaintenancePlanData, GetPropertyMaintenancePlanResponses, GetPropertyProjectAttachmentContentData, GetPropertyProjectAttachmentContentResponses, GetPropertyProjectBudgetData, GetPropertyProjectBudgetResponses, GetPropertyProjectData, GetPropertyProjectResponses, GetPropertyProjectTasksData, GetPropertyProjectTasksResponses, GetUnreadNotificationCountData, GetUnreadNotificationCountErrors, GetUnreadNotificationCountResponses, GetUserAvatarData, GetUserAvatarErrors, GetUserAvatarResponses, GetUserByIdData, GetUserByIdErrors, GetUserByIdResponses, LinkEconomySubscriptionTransactionData, LinkEconomySubscriptionTransactionErrors, LinkEconomySubscriptionTransactionResponses, LinkPropertyIssueToMaintenanceOccurrenceData, LinkPropertyIssueToMaintenanceOccurrenceResponses, LinkPropertyIssueToMaintenancePlanData, LinkPropertyIssueToMaintenancePlanResponses, ListEconomyAccountsData, ListEconomyAccountsResponses, ListEconomyCategoriesData, ListEconomyCategoriesResponses, ListEconomyCategorizationRulesData, ListEconomyCategorizationRulesResponses, ListEconomyRecurringBillsData, ListEconomyRecurringBillsResponses, ListEconomySubscriptionsData, ListEconomySubscriptionsResponses, ListEconomyTransactionsData, ListEconomyTransactionsForProjectData, ListEconomyTransactionsForProjectResponses, ListEconomyTransactionsResponses, ListHouseholdInvitationsData, ListHouseholdInvitationsResponses, ListHouseholdMembersData, ListHouseholdMembersResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMyHouseholdsData, ListMyHouseholdsResponses, ListMyNotificationsData, ListMyNotificationsErrors, ListMyNotificationsResponses, ListPropertyActivityData, ListPropertyActivityErrors, ListPropertyActivityResponses, ListPropertyAreasData, ListPropertyAreasResponses, ListPropertyHistoryData, ListPropertyHistoryResponses, ListPropertyIssuesData, ListPropertyIssuesResponses, ListPropertyMaintenancePlansData, ListPropertyMaintenancePlansResponses, ListPropertyProjectsData, ListPropertyProjectsResponses, ListPropertyTagsData, ListPropertyTagsResponses, ListPropertyTimelineData, ListPropertyTimelineErrors, ListPropertyTimelineResponses, ListPropertyUpcomingMaintenanceOccurrencesData, ListPropertyUpcomingMaintenanceOccurrencesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LoginTwoFactorData, LoginTwoFactorErrors, LoginTwoFactorResponses, LogoutAllData, LogoutAllErrors, LogoutAllResponses, LogoutData, LogoutErrors, LogoutResponses, MarkAllNotificationsAsReadData, MarkAllNotificationsAsReadErrors, MarkAllNotificationsAsReadResponses, MarkNotificationAsReadData, MarkNotificationAsReadErrors, MarkNotificationAsReadResponses, PauseEconomyRecurringBillOccurrenceData, PauseEconomyRecurringBillOccurrenceErrors, PauseEconomyRecurringBillOccurrenceResponses, PreviewEconomyImportData, PreviewEconomyImportErrors, PreviewEconomyImportResponses, PromotePropertyIssueToProjectData, PromotePropertyIssueToProjectErrors, PromotePropertyIssueToProjectResponses, PromotePropertyMaintenanceOccurrenceData, PromotePropertyMaintenanceOccurrenceErrors, PromotePropertyMaintenanceOccurrenceResponses, RecordEconomyTransactionData, RecordEconomyTransactionErrors, RecordEconomyTransactionResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegenerateRecoveryCodesData, RegenerateRecoveryCodesErrors, RegenerateRecoveryCodesResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveHouseholdMemberData, RemoveHouseholdMemberResponses, RemovePropertyProjectAttachmentData, RemovePropertyProjectAttachmentResponses, RemovePropertyProjectLinkData, RemovePropertyProjectLinkResponses, ReorderPropertyAreasData, ReorderPropertyAreasErrors, ReorderPropertyAreasResponses, ReorderPropertyProjectTasksData, ReorderPropertyProjectTasksResponses, ReportPropertyIssueData, ReportPropertyIssueErrors, ReportPropertyIssueResponses, RequestEmailChangeData, RequestEmailChangeErrors, RequestEmailChangeResponses, ResendEmailConfirmationData, ResendEmailConfirmationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResumeEconomyRecurringBillOccurrenceData, ResumeEconomyRecurringBillOccurrenceErrors, ResumeEconomyRecurringBillOccurrenceResponses, RevokeHouseholdInvitationData, RevokeHouseholdInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, SearchEconomyTransactionNotesData, SearchEconomyTransactionNotesErrors, SearchEconomyTransactionNotesResponses, SetEconomyCategorizationRuleEnabledData, SetEconomyCategorizationRuleEnabledErrors, SetEconomyCategorizationRuleEnabledResponses, SetupTotpData, SetupTotpErrors, SetupTotpResponses, SkipEconomyRecurringBillOccurrenceData, SkipEconomyRecurringBillOccurrenceErrors, SkipEconomyRecurringBillOccurrenceResponses, SkipPropertyMaintenanceOccurrenceData, SkipPropertyMaintenanceOccurrenceErrors, SkipPropertyMaintenanceOccurrenceResponses, SnoozePropertyMaintenanceOccurrenceData, SnoozePropertyMaintenanceOccurrenceErrors, SnoozePropertyMaintenanceOccurrenceResponses, StreamMyNotificationsData, StreamMyNotificationsErrors, StreamMyNotificationsResponses, UnarchivePropertyAreaData, UnarchivePropertyAreaResponses, UnarchivePropertyTagData, UnarchivePropertyTagResponses, UnlinkEconomySubscriptionTransactionData, UnlinkEconomySubscriptionTransactionErrors, UnlinkEconomySubscriptionTransactionResponses, UnlinkPropertyIssueData, UnlinkPropertyIssueResponses, UpdateAvatarData, UpdateAvatarErrors, UpdateAvatarResponses, UpdateEconomyCategorizationRuleData, UpdateEconomyCategorizationRuleErrors, UpdateEconomyCategorizationRuleResponses, UpdateEconomyCycleStartDayData, UpdateEconomyCycleStartDayErrors, UpdateEconomyCycleStartDayResponses, UpdateEconomyNotificationPreferencesData, UpdateEconomyNotificationPreferencesResponses, UpdateHouseholdData, UpdateHouseholdResponses, UpdateMyNotificationPreferencesData, UpdateMyNotificationPreferencesErrors, UpdateMyNotificationPreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdatePropertyAreaData, UpdatePropertyAreaErrors, UpdatePropertyAreaResponses, UpdatePropertyHistoryEntryData, UpdatePropertyHistoryEntryErrors, UpdatePropertyHistoryEntryResponses, UpdatePropertyIssueData, UpdatePropertyIssueErrors, UpdatePropertyIssueResponses, UpdatePropertyMaintenancePlanData, UpdatePropertyMaintenancePlanErrors, UpdatePropertyMaintenancePlanResponses, UpdatePropertyProjectData, UpdatePropertyProjectErrors, UpdatePropertyProjectResponses, UpdatePropertyProjectTaskData, UpdatePropertyProjectTaskResponses, UpdatePropertyTagData, UpdatePropertyTagErrors, UpdatePropertyTagResponses, UpsertEconomyBudgetLineData, UpsertEconomyBudgetLineErrors, UpsertEconomyBudgetLineResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -804,53 +804,20 @@ export const updateMyNotificationPreferences = <ThrowOnError extends boolean = f
     }
 });
 
-export const listPropertyProjects = <ThrowOnError extends boolean = false>(options: Options<ListPropertyProjectsData, ThrowOnError>) => (options.client ?? client).get<ListPropertyProjectsResponses, unknown, ThrowOnError>({
+export const addPropertyProjectAttachment = <ThrowOnError extends boolean = false>(options: Options<AddPropertyProjectAttachmentData, ThrowOnError>) => (options.client ?? client).post<AddPropertyProjectAttachmentResponses, unknown, ThrowOnError>({
+    ...formDataBodySerializer,
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects',
-    ...options
-});
-
-export const createPropertyProject = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyProjectData, ThrowOnError>) => (options.client ?? client).post<CreatePropertyProjectResponses, CreatePropertyProjectErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects',
+    url: '/v1/property/projects/{projectId}/attachments',
     ...options,
     headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': null,
         ...options.headers
     }
 });
 
-export const deletePropertyProject = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyProjectData, ThrowOnError>) => (options.client ?? client).delete<DeletePropertyProjectResponses, unknown, ThrowOnError>({
+export const addPropertyProjectLink = <ThrowOnError extends boolean = false>(options: Options<AddPropertyProjectLinkData, ThrowOnError>) => (options.client ?? client).post<AddPropertyProjectLinkResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}',
-    ...options
-});
-
-export const getPropertyProject = <ThrowOnError extends boolean = false>(options: Options<GetPropertyProjectData, ThrowOnError>) => (options.client ?? client).get<GetPropertyProjectResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}',
-    ...options
-});
-
-export const updatePropertyProject = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyProjectData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyProjectResponses, UpdatePropertyProjectErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-export const getPropertyProjectBudget = <ThrowOnError extends boolean = false>(options: Options<GetPropertyProjectBudgetData, ThrowOnError>) => (options.client ?? client).get<GetPropertyProjectBudgetResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/budget',
-    ...options
-});
-
-export const changePropertyProjectStatus = <ThrowOnError extends boolean = false>(options: Options<ChangePropertyProjectStatusData, ThrowOnError>) => (options.client ?? client).post<ChangePropertyProjectStatusResponses, ChangePropertyProjectStatusErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/status',
+    url: '/v1/property/projects/{projectId}/links',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -874,15 +841,21 @@ export const addPropertyProjectTask = <ThrowOnError extends boolean = false>(opt
     }
 });
 
-export const deletePropertyProjectTask = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyProjectTaskData, ThrowOnError>) => (options.client ?? client).delete<DeletePropertyProjectTaskResponses, unknown, ThrowOnError>({
+export const archivePropertyArea = <ThrowOnError extends boolean = false>(options: Options<ArchivePropertyAreaData, ThrowOnError>) => (options.client ?? client).post<ArchivePropertyAreaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/tasks/{taskId}',
+    url: '/v1/property/areas/{areaId}/archive',
     ...options
 });
 
-export const updatePropertyProjectTask = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyProjectTaskData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyProjectTaskResponses, unknown, ThrowOnError>({
+export const archivePropertyTag = <ThrowOnError extends boolean = false>(options: Options<ArchivePropertyTagData, ThrowOnError>) => (options.client ?? client).post<ArchivePropertyTagResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/tasks/{taskId}',
+    url: '/v1/property/tags/{tagId}/archive',
+    ...options
+});
+
+export const assignPropertyTags = <ThrowOnError extends boolean = false>(options: Options<AssignPropertyTagsData, ThrowOnError>) => (options.client ?? client).put<AssignPropertyTagsResponses, AssignPropertyTagsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/tags/assignments',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -890,9 +863,9 @@ export const updatePropertyProjectTask = <ThrowOnError extends boolean = false>(
     }
 });
 
-export const reorderPropertyProjectTasks = <ThrowOnError extends boolean = false>(options: Options<ReorderPropertyProjectTasksData, ThrowOnError>) => (options.client ?? client).post<ReorderPropertyProjectTasksResponses, unknown, ThrowOnError>({
+export const changePropertyIssueStatus = <ThrowOnError extends boolean = false>(options: Options<ChangePropertyIssueStatusData, ThrowOnError>) => (options.client ?? client).post<ChangePropertyIssueStatusResponses, ChangePropertyIssueStatusErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/tasks/reorder',
+    url: '/v1/property/issues/{issueId}/status',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -900,9 +873,9 @@ export const reorderPropertyProjectTasks = <ThrowOnError extends boolean = false
     }
 });
 
-export const addPropertyProjectLink = <ThrowOnError extends boolean = false>(options: Options<AddPropertyProjectLinkData, ThrowOnError>) => (options.client ?? client).post<AddPropertyProjectLinkResponses, unknown, ThrowOnError>({
+export const changePropertyProjectStatus = <ThrowOnError extends boolean = false>(options: Options<ChangePropertyProjectStatusData, ThrowOnError>) => (options.client ?? client).post<ChangePropertyProjectStatusResponses, ChangePropertyProjectStatusErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/links',
+    url: '/v1/property/projects/{projectId}/status',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -910,33 +883,62 @@ export const addPropertyProjectLink = <ThrowOnError extends boolean = false>(opt
     }
 });
 
-export const removePropertyProjectLink = <ThrowOnError extends boolean = false>(options: Options<RemovePropertyProjectLinkData, ThrowOnError>) => (options.client ?? client).delete<RemovePropertyProjectLinkResponses, unknown, ThrowOnError>({
+export const clearPropertyMaintenanceOccurrenceSnooze = <ThrowOnError extends boolean = false>(options: Options<ClearPropertyMaintenanceOccurrenceSnoozeData, ThrowOnError>) => (options.client ?? client).delete<ClearPropertyMaintenanceOccurrenceSnoozeResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/links/{linkId}',
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/snooze',
     ...options
 });
 
-export const addPropertyProjectAttachment = <ThrowOnError extends boolean = false>(options: Options<AddPropertyProjectAttachmentData, ThrowOnError>) => (options.client ?? client).post<AddPropertyProjectAttachmentResponses, unknown, ThrowOnError>({
-    ...formDataBodySerializer,
+export const snoozePropertyMaintenanceOccurrence = <ThrowOnError extends boolean = false>(options: Options<SnoozePropertyMaintenanceOccurrenceData, ThrowOnError>) => (options.client ?? client).post<SnoozePropertyMaintenanceOccurrenceResponses, SnoozePropertyMaintenanceOccurrenceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/attachments',
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/snooze',
     ...options,
     headers: {
-        'Content-Type': null,
+        'Content-Type': 'application/json',
         ...options.headers
     }
 });
 
-export const getPropertyProjectAttachmentContent = <ThrowOnError extends boolean = false>(options: Options<GetPropertyProjectAttachmentContentData, ThrowOnError>) => (options.client ?? client).get<GetPropertyProjectAttachmentContentResponses, unknown, ThrowOnError>({
+export const completePropertyMaintenanceOccurrence = <ThrowOnError extends boolean = false>(options: Options<CompletePropertyMaintenanceOccurrenceData, ThrowOnError>) => (options.client ?? client).post<CompletePropertyMaintenanceOccurrenceResponses, CompletePropertyMaintenanceOccurrenceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}/content',
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/complete',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const listPropertyAreas = <ThrowOnError extends boolean = false>(options: Options<ListPropertyAreasData, ThrowOnError>) => (options.client ?? client).get<ListPropertyAreasResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/areas',
     ...options
 });
 
-export const removePropertyProjectAttachment = <ThrowOnError extends boolean = false>(options: Options<RemovePropertyProjectAttachmentData, ThrowOnError>) => (options.client ?? client).delete<RemovePropertyProjectAttachmentResponses, unknown, ThrowOnError>({
+export const createPropertyArea = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyAreaData, ThrowOnError>) => (options.client ?? client).post<CreatePropertyAreaResponses, CreatePropertyAreaErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}',
+    url: '/v1/property/areas',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const listPropertyHistory = <ThrowOnError extends boolean = false>(options: Options<ListPropertyHistoryData, ThrowOnError>) => (options.client ?? client).get<ListPropertyHistoryResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/history',
     ...options
+});
+
+export const createPropertyHistoryEntry = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyHistoryEntryData, ThrowOnError>) => (options.client ?? client).post<CreatePropertyHistoryEntryResponses, CreatePropertyHistoryEntryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/history',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 export const listPropertyMaintenancePlans = <ThrowOnError extends boolean = false>(options: Options<ListPropertyMaintenancePlansData, ThrowOnError>) => (options.client ?? client).get<ListPropertyMaintenancePlansResponses, unknown, ThrowOnError>({
@@ -948,6 +950,82 @@ export const listPropertyMaintenancePlans = <ThrowOnError extends boolean = fals
 export const createPropertyMaintenancePlan = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyMaintenancePlanData, ThrowOnError>) => (options.client ?? client).post<CreatePropertyMaintenancePlanResponses, CreatePropertyMaintenancePlanErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/property/maintenance/plans',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const listPropertyProjects = <ThrowOnError extends boolean = false>(options: Options<ListPropertyProjectsData, ThrowOnError>) => (options.client ?? client).get<ListPropertyProjectsResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects',
+    ...options
+});
+
+export const createPropertyProject = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyProjectData, ThrowOnError>) => (options.client ?? client).post<CreatePropertyProjectResponses, CreatePropertyProjectErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const listPropertyTags = <ThrowOnError extends boolean = false>(options: Options<ListPropertyTagsData, ThrowOnError>) => (options.client ?? client).get<ListPropertyTagsResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/tags',
+    ...options
+});
+
+export const createPropertyTag = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyTagData, ThrowOnError>) => (options.client ?? client).post<CreatePropertyTagResponses, CreatePropertyTagErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/tags',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const deactivatePropertyMaintenancePlan = <ThrowOnError extends boolean = false>(options: Options<DeactivatePropertyMaintenancePlanData, ThrowOnError>) => (options.client ?? client).post<DeactivatePropertyMaintenancePlanResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/maintenance/plans/{planId}/deactivate',
+    ...options
+});
+
+export const deletePropertyHistoryEntry = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyHistoryEntryData, ThrowOnError>) => (options.client ?? client).delete<DeletePropertyHistoryEntryResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/history/{historyEntryId}',
+    ...options
+});
+
+export const updatePropertyHistoryEntry = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyHistoryEntryData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyHistoryEntryResponses, UpdatePropertyHistoryEntryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/history/{historyEntryId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const deletePropertyIssue = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyIssueData, ThrowOnError>) => (options.client ?? client).delete<DeletePropertyIssueResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues/{issueId}',
+    ...options
+});
+
+export const getPropertyIssue = <ThrowOnError extends boolean = false>(options: Options<GetPropertyIssueData, ThrowOnError>) => (options.client ?? client).get<GetPropertyIssueResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues/{issueId}',
+    ...options
+});
+
+export const updatePropertyIssue = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyIssueData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyIssueResponses, UpdatePropertyIssueErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues/{issueId}',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -977,9 +1055,122 @@ export const updatePropertyMaintenancePlan = <ThrowOnError extends boolean = fal
     }
 });
 
-export const deactivatePropertyMaintenancePlan = <ThrowOnError extends boolean = false>(options: Options<DeactivatePropertyMaintenancePlanData, ThrowOnError>) => (options.client ?? client).post<DeactivatePropertyMaintenancePlanResponses, unknown, ThrowOnError>({
+export const deletePropertyProject = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyProjectData, ThrowOnError>) => (options.client ?? client).delete<DeletePropertyProjectResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/maintenance/plans/{planId}/deactivate',
+    url: '/v1/property/projects/{projectId}',
+    ...options
+});
+
+export const getPropertyProject = <ThrowOnError extends boolean = false>(options: Options<GetPropertyProjectData, ThrowOnError>) => (options.client ?? client).get<GetPropertyProjectResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects/{projectId}',
+    ...options
+});
+
+export const updatePropertyProject = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyProjectData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyProjectResponses, UpdatePropertyProjectErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects/{projectId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const deletePropertyProjectTask = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyProjectTaskData, ThrowOnError>) => (options.client ?? client).delete<DeletePropertyProjectTaskResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects/{projectId}/tasks/{taskId}',
+    ...options
+});
+
+export const updatePropertyProjectTask = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyProjectTaskData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyProjectTaskResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects/{projectId}/tasks/{taskId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const getPropertyProjectAttachmentContent = <ThrowOnError extends boolean = false>(options: Options<GetPropertyProjectAttachmentContentData, ThrowOnError>) => (options.client ?? client).get<GetPropertyProjectAttachmentContentResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}/content',
+    ...options
+});
+
+export const getPropertyHistoryPhotoContent = <ThrowOnError extends boolean = false>(options: Options<GetPropertyHistoryPhotoContentData, ThrowOnError>) => (options.client ?? client).get<GetPropertyHistoryPhotoContentResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/history/{historyEntryId}/photos/{blobKey}/content',
+    ...options
+});
+
+/**
+ * Get property activity counts.
+ */
+export const getPropertyActivitySummary = <ThrowOnError extends boolean = false>(options: Options<GetPropertyActivitySummaryData, ThrowOnError>) => (options.client ?? client).get<GetPropertyActivitySummaryResponses, GetPropertyActivitySummaryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/activity/summary',
+    ...options
+});
+
+export const getPropertyProjectBudget = <ThrowOnError extends boolean = false>(options: Options<GetPropertyProjectBudgetData, ThrowOnError>) => (options.client ?? client).get<GetPropertyProjectBudgetResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/projects/{projectId}/budget',
+    ...options
+});
+
+export const linkPropertyIssueToMaintenanceOccurrence = <ThrowOnError extends boolean = false>(options: Options<LinkPropertyIssueToMaintenanceOccurrenceData, ThrowOnError>) => (options.client ?? client).post<LinkPropertyIssueToMaintenanceOccurrenceResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues/{issueId}/links/maintenance-occurrence',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const linkPropertyIssueToMaintenancePlan = <ThrowOnError extends boolean = false>(options: Options<LinkPropertyIssueToMaintenancePlanData, ThrowOnError>) => (options.client ?? client).post<LinkPropertyIssueToMaintenancePlanResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues/{issueId}/links/maintenance-plan',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const listPropertyIssues = <ThrowOnError extends boolean = false>(options: Options<ListPropertyIssuesData, ThrowOnError>) => (options.client ?? client).get<ListPropertyIssuesResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues',
+    ...options
+});
+
+export const reportPropertyIssue = <ThrowOnError extends boolean = false>(options: Options<ReportPropertyIssueData, ThrowOnError>) => (options.client ?? client).post<ReportPropertyIssueResponses, ReportPropertyIssueErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List recent property activity.
+ */
+export const listPropertyActivity = <ThrowOnError extends boolean = false>(options: Options<ListPropertyActivityData, ThrowOnError>) => (options.client ?? client).get<ListPropertyActivityResponses, ListPropertyActivityErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/activity',
+    ...options
+});
+
+/**
+ * List property timeline items.
+ */
+export const listPropertyTimeline = <ThrowOnError extends boolean = false>(options: Options<ListPropertyTimelineData, ThrowOnError>) => (options.client ?? client).get<ListPropertyTimelineResponses, ListPropertyTimelineErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/timeline',
     ...options
 });
 
@@ -989,19 +1180,9 @@ export const listPropertyUpcomingMaintenanceOccurrences = <ThrowOnError extends 
     ...options
 });
 
-export const completePropertyMaintenanceOccurrence = <ThrowOnError extends boolean = false>(options: Options<CompletePropertyMaintenanceOccurrenceData, ThrowOnError>) => (options.client ?? client).post<CompletePropertyMaintenanceOccurrenceResponses, CompletePropertyMaintenanceOccurrenceErrors, ThrowOnError>({
+export const promotePropertyIssueToProject = <ThrowOnError extends boolean = false>(options: Options<PromotePropertyIssueToProjectData, ThrowOnError>) => (options.client ?? client).post<PromotePropertyIssueToProjectResponses, PromotePropertyIssueToProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/maintenance/occurrences/{occurrenceId}/complete',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-export const skipPropertyMaintenanceOccurrence = <ThrowOnError extends boolean = false>(options: Options<SkipPropertyMaintenanceOccurrenceData, ThrowOnError>) => (options.client ?? client).post<SkipPropertyMaintenanceOccurrenceResponses, SkipPropertyMaintenanceOccurrenceErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/maintenance/occurrences/{occurrenceId}/skip',
+    url: '/v1/property/issues/{issueId}/promote',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -1019,15 +1200,21 @@ export const promotePropertyMaintenanceOccurrence = <ThrowOnError extends boolea
     }
 });
 
-export const listPropertyHistory = <ThrowOnError extends boolean = false>(options: Options<ListPropertyHistoryData, ThrowOnError>) => (options.client ?? client).get<ListPropertyHistoryResponses, unknown, ThrowOnError>({
+export const removePropertyProjectAttachment = <ThrowOnError extends boolean = false>(options: Options<RemovePropertyProjectAttachmentData, ThrowOnError>) => (options.client ?? client).delete<RemovePropertyProjectAttachmentResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/history',
+    url: '/v1/property/projects/{projectId}/attachments/{attachmentId}',
     ...options
 });
 
-export const createPropertyHistoryEntry = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyHistoryEntryData, ThrowOnError>) => (options.client ?? client).post<CreatePropertyHistoryEntryResponses, CreatePropertyHistoryEntryErrors, ThrowOnError>({
+export const removePropertyProjectLink = <ThrowOnError extends boolean = false>(options: Options<RemovePropertyProjectLinkData, ThrowOnError>) => (options.client ?? client).delete<RemovePropertyProjectLinkResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/history',
+    url: '/v1/property/projects/{projectId}/links/{linkId}',
+    ...options
+});
+
+export const reorderPropertyAreas = <ThrowOnError extends boolean = false>(options: Options<ReorderPropertyAreasData, ThrowOnError>) => (options.client ?? client).post<ReorderPropertyAreasResponses, ReorderPropertyAreasErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/areas/reorder',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -1035,15 +1222,9 @@ export const createPropertyHistoryEntry = <ThrowOnError extends boolean = false>
     }
 });
 
-export const deletePropertyHistoryEntry = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyHistoryEntryData, ThrowOnError>) => (options.client ?? client).delete<DeletePropertyHistoryEntryResponses, unknown, ThrowOnError>({
+export const reorderPropertyProjectTasks = <ThrowOnError extends boolean = false>(options: Options<ReorderPropertyProjectTasksData, ThrowOnError>) => (options.client ?? client).post<ReorderPropertyProjectTasksResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/history/{historyEntryId}',
-    ...options
-});
-
-export const updatePropertyHistoryEntry = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyHistoryEntryData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyHistoryEntryResponses, UpdatePropertyHistoryEntryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/history/{historyEntryId}',
+    url: '/v1/property/projects/{projectId}/tasks/reorder',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -1051,10 +1232,52 @@ export const updatePropertyHistoryEntry = <ThrowOnError extends boolean = false>
     }
 });
 
-export const getPropertyHistoryPhotoContent = <ThrowOnError extends boolean = false>(options: Options<GetPropertyHistoryPhotoContentData, ThrowOnError>) => (options.client ?? client).get<GetPropertyHistoryPhotoContentResponses, unknown, ThrowOnError>({
+export const skipPropertyMaintenanceOccurrence = <ThrowOnError extends boolean = false>(options: Options<SkipPropertyMaintenanceOccurrenceData, ThrowOnError>) => (options.client ?? client).post<SkipPropertyMaintenanceOccurrenceResponses, SkipPropertyMaintenanceOccurrenceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/property/history/{historyEntryId}/photos/{blobKey}/content',
+    url: '/v1/property/maintenance/occurrences/{occurrenceId}/skip',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const unarchivePropertyArea = <ThrowOnError extends boolean = false>(options: Options<UnarchivePropertyAreaData, ThrowOnError>) => (options.client ?? client).post<UnarchivePropertyAreaResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/areas/{areaId}/unarchive',
     ...options
+});
+
+export const unarchivePropertyTag = <ThrowOnError extends boolean = false>(options: Options<UnarchivePropertyTagData, ThrowOnError>) => (options.client ?? client).post<UnarchivePropertyTagResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/tags/{tagId}/unarchive',
+    ...options
+});
+
+export const unlinkPropertyIssue = <ThrowOnError extends boolean = false>(options: Options<UnlinkPropertyIssueData, ThrowOnError>) => (options.client ?? client).delete<UnlinkPropertyIssueResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/issues/{issueId}/links',
+    ...options
+});
+
+export const updatePropertyArea = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyAreaData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyAreaResponses, UpdatePropertyAreaErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/areas/{areaId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const updatePropertyTag = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyTagData, ThrowOnError>) => (options.client ?? client).put<UpdatePropertyTagResponses, UpdatePropertyTagErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/property/tags/{tagId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**

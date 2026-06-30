@@ -113,6 +113,38 @@ export function mapProblemToFieldErrors(problem: ProblemDetails) {
   );
 }
 
+/**
+ * Map field errors for a form/dialog that only renders inputs for some of the
+ * fields the backend can reject. Returns the subset of mapped errors whose keys
+ * are in `visibleFields` (to be shown inline); anything else is surfaced via a
+ * toast so a validation error on a non-rendered field is never silently
+ * swallowed. When there are no field-level errors at all, delegates to
+ * `handleProblem` (401 redirect, 5xx generic toast, business-error toast).
+ *
+ * Callers render the returned record and skip their own `handleProblem` call.
+ */
+export function partitionFieldErrors(
+  problem: ProblemDetails,
+  visibleFields: readonly string[],
+): Record<string, string> {
+  const mapped = mapProblemToFieldErrors(problem);
+  const keys = Object.keys(mapped);
+  if (keys.length === 0) {
+    handleProblem(problem);
+    return {};
+  }
+  const visible = new Set(visibleFields);
+  const hidden = keys.filter((key) => !visible.has(key));
+  if (hidden.length > 0) {
+    toast.error(problem.title ?? labels.failed, {
+      description: hidden.map((key) => mapped[key]).join(" "),
+    });
+  }
+  return Object.fromEntries(
+    keys.filter((key) => visible.has(key)).map((key) => [key, mapped[key]]),
+  );
+}
+
 export function redirectToLogin() {
   if (typeof window !== "undefined") {
     window.location.assign("/login");

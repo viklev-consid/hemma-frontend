@@ -81,7 +81,14 @@
       "projectNew": "New project | Hemma",
       "projectDetail": "Project | Hemma",
       "maintenance": "Maintenance | Hemma",
-      "logbook": "Logbook | Hemma"
+      "issues": "Issues | Hemma",
+      "issueNew": "Report issue | Hemma",
+      "issueDetail": "Issue | Hemma",
+      "logbook": "Logbook | Hemma",
+      "areas": "Areas | Hemma",
+      "tags": "Tags | Hemma",
+      "activity": "Activity | Hemma",
+      "timeline": "Timeline | Hemma"
     }
   },
   "settings": {

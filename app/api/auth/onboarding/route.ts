@@ -4,12 +4,12 @@ import {
   problemResponse,
   readJsonBody,
 } from "@/lib/backend";
-import { getUsableServerSession } from "@/lib/server-auth";
+import { ensureUsableServerSession } from "@/lib/server-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const session = await getUsableServerSession();
+  const session = await ensureUsableServerSession();
 
   if (!session?.accessToken) {
     return Response.json(
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 }
 
 export async function PUT() {
-  const session = await getUsableServerSession();
+  const session = await ensureUsableServerSession();
 
   if (!session?.accessToken) {
     return Response.json(

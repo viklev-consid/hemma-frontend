@@ -4,7 +4,12 @@
       "label": "Property sections",
       "projects": "Projects",
       "maintenance": "Maintenance",
-      "logbook": "Logbook"
+      "issues": "Issues",
+      "logbook": "Logbook",
+      "areas": "Areas",
+      "tags": "Tags",
+      "timeline": "Timeline",
+      "activity": "Activity"
     },
     "noAccess": {
       "title": "No access to property",
@@ -14,6 +19,10 @@
       "title": "Couldn't load property",
       "description": "Something went wrong loading this household's property. Try again in a moment."
     }
+  },
+  "overdue": {
+    "label": "Overdue",
+    "days": "{days, plural, one {1 day overdue} other {# days overdue}}"
   },
   "projects": {
     "title": "Projects",
@@ -30,8 +39,11 @@
     },
     "filters": {
       "status": "Status",
+      "priority": "Priority",
       "area": "Area",
       "areaPlaceholder": "Filter by area",
+      "tags": "Tags",
+      "tagsPlaceholder": "Filter by tags",
       "all": "All",
       "clear": "Clear filters"
     },
@@ -49,6 +61,9 @@
       },
       "status": {
         "label": "Status"
+      },
+      "priority": {
+        "label": "Priority"
       },
       "area": {
         "label": "Area",
@@ -85,6 +100,7 @@
       "edit": "Edit",
       "delete": "Delete",
       "area": "Area",
+      "priority": "Priority",
       "targetDates": "Target dates",
       "budgetEstimate": "Budget estimate",
       "completedAt": "Completed",
@@ -161,6 +177,36 @@
         "description": "This project doesn't exist or you no longer have access."
       }
     },
+    "statusControl": {
+      "title": "Status",
+      "label": "Project status",
+      "hint": "Changing to Done records the completion date and prepares a logbook draft.",
+      "saving": "Saving status…",
+      "updatedToast": "Project status updated",
+      "doneGate": {
+        "title": "Complete project with unfinished tasks?",
+        "description": "“{name}” has {count, plural, one {1 unfinished task} other {# unfinished tasks}}. Are you sure you want to change its status to Done?",
+        "cancel": "Review tasks",
+        "confirm": "Mark as done"
+      }
+    },
+    "budget": {
+      "title": "Budget snapshot",
+      "loading": "Loading budget…",
+      "estimate": "Estimate",
+      "linkedTotal": "Linked spend",
+      "remaining": "Remaining",
+      "transactionCount": "Transactions",
+      "unavailable": "Budget data is unavailable right now."
+    },
+    "suggestedHistory": {
+      "title": "Logbook draft ready",
+      "description": "“{title}” for {date} can be added to the logbook.",
+      "addCta": "Add to logbook",
+      "dismiss": "Dismiss",
+      "createTitle": "Add project to logbook",
+      "createDescription": "Review the suggested entry before it is saved."
+    },
     "deleteConfirm": {
       "title": "Delete project?",
       "description": "“{name}” and its tasks, links, and attachments will be permanently deleted. This can't be undone.",
@@ -172,11 +218,378 @@
   },
   "maintenance": {
     "title": "Maintenance",
-    "description": "Recurring maintenance plans and their upcoming occurrences."
+    "description": "Recurring maintenance plans and their upcoming occurrences.",
+    "new": "New plan",
+    "planStatus": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "Define recurring work and when the household should see it coming.",
+      "activeOnly": "Active plans only",
+      "tagsFilter": "Tags",
+      "tagsPlaceholder": "Filter by tags",
+      "loading": "Loading plans…",
+      "area": "Area",
+      "recurrence": "Recurrence",
+      "recurrenceValue": "Every {interval} {unit}",
+      "anchorDate": "Anchor date",
+      "leadTime": "Lead time",
+      "leadTimeValue": "{days} days",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "deactivate": "Deactivate",
+      "deactivating": "Deactivating…",
+      "deletedToast": "Maintenance plan deleted",
+      "deactivatedToast": "Maintenance plan deactivated",
+      "empty": {
+        "title": "No maintenance plans",
+        "description": "Create a plan to start scheduling recurring property work."
+      }
+    },
+    "form": {
+      "createTitle": "New maintenance plan",
+      "editTitle": "Edit maintenance plan",
+      "help": "Maintenance plans generate upcoming occurrences from their anchor date.",
+      "title": {
+        "label": "Title",
+        "placeholder": "e.g. Replace HVAC filter"
+      },
+      "area": {
+        "label": "Area",
+        "placeholder": "e.g. Utility room"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "What needs to be done?"
+      },
+      "recurrenceInterval": {
+        "label": "Interval"
+      },
+      "recurrenceUnit": {
+        "label": "Unit"
+      },
+      "anchorDate": {
+        "label": "Anchor date"
+      },
+      "leadTimeDays": {
+        "label": "Lead time days"
+      },
+      "submitCreate": "Create plan",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "createdToast": "Maintenance plan created",
+      "updatedToast": "Maintenance plan updated",
+      "required": "This field is required.",
+      "positiveNumber": "Enter a number greater than zero.",
+      "nonNegativeNumber": "Enter zero or a positive number.",
+      "invalidField": "Check this field."
+    },
+    "occurrences": {
+      "title": "Upcoming occurrences",
+      "description": "Review the roadmap and act on due maintenance.",
+      "horizon": "Horizon days",
+      "loading": "Loading occurrences…",
+      "noArea": "No area",
+      "reminderGroup": "Reminder {date}",
+      "dueDate": "Due {date}",
+      "complete": "Complete",
+      "skip": "Skip",
+      "promote": "Promote",
+      "snooze": "Snooze",
+      "clearSnooze": "Clear snooze",
+      "clearingSnooze": "Clearing…",
+      "snoozedUntil": "Snoozed until {date}",
+      "snoozeReasonLabel": "Reason",
+      "completeTitle": "Complete occurrence",
+      "skipTitle": "Skip occurrence",
+      "promoteTitle": "Promote to project",
+      "promoteDescription": "Create a renovation project from this maintenance occurrence.",
+      "snoozeTitle": "Snooze occurrence",
+      "snoozeDescription": "Push the next reminder to a future date. The real due date doesn't change.",
+      "snoozeUntil": {
+        "label": "Snooze until"
+      },
+      "snoozeReason": {
+        "label": "Reason (optional)"
+      },
+      "snoozeFuture": "Choose a date in the future.",
+      "notes": "Notes",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "completedToast": "Occurrence completed",
+      "completedWithNext": "Occurrence completed. Next due {date}.",
+      "skippedToast": "Occurrence skipped",
+      "skippedWithNext": "Occurrence skipped. Next due {date}.",
+      "promotedToast": "Project created from occurrence",
+      "snoozedToast": "Occurrence snoozed",
+      "snoozeClearedToast": "Snooze cleared",
+      "empty": {
+        "title": "No upcoming occurrences",
+        "description": "Nothing is scheduled in the current horizon."
+      }
+    },
+    "promoteForm": {
+      "name": {
+        "label": "Project name"
+      },
+      "status": {
+        "label": "Status"
+      },
+      "area": {
+        "label": "Area"
+      },
+      "description": {
+        "label": "Description"
+      },
+      "targetStart": {
+        "label": "Target start"
+      },
+      "targetEnd": {
+        "label": "Target end"
+      },
+      "budgetEstimate": {
+        "label": "Budget estimate"
+      },
+      "notes": {
+        "label": "Notes"
+      },
+      "submit": "Create project",
+      "saving": "Creating…",
+      "cancel": "Cancel",
+      "required": "This field is required.",
+      "invalidBudget": "Enter a valid amount.",
+      "invalidField": "Check this field."
+    },
+    "suggestedHistory": {
+      "title": "Logbook draft ready",
+      "description": "“{title}” for {date} can be added to the logbook.",
+      "addCta": "Add to logbook",
+      "dismiss": "Dismiss",
+      "createTitle": "Add maintenance to logbook",
+      "createDescription": "Review the suggested entry before it is saved."
+    }
   },
   "logbook": {
     "title": "Logbook",
-    "description": "A record of completed work on this household."
+    "description": "A record of completed work on this household.",
+    "new": "New entry",
+    "filters": {
+      "year": "Year",
+      "area": "Area",
+      "type": "Type",
+      "tags": "Tags",
+      "tagsPlaceholder": "Filter by tags",
+      "all": "All"
+    },
+    "empty": {
+      "title": "No logbook entries",
+      "description": "Create an entry when work is completed, or add a suggested draft from projects and maintenance."
+    },
+    "list": {
+      "edit": "Edit entry",
+      "noCost": "No cost",
+      "photoAlt": "Logbook photo",
+      "source": {
+        "project": "Project source",
+        "maintenance": "Maintenance source",
+        "manual": "Manual entry"
+      }
+    },
+    "form": {
+      "createTitle": "New logbook entry",
+      "editTitle": "Edit logbook entry",
+      "help": "Manual entries are text-only. Suggested project and maintenance entries can copy existing photos when created.",
+      "editHelp": "Existing photos stay attached; updates only change entry details.",
+      "date": {
+        "label": "Date"
+      },
+      "title": {
+        "label": "Title"
+      },
+      "area": {
+        "label": "Area"
+      },
+      "cost": {
+        "label": "Cost",
+        "invalid": "Enter a valid amount."
+      },
+      "type": {
+        "label": "Type"
+      },
+      "sourceProjectId": {
+        "label": "Project source id"
+      },
+      "sourceMaintenanceOccurrenceId": {
+        "label": "Maintenance occurrence source id"
+      },
+      "photos": {
+        "label": "Photos",
+        "copyCount": "{count, plural, one {1 existing photo will be copied when this entry is created.} other {# existing photos will be copied when this entry is created.}}"
+      },
+      "submitCreate": "Create entry",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "createdToast": "Logbook entry created",
+      "updatedToast": "Logbook entry updated",
+      "invalidField": "Check this field."
+    },
+    "deleteConfirm": {
+      "trigger": "Delete entry",
+      "title": "Delete logbook entry?",
+      "description": "“{title}” will be permanently deleted. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete entry",
+      "deleting": "Deleting…",
+      "deletedToast": "Logbook entry deleted"
+    }
+  },
+  "issues": {
+    "title": "Issues",
+    "description": "Problems and defects to track for this household.",
+    "new": "Report issue",
+    "backToList": "Back to issues",
+    "empty": {
+      "title": "No issues yet",
+      "description": "Problems you report and track will show up here."
+    },
+    "emptyFiltered": {
+      "title": "No matching issues",
+      "description": "No issues match the current filters."
+    },
+    "filters": {
+      "status": "Status",
+      "severity": "Severity",
+      "area": "Area",
+      "tags": "Tags",
+      "all": "All",
+      "clear": "Clear filters"
+    },
+    "row": {
+      "noArea": "No area",
+      "noDueDate": "No due date",
+      "reportedAt": "Reported {date}",
+      "dueDate": "Due {date}"
+    },
+    "form": {
+      "createTitle": "Report issue",
+      "editTitle": "Edit issue",
+      "title": {
+        "label": "Title",
+        "placeholder": "e.g. Leaking kitchen faucet"
+      },
+      "severity": {
+        "label": "Severity"
+      },
+      "area": {
+        "label": "Area",
+        "placeholder": "e.g. Kitchen"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "What is wrong?"
+      },
+      "dueDate": {
+        "label": "Due date"
+      },
+      "notes": {
+        "label": "Notes",
+        "placeholder": "Anything else worth recording"
+      },
+      "submitCreate": "Report issue",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "createdToast": "Issue reported",
+      "updatedToast": "Issue updated",
+      "required": "This field is required.",
+      "invalidField": "Check this field."
+    },
+    "detail": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "area": "Area",
+      "severity": "Severity",
+      "dueDate": "Due date",
+      "reportedAt": "Reported",
+      "resolvedAt": "Resolved",
+      "closedAt": "Closed",
+      "notes": "Notes",
+      "noNotes": "No notes yet.",
+      "notFound": {
+        "title": "Issue not found",
+        "description": "This issue doesn't exist or you no longer have access."
+      }
+    },
+    "statusControl": {
+      "title": "Status",
+      "label": "Issue status",
+      "hint": "Changing the status records when the issue was resolved or closed.",
+      "saving": "Saving status…",
+      "updatedToast": "Issue status updated"
+    },
+    "links": {
+      "title": "Linked maintenance",
+      "description": "Link this issue to a maintenance plan or occurrence so they stay connected.",
+      "none": "No linked records.",
+      "linkedProject": "Linked project",
+      "linkedPlan": "Linked maintenance plan",
+      "linkedOccurrence": "Linked maintenance occurrence",
+      "viewProject": "View project",
+      "linkPlan": "Link a plan",
+      "linkOccurrence": "Link an occurrence",
+      "plan": {
+        "label": "Maintenance plan",
+        "placeholder": "Select a plan"
+      },
+      "occurrence": {
+        "label": "Maintenance occurrence",
+        "placeholder": "Select an occurrence"
+      },
+      "save": "Link",
+      "saving": "Linking…",
+      "unlink": "Unlink",
+      "unlinking": "Unlinking…",
+      "noPlans": "No maintenance plans to link.",
+      "noOccurrences": "No upcoming occurrences to link.",
+      "linkedToast": "Issue linked",
+      "unlinkedToast": "Issue unlinked"
+    },
+    "promote": {
+      "title": "Promote to project",
+      "trigger": "Promote to project",
+      "description": "Create a renovation project from this issue.",
+      "name": {
+        "label": "Project name"
+      },
+      "priority": {
+        "label": "Priority"
+      },
+      "description_field": {
+        "label": "Description"
+      },
+      "notes": {
+        "label": "Notes"
+      },
+      "submit": "Create project",
+      "saving": "Creating…",
+      "cancel": "Cancel",
+      "required": "This field is required.",
+      "invalidField": "Check this field.",
+      "promotedToast": "Project created from issue"
+    },
+    "deleteConfirm": {
+      "title": "Delete issue?",
+      "description": "“{title}” will be permanently deleted. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete issue",
+      "deleting": "Deleting…",
+      "deletedToast": "Issue deleted"
+    }
   },
   "enums": {
     "projectStatus": {
@@ -184,6 +597,12 @@
       "Active": "Active",
       "OnHold": "On hold",
       "Done": "Done"
+    },
+    "projectPriority": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
     },
     "taskStatus": {
       "Todo": "To do",
@@ -203,6 +622,163 @@
       "Project": "Project",
       "Maintenance": "Maintenance",
       "Manual": "Manual"
+    },
+    "issueStatus": {
+      "Open": "Open",
+      "InProgress": "In progress",
+      "Resolved": "Resolved",
+      "Closed": "Closed"
+    },
+    "issueSeverity": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
     }
+  },
+  "areas": {
+    "title": "Areas",
+    "description": "Rooms and zones you can tag projects, maintenance, and logbook entries with.",
+    "new": "New area",
+    "includeArchived": "Show archived",
+    "archivedBadge": "Archived",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "edit": "Edit area",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "archivedToast": "Area archived.",
+    "unarchivedToast": "Area restored.",
+    "empty": {
+      "title": "No areas yet",
+      "description": "Create areas like \"Kitchen\" or \"Roof\" to organize your property records."
+    },
+    "form": {
+      "createTitle": "New area",
+      "editTitle": "Rename area",
+      "help": "Areas are shared across projects, maintenance, and the logbook.",
+      "name": {
+        "label": "Name",
+        "placeholder": "e.g. Kitchen"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "Optional notes about this area"
+      },
+      "nameRequired": "Enter a name.",
+      "invalidField": "Check this field and try again.",
+      "createdToast": "Area created.",
+      "updatedToast": "Area updated.",
+      "submitCreate": "Create area",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel"
+    },
+    "picker": {
+      "none": "No area",
+      "new": "New area",
+      "archivedFallback": "Archived area"
+    }
+  },
+  "tags": {
+    "title": "Tags",
+    "description": "Labels you can apply across projects, maintenance, issues, and logbook entries.",
+    "new": "New tag",
+    "includeArchived": "Show archived",
+    "archivedBadge": "Archived",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "edit": "Edit tag",
+    "archivedToast": "Tag archived.",
+    "unarchivedToast": "Tag restored.",
+    "section": {
+      "title": "Tags"
+    },
+    "empty": {
+      "title": "No tags yet",
+      "description": "Create tags like \"Warranty\" or \"Urgent\" to label your property records."
+    },
+    "form": {
+      "createTitle": "New tag",
+      "editTitle": "Rename tag",
+      "help": "Tags are shared across projects, maintenance, issues, and the logbook.",
+      "name": {
+        "label": "Name",
+        "placeholder": "e.g. Warranty"
+      },
+      "color": {
+        "label": "Color",
+        "none": "No color",
+        "swatch": "Color {color}"
+      },
+      "nameRequired": "Enter a name.",
+      "invalidField": "Check this field and try again.",
+      "createdToast": "Tag created.",
+      "updatedToast": "Tag updated.",
+      "submitCreate": "Create tag",
+      "submitEdit": "Save changes",
+      "submitting": "Saving…",
+      "cancel": "Cancel"
+    },
+    "picker": {
+      "placeholder": "Add tags",
+      "filterPlaceholder": "All tags",
+      "search": "Search tags…",
+      "empty": "No tags found.",
+      "savedToast": "Tags updated."
+    }
+  },
+  "activity": {
+    "title": "Activity",
+    "description": "Recent operational events across this household's property. Separate from the audit log.",
+    "truncated": "Showing the {limit} most recent events. Use the filter to narrow older activity.",
+    "empty": {
+      "title": "No recent activity",
+      "description": "Actions on projects, maintenance, issues and the logbook show up here."
+    },
+    "summary": {
+      "byVerb": "By action",
+      "byTargetType": "By type",
+      "empty": "No activity recorded yet."
+    },
+    "actor": {
+      "system": "System",
+      "member": "Member"
+    },
+    "targetType": {
+      "Project": "Project",
+      "MaintenancePlan": "Maintenance plan",
+      "MaintenanceOccurrence": "Maintenance occurrence",
+      "PropertyIssue": "Issue",
+      "HistoryEntry": "Logbook entry"
+    },
+    "filters": {
+      "targetType": "Type",
+      "all": "All"
+    },
+    "viewTarget": "View",
+    "verb": {}
+  },
+  "timeline": {
+    "title": "Timeline",
+    "description": "Your property's long-term memory — recorded work preserved over time.",
+    "filters": {
+      "year": "Year",
+      "area": "Area",
+      "type": "Type",
+      "tags": "Tags",
+      "all": "All"
+    },
+    "empty": {
+      "title": "Nothing on the timeline yet",
+      "description": "Logbook entries appear here as your property's history grows."
+    },
+    "list": {
+      "noCost": "No cost",
+      "photoCount": "{count, plural, one {1 photo} other {# photos}}"
+    },
+    "count": "{shown} of {total}",
+    "loadMore": "Load more",
+    "loading": "Loading…"
   }
 }

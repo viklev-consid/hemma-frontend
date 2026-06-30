@@ -456,6 +456,11 @@ export const zGetLegalComplianceResponse = z.object({
     acceptedDocuments: z.array(zAcceptedLegalDocumentResponse)
 });
 
+export const zLinkIssueRequest = z.object({
+    householdId: z.uuid(),
+    targetId: z.uuid()
+});
+
 export const zLinkTransactionRequest = z.object({
     householdId: z.uuid(),
     transactionId: z.uuid()
@@ -585,62 +590,17 @@ export const zMaintenanceOccurrenceStatus = z.enum([
     'Skipped'
 ]);
 
-export const zMaintenanceOccurrenceResponse = z.object({
-    occurrenceId: z.uuid(),
-    planId: z.uuid(),
-    householdId: z.uuid(),
-    dueDate: z.iso.date(),
-    status: zMaintenanceOccurrenceStatus,
-    completedAt: z.iso.datetime().nullable(),
-    notes: z.string().nullable(),
-    spawnedProjectId: z.uuid().nullable()
-});
-
 export const zMaintenanceRecurrenceUnit = z.enum(['Month', 'Year']);
 
 export const zMaintenancePlanRequest = z.object({
     householdId: z.uuid(),
     title: z.string(),
     description: z.string().nullable(),
-    area: z.string().nullable(),
+    areaId: z.uuid().nullable(),
     recurrenceUnit: zMaintenanceRecurrenceUnit,
-    recurrenceInterval: z.union([
-        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
-    ]),
+    recurrenceInterval: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     anchorDate: z.iso.date(),
-    leadTimeDays: z.union([
-        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
-    ])
-});
-
-export const zMaintenancePlanResponse = z.object({
-    planId: z.uuid(),
-    householdId: z.uuid(),
-    title: z.string(),
-    description: z.string().nullable(),
-    area: z.string().nullable(),
-    recurrenceUnit: zMaintenanceRecurrenceUnit,
-    recurrenceInterval: z.union([
-        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
-    ]),
-    anchorDate: z.iso.date(),
-    leadTimeDays: z.union([
-        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
-    ]),
-    isActive: z.boolean()
-});
-
-export const zGetMaintenancePlanResponse = z.object({
-    plan: zMaintenancePlanResponse,
-    nextOccurrence: zMaintenanceOccurrenceResponse.nullable()
-});
-
-export const zListMaintenancePlansResponse = z.object({
-    plans: z.array(zMaintenancePlanResponse)
+    leadTimeDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 export const zMoneyDto = z.object({
@@ -733,25 +693,12 @@ export const zHistoryEntryRequest = z.object({
     householdId: z.uuid(),
     date: z.iso.date(),
     title: z.string(),
-    area: z.string().nullable(),
+    areaId: z.uuid().nullable(),
     cost: zMoneyDto.nullable(),
     type: zHistoryEntryType,
     sourceProjectId: z.uuid().nullable(),
     sourceMaintenanceOccurrenceId: z.uuid().nullable(),
     photoRefs: z.array(zHistoryPhotoRefRequest)
-});
-
-export const zHistoryEntryResponse = z.object({
-    historyEntryId: z.uuid(),
-    householdId: z.uuid(),
-    date: z.iso.date(),
-    title: z.string(),
-    area: z.string().nullable(),
-    cost: zMoneyDto.nullable(),
-    type: zHistoryEntryType,
-    sourceProjectId: z.uuid().nullable(),
-    sourceMaintenanceOccurrenceId: z.uuid().nullable(),
-    photos: z.array(zHistoryPhotoResponse)
 });
 
 export const zIncomeVsExpensePointResponse = z.object({
@@ -779,10 +726,6 @@ export const zLinkCandidatesResponse = z.object({
 
 export const zListAccountsResponse = z.object({
     accounts: z.array(zAccountResponse)
-});
-
-export const zListHistoryResponse = z.object({
-    entries: z.array(zHistoryEntryResponse)
 });
 
 export const zMoneySeriesPointResponse = z.object({
@@ -1025,6 +968,13 @@ export const zProjectLinkResponse = z.object({
     url: z.string()
 });
 
+export const zProjectPriority = z.enum([
+    'Low',
+    'Medium',
+    'High',
+    'Critical'
+]);
+
 export const zProjectStatus = z.enum([
     'Planning',
     'Active',
@@ -1037,30 +987,13 @@ export const zChangeProjectStatusRequest = z.object({
     status: zProjectStatus
 });
 
-export const zProjectListItemResponse = z.object({
-    projectId: z.uuid(),
-    householdId: z.uuid(),
-    name: z.string(),
-    description: z.string().nullable(),
-    status: zProjectStatus,
-    area: z.string().nullable(),
-    targetStartDate: z.iso.date().nullable(),
-    targetEndDate: z.iso.date().nullable(),
-    budgetEstimate: zMoneyDto.nullable(),
-    completedAt: z.iso.datetime().nullable(),
-    notes: z.string().nullable()
-});
-
-export const zListProjectsResponse = z.object({
-    projects: z.array(zProjectListItemResponse)
-});
-
 export const zProjectRequest = z.object({
     householdId: z.uuid(),
     name: z.string(),
     description: z.string().nullable(),
     status: zProjectStatus,
-    area: z.string().nullable(),
+    areaId: z.uuid().nullable(),
+    priority: zProjectPriority,
     targetStartDate: z.iso.date().nullable(),
     targetEndDate: z.iso.date().nullable(),
     budgetEstimate: zMoneyDto.nullable(),
@@ -1090,10 +1023,260 @@ export const zProjectTaskResponse = z.object({
     estimate: zMoneyDto.nullable(),
     assigneeId: z.uuid().nullable(),
     dueDate: z.iso.date().nullable(),
-    sortOrder: z.union([
-        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
-    ])
+    sortOrder: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    isOverdue: z.boolean(),
+    overdueSince: z.iso.date().nullable(),
+    daysOverdue: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zPromoteIssueToProjectRequest = z.object({
+    householdId: z.uuid(),
+    name: z.string(),
+    description: z.string().nullable(),
+    status: z.string(),
+    areaId: z.uuid().nullable(),
+    priority: zProjectPriority,
+    targetStartDate: z.iso.date().nullable(),
+    targetEndDate: z.iso.date().nullable(),
+    budgetEstimate: zMoneyDto.nullable(),
+    notes: z.string().nullable()
+});
+
+export const zPromoteOccurrenceRequest = z.object({
+    householdId: z.uuid(),
+    name: z.string(),
+    description: z.string().nullable(),
+    status: zProjectStatus,
+    areaId: z.uuid().nullable(),
+    priority: zProjectPriority,
+    targetStartDate: z.iso.date().nullable(),
+    targetEndDate: z.iso.date().nullable(),
+    budgetEstimate: zMoneyDto.nullable(),
+    notes: z.string().nullable()
+});
+
+export const zPropertyActivityCountResponse = z.object({
+    key: z.string(),
+    count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zPropertyActivitySummaryResponse = z.object({
+    householdId: z.uuid(),
+    since: z.iso.datetime().nullable(),
+    byVerb: z.array(zPropertyActivityCountResponse),
+    byTargetType: z.array(zPropertyActivityCountResponse)
+});
+
+export const zPropertyActivityTargetType = z.enum([
+    'Project',
+    'MaintenancePlan',
+    'MaintenanceOccurrence',
+    'PropertyIssue',
+    'HistoryEntry'
+]);
+
+export const zPropertyActivityItemResponse = z.object({
+    activityId: z.uuid(),
+    householdId: z.uuid(),
+    occurredAt: z.iso.datetime(),
+    actorId: z.uuid().nullable(),
+    verb: z.string(),
+    targetType: zPropertyActivityTargetType,
+    targetId: z.uuid(),
+    summary: z.string(),
+    metadata: z.record(z.string(), z.string())
+});
+
+export const zListPropertyActivityResponse = z.object({
+    items: z.array(zPropertyActivityItemResponse)
+});
+
+export const zPropertyAreaRequest = z.object({
+    householdId: z.uuid(),
+    name: z.string(),
+    description: z.string().nullable()
+});
+
+export const zPropertyAreaResponse = z.object({
+    areaId: z.uuid(),
+    householdId: z.uuid(),
+    name: z.string(),
+    description: z.string().nullable(),
+    sortOrder: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    isArchived: z.boolean()
+});
+
+export const zListAreasResponse = z.object({
+    areas: z.array(zPropertyAreaResponse),
+    hasMore: z.boolean().optional().default(false),
+    totalCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
+});
+
+export const zPropertyIssueSeverity = z.enum([
+    'Low',
+    'Medium',
+    'High',
+    'Critical'
+]);
+
+export const zIssueRequest = z.object({
+    householdId: z.uuid(),
+    title: z.string(),
+    description: z.string().nullable(),
+    areaId: z.uuid().nullable(),
+    severity: zPropertyIssueSeverity,
+    dueDate: z.iso.date().nullable(),
+    notes: z.string().nullable()
+});
+
+export const zPropertyIssueStatus = z.enum([
+    'Open',
+    'InProgress',
+    'Resolved',
+    'Closed'
+]);
+
+export const zChangeIssueStatusRequest = z.object({
+    householdId: z.uuid(),
+    status: zPropertyIssueStatus
+});
+
+export const zPropertyTagRequest = z.object({
+    householdId: z.uuid(),
+    name: z.string(),
+    color: z.string().nullable()
+});
+
+export const zPropertyTagResponse = z.object({
+    tagId: z.uuid(),
+    householdId: z.uuid(),
+    name: z.string(),
+    color: z.string().nullable(),
+    isArchived: z.boolean()
+});
+
+export const zHistoryEntryResponse = z.object({
+    historyEntryId: z.uuid(),
+    householdId: z.uuid(),
+    date: z.iso.date(),
+    title: z.string(),
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
+    cost: zMoneyDto.nullable(),
+    type: zHistoryEntryType,
+    sourceProjectId: z.uuid().nullable(),
+    sourceMaintenanceOccurrenceId: z.uuid().nullable(),
+    photos: z.array(zHistoryPhotoResponse),
+    tags: z.array(zPropertyTagResponse).optional()
+});
+
+export const zIssueResponse = z.object({
+    issueId: z.uuid(),
+    householdId: z.uuid(),
+    title: z.string(),
+    description: z.string().nullable(),
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
+    severity: zPropertyIssueSeverity,
+    status: zPropertyIssueStatus,
+    reportedAt: z.iso.datetime(),
+    dueDate: z.iso.date().nullable(),
+    resolvedAt: z.iso.datetime().nullable(),
+    closedAt: z.iso.datetime().nullable(),
+    linkedProjectId: z.uuid().nullable(),
+    linkedMaintenancePlanId: z.uuid().nullable(),
+    linkedMaintenanceOccurrenceId: z.uuid().nullable(),
+    notes: z.string().nullable(),
+    isOverdue: z.boolean(),
+    overdueSince: z.iso.date().nullable(),
+    daysOverdue: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    tags: z.array(zPropertyTagResponse).optional()
+});
+
+export const zListHistoryResponse = z.object({
+    entries: z.array(zHistoryEntryResponse)
+});
+
+export const zListIssuesResponse = z.object({
+    issues: z.array(zIssueResponse),
+    hasMore: z.boolean().optional().default(false),
+    totalCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
+});
+
+export const zListTagsResponse = z.object({
+    tags: z.array(zPropertyTagResponse),
+    hasMore: z.boolean().optional().default(false),
+    totalCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
+});
+
+export const zMaintenanceOccurrenceResponse = z.object({
+    occurrenceId: z.uuid(),
+    planId: z.uuid(),
+    householdId: z.uuid(),
+    dueDate: z.iso.date(),
+    originalDueDate: z.iso.date(),
+    effectiveReminderDate: z.iso.date(),
+    snoozedUntil: z.iso.date().nullable(),
+    snoozedAt: z.iso.datetime().nullable(),
+    snoozeReason: z.string().nullable(),
+    status: zMaintenanceOccurrenceStatus,
+    completedAt: z.iso.datetime().nullable(),
+    notes: z.string().nullable(),
+    spawnedProjectId: z.uuid().nullable(),
+    isOverdue: z.boolean(),
+    overdueSince: z.iso.date().nullable(),
+    daysOverdue: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    tags: z.array(zPropertyTagResponse).optional()
+});
+
+export const zMaintenancePlanResponse = z.object({
+    planId: z.uuid(),
+    householdId: z.uuid(),
+    title: z.string(),
+    description: z.string().nullable(),
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
+    recurrenceUnit: zMaintenanceRecurrenceUnit,
+    recurrenceInterval: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    anchorDate: z.iso.date(),
+    leadTimeDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    isActive: z.boolean(),
+    tags: z.array(zPropertyTagResponse).optional()
+});
+
+export const zGetMaintenancePlanResponse = z.object({
+    plan: zMaintenancePlanResponse,
+    nextOccurrence: zMaintenanceOccurrenceResponse.nullable()
+});
+
+export const zListMaintenancePlansResponse = z.object({
+    plans: z.array(zMaintenancePlanResponse)
+});
+
+export const zProjectListItemResponse = z.object({
+    projectId: z.uuid(),
+    householdId: z.uuid(),
+    name: z.string(),
+    description: z.string().nullable(),
+    status: zProjectStatus,
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
+    priority: zProjectPriority,
+    targetStartDate: z.iso.date().nullable(),
+    targetEndDate: z.iso.date().nullable(),
+    budgetEstimate: zMoneyDto.nullable(),
+    completedAt: z.iso.datetime().nullable(),
+    notes: z.string().nullable(),
+    isOverdue: z.boolean(),
+    overdueSince: z.iso.date().nullable(),
+    daysOverdue: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    tags: z.array(zPropertyTagResponse).optional()
+});
+
+export const zListProjectsResponse = z.object({
+    projects: z.array(zProjectListItemResponse),
+    hasMore: z.boolean().optional().default(false),
+    totalCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
 });
 
 export const zProjectResponse = z.object({
@@ -1102,33 +1285,53 @@ export const zProjectResponse = z.object({
     name: z.string(),
     description: z.string().nullable(),
     status: zProjectStatus,
-    area: z.string().nullable(),
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
+    priority: zProjectPriority,
     targetStartDate: z.iso.date().nullable(),
     targetEndDate: z.iso.date().nullable(),
     budgetEstimate: zMoneyDto.nullable(),
     completedAt: z.iso.datetime().nullable(),
     notes: z.string().nullable(),
+    isOverdue: z.boolean(),
+    overdueSince: z.iso.date().nullable(),
+    daysOverdue: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     tasks: z.array(zProjectTaskResponse),
     links: z.array(zProjectLinkResponse),
-    attachments: z.array(zProjectAttachmentResponse)
+    attachments: z.array(zProjectAttachmentResponse),
+    tags: z.array(zPropertyTagResponse).optional()
 });
 
-export const zPromoteOccurrenceRequest = z.object({
-    householdId: z.uuid(),
-    name: z.string(),
-    description: z.string().nullable(),
-    status: zProjectStatus,
-    area: z.string().nullable(),
-    targetStartDate: z.iso.date().nullable(),
-    targetEndDate: z.iso.date().nullable(),
-    budgetEstimate: zMoneyDto.nullable(),
-    notes: z.string().nullable()
+export const zPromoteIssueToProjectResponse = z.object({
+    issue: zIssueResponse,
+    project: zProjectResponse
 });
 
 export const zPromoteOccurrenceResponse = z.object({
     occurrence: zMaintenanceOccurrenceResponse,
     project: zProjectResponse,
     nextOccurrence: zMaintenanceOccurrenceResponse.nullable()
+});
+
+export const zPropertyTagTargetType = z.enum([
+    'Project',
+    'MaintenancePlan',
+    'MaintenanceOccurrence',
+    'Issue',
+    'HistoryEntry'
+]);
+
+export const zAssignTagsRequest = z.object({
+    householdId: z.uuid(),
+    targetType: zPropertyTagTargetType,
+    targetId: z.uuid(),
+    tagIds: z.array(z.uuid())
+});
+
+export const zAssignTagsResponse = z.object({
+    targetType: zPropertyTagTargetType,
+    targetId: z.uuid(),
+    tags: z.array(zPropertyTagResponse)
 });
 
 export const zRecurringBillDirection = z.enum(['Expense', 'Income']);
@@ -1219,6 +1422,11 @@ export const zRegisterResponse = z.object({
     message: z.string().optional().default('Registration successful. Check your email to confirm your account before signing in.')
 });
 
+export const zReorderAreasRequest = z.object({
+    householdId: z.uuid(),
+    areaIds: z.array(z.uuid())
+});
+
 export const zReorderTasksRequest = z.object({
     householdId: z.uuid(),
     taskIds: z.array(z.uuid())
@@ -1277,6 +1485,12 @@ export const zSkipOccurrenceRequest = z.object({
 export const zSkipOccurrenceResponse = z.object({
     occurrence: zMaintenanceOccurrenceResponse,
     nextOccurrence: zMaintenanceOccurrenceResponse.nullable()
+});
+
+export const zSnoozeOccurrenceRequest = z.object({
+    householdId: z.uuid(),
+    snoozedUntil: z.iso.date(),
+    reason: z.string().nullable()
 });
 
 export const zSpendBreakdownSliceResponse = z.object({
@@ -1457,7 +1671,8 @@ export const zSuggestedHistoryAttachmentResponse = z.object({
 export const zSuggestedHistoryEntryResponse = z.object({
     date: z.iso.date(),
     title: z.string(),
-    area: z.string().nullable(),
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
     cost: zMoneyDto.nullable(),
     type: zHistoryEntryType,
     sourceProjectId: z.uuid().nullable(),
@@ -1474,6 +1689,33 @@ export const zCompleteOccurrenceResponse = z.object({
     occurrence: zMaintenanceOccurrenceResponse,
     suggestedHistoryEntry: zSuggestedHistoryEntryResponse.nullable(),
     nextOccurrence: zMaintenanceOccurrenceResponse.nullable()
+});
+
+export const zTimelineSourceType = z.enum(['HistoryEntry']);
+
+export const zTimelineTagResponse = z.object({
+    tagId: z.uuid(),
+    name: z.string(),
+    color: z.string().nullable()
+});
+
+export const zTimelineItemResponse = z.object({
+    sourceType: zTimelineSourceType,
+    sourceId: z.uuid(),
+    date: z.iso.date(),
+    title: z.string(),
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
+    cost: zMoneyDto.nullable(),
+    type: zHistoryEntryType,
+    tags: z.array(zTimelineTagResponse),
+    photoCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zListTimelineResponse = z.object({
+    items: z.array(zTimelineItemResponse),
+    hasMore: z.boolean().optional().default(false),
+    totalCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
 });
 
 export const zTimeRange = z.object({
@@ -1632,9 +1874,19 @@ export const zUpcomingOccurrenceItem = z.object({
     planId: z.uuid(),
     householdId: z.uuid(),
     planTitle: z.string(),
-    area: z.string().nullable(),
+    areaId: z.uuid().nullable(),
+    areaName: z.string().nullable(),
     dueDate: z.iso.date(),
-    status: zMaintenanceOccurrenceStatus
+    originalDueDate: z.iso.date(),
+    effectiveReminderDate: z.iso.date(),
+    snoozedUntil: z.iso.date().nullable(),
+    snoozedAt: z.iso.datetime().nullable(),
+    snoozeReason: z.string().nullable(),
+    status: zMaintenanceOccurrenceStatus,
+    isOverdue: z.boolean(),
+    overdueSince: z.iso.date().nullable(),
+    daysOverdue: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    tags: z.array(zPropertyTagResponse).optional()
 });
 
 export const zListUpcomingOccurrencesResponse = z.object({
@@ -2491,10 +2743,195 @@ export const zUpdateMyNotificationPreferencesBody = zUpdateMyNotificationPrefere
  */
 export const zUpdateMyNotificationPreferencesResponse = z.void();
 
+export const zAddPropertyProjectAttachmentBody = z.object({
+    file: zIFormFile
+});
+
+export const zAddPropertyProjectAttachmentPath = z.object({
+    projectId: z.uuid()
+});
+
+export const zAddPropertyProjectAttachmentQuery = z.object({
+    householdId: z.uuid()
+});
+
+export const zAddPropertyProjectLinkBody = zProjectLinkRequest;
+
+export const zAddPropertyProjectLinkPath = z.object({
+    projectId: z.uuid()
+});
+
+export const zGetPropertyProjectTasksPath = z.object({
+    projectId: z.uuid()
+});
+
+export const zGetPropertyProjectTasksQuery = z.object({
+    householdId: z.uuid(),
+    isOverdue: z.boolean().optional()
+});
+
+export const zAddPropertyProjectTaskBody = zProjectTaskRequest;
+
+export const zAddPropertyProjectTaskPath = z.object({
+    projectId: z.uuid()
+});
+
+export const zArchivePropertyAreaPath = z.object({
+    areaId: z.uuid()
+});
+
+export const zArchivePropertyAreaQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zArchivePropertyAreaResponse = zPropertyAreaResponse;
+
+export const zArchivePropertyTagPath = z.object({
+    tagId: z.uuid()
+});
+
+export const zArchivePropertyTagQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zArchivePropertyTagResponse = zPropertyTagResponse;
+
+export const zAssignPropertyTagsBody = zAssignTagsRequest;
+
+/**
+ * OK
+ */
+export const zAssignPropertyTagsResponse = zAssignTagsResponse;
+
+export const zChangePropertyIssueStatusBody = zChangeIssueStatusRequest;
+
+export const zChangePropertyIssueStatusPath = z.object({
+    issueId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zChangePropertyIssueStatusResponse = zIssueResponse;
+
+export const zChangePropertyProjectStatusBody = zChangeProjectStatusRequest;
+
+export const zChangePropertyProjectStatusPath = z.object({
+    projectId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zChangePropertyProjectStatusResponse = zChangeProjectStatusResponse;
+
+export const zClearPropertyMaintenanceOccurrenceSnoozePath = z.object({
+    occurrenceId: z.uuid()
+});
+
+export const zClearPropertyMaintenanceOccurrenceSnoozeQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zClearPropertyMaintenanceOccurrenceSnoozeResponse = zMaintenanceOccurrenceResponse;
+
+export const zSnoozePropertyMaintenanceOccurrenceBody = zSnoozeOccurrenceRequest;
+
+export const zSnoozePropertyMaintenanceOccurrencePath = z.object({
+    occurrenceId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zSnoozePropertyMaintenanceOccurrenceResponse = zMaintenanceOccurrenceResponse;
+
+export const zCompletePropertyMaintenanceOccurrenceBody = zCompleteOccurrenceRequest;
+
+export const zCompletePropertyMaintenanceOccurrencePath = z.object({
+    occurrenceId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zCompletePropertyMaintenanceOccurrenceResponse = zCompleteOccurrenceResponse;
+
+export const zListPropertyAreasQuery = z.object({
+    householdId: z.uuid(),
+    includeArchived: z.boolean().optional()
+});
+
+/**
+ * OK
+ */
+export const zListPropertyAreasResponse = zListAreasResponse;
+
+export const zCreatePropertyAreaBody = zPropertyAreaRequest;
+
+/**
+ * Created
+ */
+export const zCreatePropertyAreaResponse = zPropertyAreaResponse;
+
+export const zListPropertyHistoryQuery = z.object({
+    householdId: z.uuid(),
+    year: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).optional(),
+    areaId: z.uuid().optional(),
+    type: zHistoryEntryType.optional(),
+    tagIds: z.array(z.uuid()).optional()
+});
+
+/**
+ * OK
+ */
+export const zListPropertyHistoryResponse = zListHistoryResponse;
+
+export const zCreatePropertyHistoryEntryBody = zHistoryEntryRequest;
+
+/**
+ * Created
+ */
+export const zCreatePropertyHistoryEntryResponse = zHistoryEntryResponse;
+
+export const zListPropertyMaintenancePlansQuery = z.object({
+    householdId: z.uuid(),
+    activeOnly: z.boolean().optional(),
+    areaId: z.uuid().optional(),
+    tagIds: z.array(z.uuid()).optional()
+});
+
+/**
+ * OK
+ */
+export const zListPropertyMaintenancePlansResponse = zListMaintenancePlansResponse;
+
+export const zCreatePropertyMaintenancePlanBody = zMaintenancePlanRequest;
+
+/**
+ * Created
+ */
+export const zCreatePropertyMaintenancePlanResponse = zGetMaintenancePlanResponse;
+
 export const zListPropertyProjectsQuery = z.object({
     householdId: z.uuid(),
     status: zProjectStatus.optional(),
-    area: z.string().optional()
+    areaId: z.uuid().optional(),
+    priority: zProjectPriority.optional(),
+    tagIds: z.array(z.uuid()).optional(),
+    isOverdue: z.boolean().optional()
 });
 
 /**
@@ -2509,164 +2946,96 @@ export const zCreatePropertyProjectBody = zProjectRequest;
  */
 export const zCreatePropertyProjectResponse = zProjectResponse;
 
-export const zDeletePropertyProjectPath = z.object({
-    projectId: z.uuid()
+export const zListPropertyTagsQuery = z.object({
+    householdId: z.uuid(),
+    includeArchived: z.boolean().optional()
 });
 
-export const zDeletePropertyProjectQuery = z.object({
+/**
+ * OK
+ */
+export const zListPropertyTagsResponse = zListTagsResponse;
+
+export const zCreatePropertyTagBody = zPropertyTagRequest;
+
+/**
+ * Created
+ */
+export const zCreatePropertyTagResponse = zPropertyTagResponse;
+
+export const zDeactivatePropertyMaintenancePlanPath = z.object({
+    planId: z.uuid()
+});
+
+export const zDeactivatePropertyMaintenancePlanQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zDeactivatePropertyMaintenancePlanResponse = zMaintenancePlanResponse;
+
+export const zDeletePropertyHistoryEntryPath = z.object({
+    historyEntryId: z.uuid()
+});
+
+export const zDeletePropertyHistoryEntryQuery = z.object({
     householdId: z.uuid()
 });
 
 /**
  * No Content
  */
-export const zDeletePropertyProjectResponse = z.void();
+export const zDeletePropertyHistoryEntryResponse = z.void();
 
-export const zGetPropertyProjectPath = z.object({
-    projectId: z.uuid()
+export const zUpdatePropertyHistoryEntryBody = zHistoryEntryRequest;
+
+export const zUpdatePropertyHistoryEntryPath = z.object({
+    historyEntryId: z.uuid()
 });
 
-export const zGetPropertyProjectQuery = z.object({
+/**
+ * OK
+ */
+export const zUpdatePropertyHistoryEntryResponse = zHistoryEntryResponse;
+
+export const zDeletePropertyIssuePath = z.object({
+    issueId: z.uuid()
+});
+
+export const zDeletePropertyIssueQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * No Content
+ */
+export const zDeletePropertyIssueResponse = z.void();
+
+export const zGetPropertyIssuePath = z.object({
+    issueId: z.uuid()
+});
+
+export const zGetPropertyIssueQuery = z.object({
     householdId: z.uuid()
 });
 
 /**
  * OK
  */
-export const zGetPropertyProjectResponse = zProjectResponse;
+export const zGetPropertyIssueResponse = zIssueResponse;
 
-export const zUpdatePropertyProjectBody = zProjectRequest;
+export const zUpdatePropertyIssueBody = zIssueRequest;
 
-export const zUpdatePropertyProjectPath = z.object({
-    projectId: z.uuid()
+export const zUpdatePropertyIssuePath = z.object({
+    issueId: z.uuid()
 });
 
 /**
  * OK
  */
-export const zUpdatePropertyProjectResponse = zProjectResponse;
-
-export const zGetPropertyProjectBudgetPath = z.object({
-    projectId: z.uuid()
-});
-
-export const zGetPropertyProjectBudgetQuery = z.object({
-    householdId: z.uuid()
-});
-
-/**
- * OK
- */
-export const zGetPropertyProjectBudgetResponse = zGetProjectBudgetResponse;
-
-export const zChangePropertyProjectStatusBody = zChangeProjectStatusRequest;
-
-export const zChangePropertyProjectStatusPath = z.object({
-    projectId: z.uuid()
-});
-
-/**
- * OK
- */
-export const zChangePropertyProjectStatusResponse = zChangeProjectStatusResponse;
-
-export const zGetPropertyProjectTasksPath = z.object({
-    projectId: z.uuid()
-});
-
-export const zGetPropertyProjectTasksQuery = z.object({
-    householdId: z.uuid()
-});
-
-export const zAddPropertyProjectTaskBody = zProjectTaskRequest;
-
-export const zAddPropertyProjectTaskPath = z.object({
-    projectId: z.uuid()
-});
-
-export const zDeletePropertyProjectTaskPath = z.object({
-    projectId: z.uuid(),
-    taskId: z.uuid()
-});
-
-export const zDeletePropertyProjectTaskQuery = z.object({
-    householdId: z.uuid()
-});
-
-export const zUpdatePropertyProjectTaskBody = zProjectTaskRequest;
-
-export const zUpdatePropertyProjectTaskPath = z.object({
-    projectId: z.uuid(),
-    taskId: z.uuid()
-});
-
-export const zReorderPropertyProjectTasksBody = zReorderTasksRequest;
-
-export const zReorderPropertyProjectTasksPath = z.object({
-    projectId: z.uuid()
-});
-
-export const zAddPropertyProjectLinkBody = zProjectLinkRequest;
-
-export const zAddPropertyProjectLinkPath = z.object({
-    projectId: z.uuid()
-});
-
-export const zRemovePropertyProjectLinkPath = z.object({
-    projectId: z.uuid(),
-    linkId: z.uuid()
-});
-
-export const zRemovePropertyProjectLinkQuery = z.object({
-    householdId: z.uuid()
-});
-
-export const zAddPropertyProjectAttachmentBody = z.object({
-    file: zIFormFile
-});
-
-export const zAddPropertyProjectAttachmentPath = z.object({
-    projectId: z.uuid()
-});
-
-export const zAddPropertyProjectAttachmentQuery = z.object({
-    householdId: z.uuid()
-});
-
-export const zGetPropertyProjectAttachmentContentPath = z.object({
-    projectId: z.uuid(),
-    attachmentId: z.uuid()
-});
-
-export const zGetPropertyProjectAttachmentContentQuery = z.object({
-    householdId: z.uuid()
-});
-
-export const zRemovePropertyProjectAttachmentPath = z.object({
-    projectId: z.uuid(),
-    attachmentId: z.uuid()
-});
-
-export const zRemovePropertyProjectAttachmentQuery = z.object({
-    householdId: z.uuid()
-});
-
-export const zListPropertyMaintenancePlansQuery = z.object({
-    householdId: z.uuid(),
-    activeOnly: z.boolean().optional()
-});
-
-/**
- * OK
- */
-export const zListPropertyMaintenancePlansResponse = zListMaintenancePlansResponse;
-
-export const zCreatePropertyMaintenancePlanBody = zMaintenancePlanRequest;
-
-/**
- * Created
- */
-export const zCreatePropertyMaintenancePlanResponse = zGetMaintenancePlanResponse;
+export const zUpdatePropertyIssueResponse = zIssueResponse;
 
 export const zDeletePropertyMaintenancePlanPath = z.object({
     planId: z.uuid()
@@ -2705,22 +3074,150 @@ export const zUpdatePropertyMaintenancePlanPath = z.object({
  */
 export const zUpdatePropertyMaintenancePlanResponse = zMaintenancePlanResponse;
 
-export const zDeactivatePropertyMaintenancePlanPath = z.object({
-    planId: z.uuid()
+export const zDeletePropertyProjectPath = z.object({
+    projectId: z.uuid()
 });
 
-export const zDeactivatePropertyMaintenancePlanQuery = z.object({
+export const zDeletePropertyProjectQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * No Content
+ */
+export const zDeletePropertyProjectResponse = z.void();
+
+export const zGetPropertyProjectPath = z.object({
+    projectId: z.uuid()
+});
+
+export const zGetPropertyProjectQuery = z.object({
     householdId: z.uuid()
 });
 
 /**
  * OK
  */
-export const zDeactivatePropertyMaintenancePlanResponse = zMaintenancePlanResponse;
+export const zGetPropertyProjectResponse = zProjectResponse;
 
-export const zListPropertyUpcomingMaintenanceOccurrencesQuery = z.object({
+export const zUpdatePropertyProjectBody = zProjectRequest;
+
+export const zUpdatePropertyProjectPath = z.object({
+    projectId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zUpdatePropertyProjectResponse = zProjectResponse;
+
+export const zDeletePropertyProjectTaskPath = z.object({
+    projectId: z.uuid(),
+    taskId: z.uuid()
+});
+
+export const zDeletePropertyProjectTaskQuery = z.object({
+    householdId: z.uuid()
+});
+
+export const zUpdatePropertyProjectTaskBody = zProjectTaskRequest;
+
+export const zUpdatePropertyProjectTaskPath = z.object({
+    projectId: z.uuid(),
+    taskId: z.uuid()
+});
+
+export const zGetPropertyProjectAttachmentContentPath = z.object({
+    projectId: z.uuid(),
+    attachmentId: z.uuid()
+});
+
+export const zGetPropertyProjectAttachmentContentQuery = z.object({
+    householdId: z.uuid()
+});
+
+export const zGetPropertyHistoryPhotoContentPath = z.object({
+    historyEntryId: z.uuid(),
+    blobKey: z.string()
+});
+
+export const zGetPropertyHistoryPhotoContentQuery = z.object({
+    householdId: z.uuid()
+});
+
+export const zGetPropertyActivitySummaryQuery = z.object({
     householdId: z.uuid(),
-    horizonDays: z.union([
+    since: z.iso.datetime().optional()
+});
+
+/**
+ * OK
+ */
+export const zGetPropertyActivitySummaryResponse = zPropertyActivitySummaryResponse;
+
+export const zGetPropertyProjectBudgetPath = z.object({
+    projectId: z.uuid()
+});
+
+export const zGetPropertyProjectBudgetQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zGetPropertyProjectBudgetResponse = zGetProjectBudgetResponse;
+
+export const zLinkPropertyIssueToMaintenanceOccurrenceBody = zLinkIssueRequest;
+
+export const zLinkPropertyIssueToMaintenanceOccurrencePath = z.object({
+    issueId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zLinkPropertyIssueToMaintenanceOccurrenceResponse = zIssueResponse;
+
+export const zLinkPropertyIssueToMaintenancePlanBody = zLinkIssueRequest;
+
+export const zLinkPropertyIssueToMaintenancePlanPath = z.object({
+    issueId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zLinkPropertyIssueToMaintenancePlanResponse = zIssueResponse;
+
+export const zListPropertyIssuesQuery = z.object({
+    householdId: z.uuid(),
+    status: zPropertyIssueStatus.optional(),
+    areaId: z.uuid().optional(),
+    severity: zPropertyIssueSeverity.optional(),
+    tagIds: z.array(z.uuid()).optional(),
+    isOverdue: z.boolean().optional(),
+    linkedProjectId: z.uuid().optional()
+});
+
+/**
+ * OK
+ */
+export const zListPropertyIssuesResponse = zListIssuesResponse;
+
+export const zReportPropertyIssueBody = zIssueRequest;
+
+/**
+ * Created
+ */
+export const zReportPropertyIssueResponse = zIssueResponse;
+
+export const zListPropertyActivityQuery = z.object({
+    householdId: z.uuid(),
+    since: z.iso.datetime().optional(),
+    targetType: z.string().optional(),
+    targetId: z.uuid().optional(),
+    limit: z.union([
         z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
         z.string().regex(/^-?(?:0|[1-9]\d*)$/)
     ]).optional()
@@ -2729,29 +3226,56 @@ export const zListPropertyUpcomingMaintenanceOccurrencesQuery = z.object({
 /**
  * OK
  */
+export const zListPropertyActivityResponse2 = zListPropertyActivityResponse;
+
+export const zListPropertyTimelineQuery = z.object({
+    householdId: z.uuid(),
+    year: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).optional(),
+    areaId: z.uuid().optional(),
+    type: z.string().optional(),
+    tagIds: z.array(z.uuid()).optional(),
+    offset: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).optional(),
+    limit: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).optional()
+});
+
+/**
+ * OK
+ */
+export const zListPropertyTimelineResponse = zListTimelineResponse;
+
+export const zListPropertyUpcomingMaintenanceOccurrencesQuery = z.object({
+    householdId: z.uuid(),
+    horizonDays: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).optional(),
+    isOverdue: z.boolean().optional()
+});
+
+/**
+ * OK
+ */
 export const zListPropertyUpcomingMaintenanceOccurrencesResponse = zListUpcomingOccurrencesResponse;
 
-export const zCompletePropertyMaintenanceOccurrenceBody = zCompleteOccurrenceRequest;
+export const zPromotePropertyIssueToProjectBody = zPromoteIssueToProjectRequest;
 
-export const zCompletePropertyMaintenanceOccurrencePath = z.object({
-    occurrenceId: z.uuid()
+export const zPromotePropertyIssueToProjectPath = z.object({
+    issueId: z.uuid()
 });
 
 /**
- * OK
+ * Created
  */
-export const zCompletePropertyMaintenanceOccurrenceResponse = zCompleteOccurrenceResponse;
-
-export const zSkipPropertyMaintenanceOccurrenceBody = zSkipOccurrenceRequest;
-
-export const zSkipPropertyMaintenanceOccurrencePath = z.object({
-    occurrenceId: z.uuid()
-});
-
-/**
- * OK
- */
-export const zSkipPropertyMaintenanceOccurrenceResponse = zSkipOccurrenceResponse;
+export const zPromotePropertyIssueToProjectResponse = zPromoteIssueToProjectResponse;
 
 export const zPromotePropertyMaintenanceOccurrenceBody = zPromoteOccurrenceRequest;
 
@@ -2764,60 +3288,108 @@ export const zPromotePropertyMaintenanceOccurrencePath = z.object({
  */
 export const zPromotePropertyMaintenanceOccurrenceResponse = zPromoteOccurrenceResponse;
 
-export const zListPropertyHistoryQuery = z.object({
-    householdId: z.uuid(),
-    year: z.union([
-        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
-    ]).optional(),
-    area: z.string().optional(),
-    type: zHistoryEntryType.optional()
+export const zRemovePropertyProjectAttachmentPath = z.object({
+    projectId: z.uuid(),
+    attachmentId: z.uuid()
+});
+
+export const zRemovePropertyProjectAttachmentQuery = z.object({
+    householdId: z.uuid()
+});
+
+export const zRemovePropertyProjectLinkPath = z.object({
+    projectId: z.uuid(),
+    linkId: z.uuid()
+});
+
+export const zRemovePropertyProjectLinkQuery = z.object({
+    householdId: z.uuid()
+});
+
+export const zReorderPropertyAreasBody = zReorderAreasRequest;
+
+/**
+ * OK
+ */
+export const zReorderPropertyAreasResponse = zListAreasResponse;
+
+export const zReorderPropertyProjectTasksBody = zReorderTasksRequest;
+
+export const zReorderPropertyProjectTasksPath = z.object({
+    projectId: z.uuid()
+});
+
+export const zSkipPropertyMaintenanceOccurrenceBody = zSkipOccurrenceRequest;
+
+export const zSkipPropertyMaintenanceOccurrencePath = z.object({
+    occurrenceId: z.uuid()
 });
 
 /**
  * OK
  */
-export const zListPropertyHistoryResponse = zListHistoryResponse;
+export const zSkipPropertyMaintenanceOccurrenceResponse = zSkipOccurrenceResponse;
 
-export const zCreatePropertyHistoryEntryBody = zHistoryEntryRequest;
-
-/**
- * Created
- */
-export const zCreatePropertyHistoryEntryResponse = zHistoryEntryResponse;
-
-export const zDeletePropertyHistoryEntryPath = z.object({
-    historyEntryId: z.uuid()
+export const zUnarchivePropertyAreaPath = z.object({
+    areaId: z.uuid()
 });
 
-export const zDeletePropertyHistoryEntryQuery = z.object({
+export const zUnarchivePropertyAreaQuery = z.object({
     householdId: z.uuid()
-});
-
-/**
- * No Content
- */
-export const zDeletePropertyHistoryEntryResponse = z.void();
-
-export const zUpdatePropertyHistoryEntryBody = zHistoryEntryRequest;
-
-export const zUpdatePropertyHistoryEntryPath = z.object({
-    historyEntryId: z.uuid()
 });
 
 /**
  * OK
  */
-export const zUpdatePropertyHistoryEntryResponse = zHistoryEntryResponse;
+export const zUnarchivePropertyAreaResponse = zPropertyAreaResponse;
 
-export const zGetPropertyHistoryPhotoContentPath = z.object({
-    historyEntryId: z.uuid(),
-    blobKey: z.string()
+export const zUnarchivePropertyTagPath = z.object({
+    tagId: z.uuid()
 });
 
-export const zGetPropertyHistoryPhotoContentQuery = z.object({
+export const zUnarchivePropertyTagQuery = z.object({
     householdId: z.uuid()
 });
+
+/**
+ * OK
+ */
+export const zUnarchivePropertyTagResponse = zPropertyTagResponse;
+
+export const zUnlinkPropertyIssuePath = z.object({
+    issueId: z.uuid()
+});
+
+export const zUnlinkPropertyIssueQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zUnlinkPropertyIssueResponse = zIssueResponse;
+
+export const zUpdatePropertyAreaBody = zPropertyAreaRequest;
+
+export const zUpdatePropertyAreaPath = z.object({
+    areaId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zUpdatePropertyAreaResponse = zPropertyAreaResponse;
+
+export const zUpdatePropertyTagBody = zPropertyTagRequest;
+
+export const zUpdatePropertyTagPath = z.object({
+    tagId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zUpdatePropertyTagResponse = zPropertyTagResponse;
 
 export const zRegisterBody = zRegisterRequest;
 

@@ -1,10 +1,10 @@
 import { publicUser } from "@/lib/backend";
-import { getUsableServerSession } from "@/lib/server-auth";
+import { ensureUsableServerSession } from "@/lib/server-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const session = await getUsableServerSession();
+  const session = await ensureUsableServerSession();
 
   if (!session?.user) {
     return Response.json(

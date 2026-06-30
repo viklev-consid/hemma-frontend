@@ -50,6 +50,7 @@ import {
   type ProblemDetails,
 } from "@/api/problems";
 import { Money, MoneyInput } from "@/components/economy/money";
+import { OverdueBadge } from "@/components/property/overdue-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Field,
@@ -83,6 +84,11 @@ import {
   validateAttachmentFile,
 } from "@/lib/property/attachment";
 import { PROJECT_TASK_STATUS_OPTIONS } from "@/lib/property/enums";
+import {
+  FOCUS_RING_CLASS,
+  focusElementId,
+  useFocusTarget,
+} from "@/lib/property/use-focus-target";
 import { cn } from "@/lib/utils";
 
 const TASK_TITLE_MAX = 160;
@@ -176,6 +182,11 @@ function ProjectTasksSection({
     [project.tasks],
   );
 
+  // Deep-link focus (§ Phase 12): a notification can target a project task;
+  // scroll to and flash the row. Tasks ship with the prefetched project, so
+  // they're present on first paint — focus as soon as there's a row.
+  const { highlightedId } = useFocusTarget("task", tasks.length > 0);
+
   return (
     <section className="grid gap-3 border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -198,6 +209,7 @@ function ProjectTasksSection({
               householdSlug={householdSlug}
               projectId={project.projectId}
               canWrite={canWrite}
+              highlighted={highlightedId === task.taskId}
             />
           ))}
         </div>
@@ -221,6 +233,7 @@ function ProjectTaskRow({
   householdSlug,
   projectId,
   canWrite,
+  highlighted,
 }: {
   task: ProjectTaskResponse;
   tasks: ProjectTaskResponse[];
@@ -229,6 +242,7 @@ function ProjectTaskRow({
   householdSlug: string;
   projectId: string;
   canWrite: boolean;
+  highlighted: boolean;
 }) {
   const t = useTranslations("property.projects.detail.tasks");
   const te = useTranslations("property.enums.taskStatus");
@@ -281,11 +295,21 @@ function ProjectTaskRow({
   }
 
   return (
-    <div className="grid gap-3 border p-3 sm:grid-cols-[1fr_auto]">
+    <div
+      id={focusElementId("task", task.taskId)}
+      className={cn(
+        "grid gap-3 border p-3 sm:grid-cols-[1fr_auto]",
+        highlighted && FOCUS_RING_CLASS,
+      )}
+    >
       <div className="grid gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-sm">{task.title}</span>
           <span className="border px-2 py-0.5 text-xs">{te(task.status)}</span>
+          <OverdueBadge
+            isOverdue={task.isOverdue}
+            daysOverdue={task.daysOverdue}
+          />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>

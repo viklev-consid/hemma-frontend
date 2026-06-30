@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import {
   getIronSession,
+  sealData,
   unsealData,
   type IronSession,
   type SessionOptions,
@@ -72,6 +73,23 @@ export function shouldRefreshSession(session: SessionData) {
     session.expiresAt && session.expiresAt * 1000 - Date.now() < 60_000,
   );
 }
+
+// Seals a session payload into the cookie value byte-for-byte the same way
+// `session.save()` does, so the proxy can write a refreshed cookie that
+// round-trips through `unsealSessionCookie`/`getSession()` identically.
+export async function sealSessionCookie(data: SessionData): Promise<string> {
+  return sealData(data, {
+    password: sessionOptions.password,
+    ttl: SESSION_TTL_SECONDS,
+  });
+}
+
+// Mirrors iron-session's `computeCookieMaxAge` (ttl minus its 60s skew), so the
+// proxy-written cookie has the same `maxAge` as one produced by `session.save()`.
+export const sessionCookieSetOptions = {
+  ...sessionOptions.cookieOptions,
+  maxAge: SESSION_TTL_SECONDS - 60,
+};
 
 export async function unsealSessionCookie(
   value?: string,

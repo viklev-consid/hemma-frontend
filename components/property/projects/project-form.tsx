@@ -6,7 +6,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import type { ProjectResponse, ProjectStatus } from "@/api/generated";
+import type {
+  ProjectPriority,
+  ProjectResponse,
+  ProjectStatus,
+} from "@/api/generated";
 import {
   createPropertyProjectMutation,
   getPropertyProjectQueryKey,
@@ -20,6 +24,7 @@ import {
   type ProblemDetails,
 } from "@/api/problems";
 import { MoneyInput } from "@/components/economy/money";
+import { AreaPicker } from "@/components/property/area-picker";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -40,12 +45,14 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { isValidMoneyAmount, toMoneyRequest } from "@/lib/economy/money";
 import { useHousehold } from "@/lib/household-context";
-import { PROJECT_STATUS_OPTIONS } from "@/lib/property/enums";
+import {
+  PROJECT_PRIORITY_OPTIONS,
+  PROJECT_STATUS_OPTIONS,
+} from "@/lib/property/enums";
 
 // Field limits (Property plan §1.11) — enforced in the UI; the backend returns
 // 422 for anything longer, mapped through the ProblemDetails handler.
 const NAME_MAX = 160;
-const AREA_MAX = 100;
 const DESCRIPTION_MAX = 2000;
 const NOTES_MAX = 4000;
 
@@ -63,6 +70,7 @@ export function ProjectForm({
 }: ProjectFormProps) {
   const t = useTranslations("property.projects.form");
   const te = useTranslations("property.enums.projectStatus");
+  const tp = useTranslations("property.enums.projectPriority");
   const queryClient = useQueryClient();
   const { householdId } = useHousehold();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -115,7 +123,10 @@ export function ProjectForm({
     defaultValues: {
       name: project?.name ?? "",
       status: (project?.status ?? "Planning") as ProjectStatus,
-      area: project?.area ?? "",
+      // Defaults to "Medium" when unset so the required ProjectRequest.priority
+      // field is always sent.
+      priority: (project?.priority ?? "Medium") as ProjectPriority,
+      areaId: project?.areaId ?? null,
       description: project?.description ?? "",
       targetStartDate: project?.targetStartDate ?? "",
       targetEndDate: project?.targetEndDate ?? "",
@@ -153,7 +164,8 @@ export function ProjectForm({
         householdId,
         name,
         status: value.status,
-        area: value.area.trim() || null,
+        priority: value.priority,
+        areaId: value.areaId,
         description: value.description.trim() || null,
         targetStartDate: start,
         targetEndDate: end,
@@ -240,21 +252,48 @@ export function ProjectForm({
           )}
         </form.Field>
 
-        <form.Field name="area">
+        <form.Field name="priority">
           {(field) => (
-            <Field data-invalid={Boolean(fieldErrors.area)}>
+            <Field>
+              <FieldLabel htmlFor={field.name}>
+                {t("priority.label")}
+              </FieldLabel>
+              <FieldContent>
+                <Select
+                  value={field.state.value}
+                  onValueChange={(value) => {
+                    if (value) field.handleChange(value as ProjectPriority);
+                  }}
+                >
+                  <SelectTrigger id={field.name}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PROJECT_PRIORITY_OPTIONS.map((priority) => (
+                      <SelectItem key={priority} value={priority}>
+                        {tp(priority)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FieldContent>
+            </Field>
+          )}
+        </form.Field>
+
+        <form.Field name="areaId">
+          {(field) => (
+            <Field data-invalid={Boolean(fieldErrors.areaId)}>
               <FieldLabel htmlFor={field.name}>{t("area.label")}</FieldLabel>
               <FieldContent>
-                <Input
+                <AreaPicker
                   id={field.name}
-                  type="text"
-                  maxLength={AREA_MAX}
                   value={field.state.value}
-                  placeholder={t("area.placeholder")}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={Boolean(fieldErrors.area)}
+                  onChange={field.handleChange}
+                  selectedAreaName={project?.areaName}
+                  ariaInvalid={Boolean(fieldErrors.areaId)}
                 />
-                <FieldError>{fieldErrors.area}</FieldError>
+                <FieldError>{fieldErrors.areaId}</FieldError>
               </FieldContent>
             </Field>
           )}
