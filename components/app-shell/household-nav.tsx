@@ -122,9 +122,14 @@ export function HouseholdNav() {
           {economyExpanded ? (
             <SidebarMenuSub>
               {ECONOMY_NAV_ITEMS.map((item) => {
-                const href = `${economyHref}/${item.path}`;
-                const active =
-                  pathname === href || pathname.startsWith(`${href}/`);
+                // An empty path is the section root (the overview). Match it
+                // exactly so it isn't flagged active on every sub-route.
+                const href = item.path
+                  ? `${economyHref}/${item.path}`
+                  : economyHref;
+                const active = item.path
+                  ? pathname === href || pathname.startsWith(`${href}/`)
+                  : pathname === href;
 
                 return (
                   <SidebarMenuSubItem key={item.key}>

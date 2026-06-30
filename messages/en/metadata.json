@@ -59,6 +59,7 @@
       "audit": "Audit | Hemma"
     },
     "economy": {
+      "overview": "Overview | Hemma",
       "setup": "Set up economy | Hemma",
       "budget": "Budget | Hemma",
       "accounts": "Accounts | Hemma",

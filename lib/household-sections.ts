@@ -9,6 +9,10 @@
  */
 
 export const ECONOMY_NAV_ITEMS = [
+  // Overview lives at the economy root, so its `path` is empty — the sidebar
+  // resolves an empty path to the section root and matches it exactly (never
+  // as a prefix, which would light it up on every sub-route).
+  { key: "overview", path: "" },
   { key: "transactions", path: "transactions" },
   { key: "transfers", path: "transfers" },
   { key: "budget", path: "budget" },
