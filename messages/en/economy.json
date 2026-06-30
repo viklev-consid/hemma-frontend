@@ -188,6 +188,26 @@
       "receiptAttached": "Receipt attached",
       "receiptFailed": "Transaction saved, but the receipt didn't upload. Try attaching it again."
     },
+    "edit": {
+      "title": "Edit transaction",
+      "description": "Update the details of this transaction.",
+      "submit": "Save changes",
+      "submitting": "Saving…",
+      "saved": "Transaction updated"
+    },
+    "actions": {
+      "menu": "Transaction actions",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "delete": {
+      "title": "Delete transaction?",
+      "description": "This permanently deletes the transaction and any attached receipt. This can't be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "deleted": "Transaction deleted"
+    },
     "list": {
       "searchPlaceholder": "Search notes…",
       "filters": {
@@ -479,6 +499,11 @@
       },
       "uncategorized": "Uncategorized",
       "subscriptionHint": "Matches subscription",
+      "recurringBill": {
+        "placeholder": "Settles a recurring bill?",
+        "none": "Not a recurring bill",
+        "option": "{name} · due {date}"
+      },
       "includedErrorsHint": "Some selected rows have errors and can't be imported. Deselect them to continue.",
       "back": "Back",
       "committing": "Importing…",
@@ -494,6 +519,10 @@
       },
       "unknownCategory": "Unknown category",
       "ruleCreated": "Rule created",
+      "recurringBillSkipped": {
+        "title": "Some recurring bill links were skipped",
+        "description": "One or more selected recurring bills were already settled, but the transactions were still imported."
+      },
       "suggestions": {
         "title": "Save as rules?",
         "description": "Create rules from this import to auto-categorize next time.",

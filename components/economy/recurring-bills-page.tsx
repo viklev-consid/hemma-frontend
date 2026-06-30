@@ -150,10 +150,7 @@ export function RecurringBillsPage() {
           </div>
           <ul className="grid gap-2">
             {inbox.map((item) => (
-              <InboxRow
-                key={`${item.recurringBillId}:${item.dueOn}`}
-                item={item}
-              />
+              <InboxRow key={item.occurrenceId} item={item} />
             ))}
           </ul>
         </section>
@@ -225,7 +222,7 @@ function InboxRow({ item }: { item: ConfirmableOccurrence }) {
     }
     const parsed = zConfirmEstimatedBillRequest.safeParse({
       householdId,
-      transactionId: item.transactionId,
+      occurrenceId: item.occurrenceId,
       amount: toMoneyRequest(amount),
       occurredOn,
     });
@@ -355,7 +352,7 @@ function BillCard({
           <ul className="grid gap-1.5">
             {bill.pendingOccurrences.map((occ) => (
               <OccurrenceRow
-                key={occ.dueOn}
+                key={occ.occurrenceId}
                 recurringBillId={bill.recurringBillId}
                 occurrence={occ}
               />

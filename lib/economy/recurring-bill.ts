@@ -41,10 +41,10 @@ export const OCCURRENCE_STATE = {
 export type ConfirmableOccurrence = {
   recurringBillId: string;
   billName: string;
-  /** Non-null: the posted transaction the confirm targets. */
-  transactionId: string;
+  /** The pending occurrence the confirm targets. */
+  occurrenceId: string;
   dueOn: string;
-  /** The estimate's posted amount, used as the confirm input's default. */
+  /** The estimate's amount, used as the confirm input's default. */
   amount: RecurringBillResponse["amount"];
   occurrence: RecurringBillOccurrenceResponse;
 };
@@ -52,10 +52,12 @@ export type ConfirmableOccurrence = {
 /**
  * The confirmation-inbox source, derived client-side from the same
  * `listEconomyRecurringBills` response (there is no separate occurrence
- * endpoint). The confirmable set = pending occurrences on `Estimated` bills
- * that have a non-null `transactionId` (you can't confirm an occurrence with no
- * posted transaction yet). Gating on `transactionId != null` is the robust
- * check — see open-Q #3 in the Phase 3 plan.
+ * endpoint). The confirmable set = `Pending` occurrences on `Estimated` bills.
+ *
+ * Estimated bills no longer post a placeholder transaction up front: a pending
+ * occurrence carries an `occurrenceId` and a null `transactionId` until it is
+ * confirmed. So the gate is `state === Pending` — confirming sends the
+ * `occurrenceId`, not a transaction id.
  */
 export function confirmableOccurrences(
   bills: RecurringBillResponse[],
@@ -63,17 +65,11 @@ export function confirmableOccurrences(
   return bills.flatMap((bill) =>
     bill.type === RECURRING_BILL_TYPE.Estimated
       ? bill.pendingOccurrences
-          .filter(
-            (
-              occ,
-            ): occ is RecurringBillOccurrenceResponse & {
-              transactionId: string;
-            } => occ.transactionId !== null,
-          )
+          .filter((occ) => occ.state === OCCURRENCE_STATE.Pending)
           .map((occ) => ({
             recurringBillId: bill.recurringBillId,
             billName: bill.name,
-            transactionId: occ.transactionId,
+            occurrenceId: occ.occurrenceId,
             dueOn: occ.dueOn,
             amount: bill.amount,
             occurrence: occ,

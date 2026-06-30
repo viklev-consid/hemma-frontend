@@ -714,6 +714,110 @@
         ]
       }
     },
+    "/v1/economy/transactions/{transactionId}": {
+      "put": {
+        "tags": [
+          "Hemma.Api"
+        ],
+        "summary": "Update an economy expense or income transaction.",
+        "operationId": "UpdateEconomyTransaction",
+        "parameters": [
+          {
+            "name": "transactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTransactionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Hemma.Api"
+        ],
+        "summary": "Delete an economy expense or income transaction.",
+        "operationId": "DeleteEconomyTransaction",
+        "parameters": [
+          {
+            "name": "transactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "householdId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/v1/economy/transactions/{transactionId}/receipt": {
       "post": {
         "tags": [
@@ -1215,7 +1319,7 @@
         "tags": [
           "Hemma.Api"
         ],
-        "summary": "Confirm a pending estimated recurring bill with the actual amount.",
+        "summary": "Settle a pending estimated recurring bill occurrence with the actual amount.",
         "operationId": "ConfirmEconomyEstimatedBill",
         "parameters": [
           {
@@ -5955,7 +6059,7 @@
             "name": "type",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/HistoryEntryType"
             }
           },
           {
@@ -9319,6 +9423,15 @@
             "items": {
               "$ref": "#/components/schemas/ImportRuleSuggestionResponse"
             }
+          },
+          "skippedRecurringBillLinkCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -9434,7 +9547,7 @@
       "ConfirmEstimatedBillRequest": {
         "required": [
           "householdId",
-          "transactionId",
+          "occurrenceId",
           "amount",
           "occurredOn"
         ],
@@ -9444,7 +9557,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "transactionId": {
+          "occurrenceId": {
             "type": "string",
             "format": "uuid"
           },
@@ -11203,6 +11316,7 @@
           "duplicateState",
           "rowFingerprint",
           "suggestedSubscriptionMatches",
+          "suggestedRecurringBillMatches",
           "errors"
         ],
         "type": "object",
@@ -11293,6 +11407,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SubscriptionMatchSuggestionResponse"
+            }
+          },
+          "suggestedRecurringBillMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringBillMatchSuggestionResponse"
             }
           },
           "errors": {
@@ -12991,6 +13111,13 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "recurringBillOccurrenceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -13828,7 +13955,7 @@
             ]
           },
           "status": {
-            "type": "string"
+            "$ref": "#/components/schemas/ProjectStatus"
           },
           "areaId": {
             "type": [
@@ -14036,7 +14163,7 @@
             "format": "uuid"
           },
           "verb": {
-            "type": "string"
+            "$ref": "#/components/schemas/PropertyActivityVerb"
           },
           "targetType": {
             "$ref": "#/components/schemas/PropertyActivityTargetType"
@@ -14097,6 +14224,18 @@
           "MaintenanceOccurrence",
           "PropertyIssue",
           "HistoryEntry"
+        ],
+        "type": "string"
+      },
+      "PropertyActivityVerb": {
+        "enum": [
+          "ProjectCreated",
+          "ProjectStatusChanged",
+          "MaintenanceCompleted",
+          "IssueReported",
+          "IssueStatusChanged",
+          "HistoryEntryCreated",
+          "OccurrenceSnoozed"
         ],
         "type": "string"
       },
@@ -14303,14 +14442,67 @@
         ],
         "type": "string"
       },
+      "RecurringBillMatchSuggestionResponse": {
+        "required": [
+          "recurringBillId",
+          "occurrenceId",
+          "name",
+          "dueOn",
+          "expectedAmount",
+          "dayDelta",
+          "amountDelta"
+        ],
+        "type": "object",
+        "properties": {
+          "recurringBillId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurrenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "expectedAmount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "dayDelta": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "amountDelta": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "RecurringBillOccurrenceResponse": {
         "required": [
+          "occurrenceId",
           "dueOn",
           "state",
           "transactionId"
         ],
         "type": "object",
         "properties": {
+          "occurrenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "dueOn": {
             "type": "string",
             "format": "date"
@@ -15613,6 +15805,59 @@
           },
           "displayName": {
             "type": "string"
+          }
+        }
+      },
+      "UpdateTransactionRequest": {
+        "required": [
+          "householdId",
+          "accountId",
+          "categoryId",
+          "amount",
+          "occurredOn",
+          "note",
+          "kind",
+          "payerId"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "payerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
