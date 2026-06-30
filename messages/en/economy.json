@@ -2,6 +2,7 @@
   "shell": {
     "nav": {
       "label": "Economy sections",
+      "overview": "Overview",
       "transactions": "Transactions",
       "transfers": "Transfers",
       "budget": "Budget",
@@ -17,6 +18,44 @@
     "error": {
       "title": "Couldn't load economy",
       "description": "Something went wrong loading this household's economy. Try again in a moment."
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "description": "Where your household stands this month.",
+    "balances": {
+      "title": "Balances",
+      "spending": "Spending",
+      "savings": "Savings",
+      "view": "Manage accounts",
+      "empty": "No accounts yet.",
+      "emptyAction": "Add an account"
+    },
+    "budget": {
+      "title": "Budget pace",
+      "elapsed": "{elapsed}% through the period",
+      "onTrack": "All categories on track",
+      "overPace": "{count, plural, one {# category over pace} other {# categories over pace}}",
+      "spent": "{spent}% spent",
+      "view": "View budget",
+      "empty": "No budget set for this period.",
+      "emptyAction": "Set up budget"
+    },
+    "upcoming": {
+      "title": "Upcoming bills",
+      "due": "Due {date}",
+      "needsConfirm": "{count, plural, one {# bill needs confirmation} other {# bills need confirmation}}",
+      "review": "Review",
+      "view": "View all bills",
+      "empty": "No upcoming bills.",
+      "emptyAction": "Add a recurring bill"
+    },
+    "actions": {
+      "title": "Quick actions",
+      "addTransaction": "Add transaction",
+      "addBill": "Add recurring bill",
+      "import": "Import statement",
+      "budget": "Open budget"
     }
   },
   "setup": {
