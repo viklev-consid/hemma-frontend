@@ -33,6 +33,7 @@ import type {
 import { handleProblem, type ProblemDetails } from "@/api/problems";
 import { ImportPreviewSkeleton } from "@/components/economy/economy-skeletons";
 import { Money } from "@/components/economy/money";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -83,6 +84,7 @@ import { useHousehold } from "@/lib/household-context";
 
 const UNCATEGORIZED = "__none__";
 const NO_COLUMN = "__nocol__";
+const NO_RECURRING_BILL = "__nobill__";
 
 /**
  * CSV import wizard. One route, internal steps via `?step=`; the target account
@@ -113,6 +115,12 @@ export function ImportWizard({ slug }: { slug: string }) {
   const [rowCategory, setRowCategory] = useState<Record<string, string | null>>(
     {},
   );
+  // Per-row selected recurring-bill occurrence to settle (keyed by rowNumber).
+  // Submitted as `recurringBillOccurrenceId` on commit so the backend links the
+  // imported transaction to the pending occurrence instead of double-counting.
+  const [rowRecurringBill, setRowRecurringBill] = useState<
+    Record<string, string | null>
+  >({});
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [committed, setCommitted] = useState<CommitImportResponse | null>(null);
 
@@ -134,6 +142,7 @@ export function ImportWizard({ slug }: { slug: string }) {
     setNormalizedRows([]);
     setPreview(null);
     setRowCategory({});
+    setRowRecurringBill({});
     setExcluded(new Set());
     setCommitted(null);
   };
@@ -145,6 +154,7 @@ export function ImportWizard({ slug }: { slug: string }) {
     setPreview(null);
     setCommitted(null);
     setRowCategory({});
+    setRowRecurringBill({});
     setExcluded(new Set());
     setNormalizedRows([]);
     setParsed(next);
@@ -168,6 +178,9 @@ export function ImportWizard({ slug }: { slug: string }) {
       }
     }
     setRowCategory(category);
+    // No recurring-bill link is preselected — the user opts in per row from the
+    // suggested matches (a suggestion is a hint, not a default).
+    setRowRecurringBill({});
     setExcluded(exclude);
     setPreview(response);
     setStep("preview");
@@ -207,6 +220,8 @@ export function ImportWizard({ slug }: { slug: string }) {
           preview={preview}
           rowCategory={rowCategory}
           setRowCategory={setRowCategory}
+          rowRecurringBill={rowRecurringBill}
+          setRowRecurringBill={setRowRecurringBill}
           excluded={excluded}
           setExcluded={setExcluded}
           normalizedRows={normalizedRows}
@@ -502,6 +517,8 @@ function PreviewStep({
   preview,
   rowCategory,
   setRowCategory,
+  rowRecurringBill,
+  setRowRecurringBill,
   excluded,
   setExcluded,
   normalizedRows,
@@ -512,6 +529,10 @@ function PreviewStep({
   preview: PreviewImportResponse;
   rowCategory: Record<string, string | null>;
   setRowCategory: React.Dispatch<
+    React.SetStateAction<Record<string, string | null>>
+  >;
+  rowRecurringBill: Record<string, string | null>;
+  setRowRecurringBill: React.Dispatch<
     React.SetStateAction<Record<string, string | null>>
   >;
   excluded: Set<string>;
@@ -571,6 +592,9 @@ function PreviewStep({
         return {
           ...(original ?? fallbackRow(row)),
           categoryId: rowCategory[key] ?? null,
+          // Link to a pending recurring-bill occurrence if the user picked one.
+          // Omit (rather than null) when unselected to keep the payload clean.
+          recurringBillOccurrenceId: rowRecurringBill[key] ?? undefined,
         };
       });
     commitMutation.mutate({
@@ -608,6 +632,13 @@ function PreviewStep({
               category={rowCategory[String(row.rowNumber)] ?? null}
               onCategoryChange={(value) =>
                 setRowCategory((prev) => ({
+                  ...prev,
+                  [String(row.rowNumber)]: value,
+                }))
+              }
+              recurringBill={rowRecurringBill[String(row.rowNumber)] ?? null}
+              onRecurringBillChange={(value) =>
+                setRowRecurringBill((prev) => ({
                   ...prev,
                   [String(row.rowNumber)]: value,
                 }))
@@ -650,6 +681,8 @@ function PreviewRow({
   onIncludedChange,
   category,
   onCategoryChange,
+  recurringBill,
+  onRecurringBillChange,
 }: {
   row: ImportRowResponse;
   flatCategories: ReturnType<typeof flattenCategories>;
@@ -657,11 +690,14 @@ function PreviewRow({
   onIncludedChange: (included: boolean) => void;
   category: string | null;
   onCategoryChange: (value: string | null) => void;
+  recurringBill: string | null;
+  onRecurringBillChange: (value: string | null) => void;
 }) {
   const t = useTranslations("economy.import.preview");
   const chip = duplicateChip(row.duplicateState);
   const label =
     row.description ?? row.counterparty ?? row.rawDescription ?? "—";
+  const recurringMatches = row.suggestedRecurringBillMatches;
 
   return (
     <li className="grid gap-2 border px-3 py-2.5">
@@ -714,6 +750,34 @@ function PreviewRow({
           <Badge variant="outline">{t("subscriptionHint")}</Badge>
         ) : null}
       </div>
+
+      {recurringMatches.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 pl-6">
+          <Select
+            value={recurringBill ?? NO_RECURRING_BILL}
+            onValueChange={(value) =>
+              onRecurringBillChange(value === NO_RECURRING_BILL ? null : value)
+            }
+          >
+            <SelectTrigger size="sm" className="w-64">
+              <SelectValue placeholder={t("recurringBill.placeholder")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_RECURRING_BILL}>
+                {t("recurringBill.none")}
+              </SelectItem>
+              {recurringMatches.map((match) => (
+                <SelectItem key={match.occurrenceId} value={match.occurrenceId}>
+                  {t("recurringBill.option", {
+                    name: match.name,
+                    date: formatEconomyDate(match.dueOn),
+                  })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
 
       {row.errors.length > 0 ? (
         <ul className="grid gap-0.5 pl-6">
@@ -834,6 +898,15 @@ function DoneStep({
           </span>
         </div>
       </div>
+
+      {Number(committed.skippedRecurringBillLinkCount ?? 0) > 0 ? (
+        <Alert>
+          <AlertTitle>{t("recurringBillSkipped.title")}</AlertTitle>
+          <AlertDescription>
+            {t("recurringBillSkipped.description")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       {suggestions.length > 0 ? (
         <section className="grid gap-2">

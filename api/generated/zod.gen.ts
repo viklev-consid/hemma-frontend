@@ -651,7 +651,7 @@ export const zBudgetSummaryLineResponse = z.object({
 
 export const zConfirmEstimatedBillRequest = z.object({
     householdId: z.uuid(),
-    transactionId: z.uuid(),
+    occurrenceId: z.uuid(),
     amount: zMoneyDto,
     occurredOn: z.iso.date()
 });
@@ -772,7 +772,8 @@ export const zNormalizedImportRowRequest = z.object({
     reference: z.string().nullable(),
     balanceAfter: zMoneyDto.nullable(),
     rawDescription: z.string().nullable(),
-    categoryId: z.uuid().nullable()
+    categoryId: z.uuid().nullable(),
+    recurringBillOccurrenceId: z.uuid().nullish()
 });
 
 export const zCommitImportRequest = z.object({
@@ -1033,7 +1034,7 @@ export const zPromoteIssueToProjectRequest = z.object({
     householdId: z.uuid(),
     name: z.string(),
     description: z.string().nullable(),
-    status: z.string(),
+    status: zProjectStatus,
     areaId: z.uuid().nullable(),
     priority: zProjectPriority,
     targetStartDate: z.iso.date().nullable(),
@@ -1075,12 +1076,22 @@ export const zPropertyActivityTargetType = z.enum([
     'HistoryEntry'
 ]);
 
+export const zPropertyActivityVerb = z.enum([
+    'ProjectCreated',
+    'ProjectStatusChanged',
+    'MaintenanceCompleted',
+    'IssueReported',
+    'IssueStatusChanged',
+    'HistoryEntryCreated',
+    'OccurrenceSnoozed'
+]);
+
 export const zPropertyActivityItemResponse = z.object({
     activityId: z.uuid(),
     householdId: z.uuid(),
     occurredAt: z.iso.datetime(),
     actorId: z.uuid().nullable(),
-    verb: z.string(),
+    verb: zPropertyActivityVerb,
     targetType: zPropertyActivityTargetType,
     targetId: z.uuid(),
     summary: z.string(),
@@ -1336,6 +1347,22 @@ export const zAssignTagsResponse = z.object({
 
 export const zRecurringBillDirection = z.enum(['Expense', 'Income']);
 
+export const zRecurringBillMatchSuggestionResponse = z.object({
+    recurringBillId: z.uuid(),
+    occurrenceId: z.uuid(),
+    name: z.string(),
+    dueOn: z.iso.date(),
+    expectedAmount: zMoneyDto,
+    dayDelta: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]),
+    amountDelta: z.union([
+        z.number(),
+        z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)
+    ])
+});
+
 export const zRecurringBillOccurrenceState = z.enum([
     'Pending',
     'Posted',
@@ -1345,6 +1372,7 @@ export const zRecurringBillOccurrenceState = z.enum([
 ]);
 
 export const zRecurringBillOccurrenceResponse = z.object({
+    occurrenceId: z.uuid(),
     dueOn: z.iso.date(),
     state: zRecurringBillOccurrenceState,
     transactionId: z.uuid().nullable()
@@ -1614,6 +1642,7 @@ export const zImportRowResponse = z.object({
     duplicateState: zImportDuplicateState,
     rowFingerprint: z.string(),
     suggestedSubscriptionMatches: z.array(zSubscriptionMatchSuggestionResponse),
+    suggestedRecurringBillMatches: z.array(zRecurringBillMatchSuggestionResponse),
     errors: z.array(zImportRowValidationErrorResponse)
 });
 
@@ -1797,7 +1826,11 @@ export const zCommitImportResponse = z.object({
         z.string().regex(/^-?(?:0|[1-9]\d*)$/)
     ]),
     transactions: z.array(zTransactionResponse),
-    suggestedRules: z.array(zImportRuleSuggestionResponse)
+    suggestedRules: z.array(zImportRuleSuggestionResponse),
+    skippedRecurringBillLinkCount: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).optional().default(0)
 });
 
 export const zListTransactionsForProjectResponse = z.object({
@@ -1953,6 +1986,17 @@ export const zUpdateProfileResponse = z.object({
     displayName: z.string()
 });
 
+export const zUpdateTransactionRequest = z.object({
+    householdId: z.uuid(),
+    accountId: z.uuid(),
+    categoryId: z.uuid().nullable(),
+    amount: zMoneyDto,
+    occurredOn: z.iso.date(),
+    note: z.string().nullable(),
+    kind: z.string(),
+    payerId: z.uuid().nullable()
+});
+
 export const zUpsertBudgetLineRequest = z.object({
     householdId: z.uuid(),
     budgetId: z.uuid(),
@@ -2101,6 +2145,30 @@ export const zRecordEconomyTransactionBody = zRecordTransactionRequest;
  * Created
  */
 export const zRecordEconomyTransactionResponse = zTransactionResponse;
+
+export const zDeleteEconomyTransactionPath = z.object({
+    transactionId: z.uuid()
+});
+
+export const zDeleteEconomyTransactionQuery = z.object({
+    householdId: z.uuid()
+});
+
+/**
+ * No Content
+ */
+export const zDeleteEconomyTransactionResponse = z.void();
+
+export const zUpdateEconomyTransactionBody = zUpdateTransactionRequest;
+
+export const zUpdateEconomyTransactionPath = z.object({
+    transactionId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zUpdateEconomyTransactionResponse = zTransactionResponse;
 
 export const zAttachEconomyTransactionReceiptBody = z.object({
     householdId: z.uuid()
@@ -3235,7 +3303,7 @@ export const zListPropertyTimelineQuery = z.object({
         z.string().regex(/^-?(?:0|[1-9]\d*)$/)
     ]).optional(),
     areaId: z.uuid().optional(),
-    type: z.string().optional(),
+    type: zHistoryEntryType.optional(),
     tagIds: z.array(z.uuid()).optional(),
     offset: z.union([
         z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),

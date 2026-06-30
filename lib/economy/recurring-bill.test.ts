@@ -32,21 +32,23 @@ function bill(
 }
 
 describe("confirmableOccurrences", () => {
-  it("flattens estimated bills' occurrences with a non-null transactionId", () => {
+  it("flattens estimated bills' pending occurrences and carries the occurrenceId", () => {
     const bills = [
       bill({
         recurringBillId: "bill-1",
         name: "Electricity",
         pendingOccurrences: [
           {
+            occurrenceId: "occ-1",
             dueOn: "2026-06-25",
-            state: OCCURRENCE_STATE.Posted,
-            transactionId: "tx-1",
-          },
-          {
-            dueOn: "2026-07-25",
             state: OCCURRENCE_STATE.Pending,
             transactionId: null,
+          },
+          {
+            occurrenceId: "occ-2",
+            dueOn: "2026-05-25",
+            state: OCCURRENCE_STATE.Confirmed,
+            transactionId: "tx-1",
           },
         ],
       }),
@@ -57,7 +59,7 @@ describe("confirmableOccurrences", () => {
     expect(result[0]).toMatchObject({
       recurringBillId: "bill-1",
       billName: "Electricity",
-      transactionId: "tx-1",
+      occurrenceId: "occ-1",
       dueOn: "2026-06-25",
     });
     expect(result[0].amount).toEqual({ amount: "1200.00", currency: "SEK" });
@@ -69,9 +71,10 @@ describe("confirmableOccurrences", () => {
         type: RECURRING_BILL_TYPE.Fixed,
         pendingOccurrences: [
           {
+            occurrenceId: "occ-1",
             dueOn: "2026-06-25",
-            state: OCCURRENCE_STATE.Posted,
-            transactionId: "tx-1",
+            state: OCCURRENCE_STATE.Pending,
+            transactionId: null,
           },
         ],
       }),
@@ -79,14 +82,15 @@ describe("confirmableOccurrences", () => {
     expect(confirmableOccurrences(bills)).toEqual([]);
   });
 
-  it("ignores estimated occurrences without a posted transaction", () => {
+  it("ignores already-settled occurrences (non-Pending state)", () => {
     const bills = [
       bill({
         pendingOccurrences: [
           {
+            occurrenceId: "occ-1",
             dueOn: "2026-06-25",
-            state: OCCURRENCE_STATE.Pending,
-            transactionId: null,
+            state: OCCURRENCE_STATE.Confirmed,
+            transactionId: "tx-1",
           },
         ],
       }),

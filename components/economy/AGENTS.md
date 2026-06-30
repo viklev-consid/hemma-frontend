@@ -123,6 +123,23 @@ the "record as savings" toggle defaults from the destination account type
 (`defaultTransferMode`) and is overridable. A neutral transfer reads as
 movement, never spending.
 
+### 11b. Transactions support edit + delete; transfer legs do not
+
+`PUT /transactions/{id}` (`updateEconomyTransaction`) is **full replacement** of
+the seven editable fields — account, category, amount, occurredOn, note, kind,
+payer. Receipts/subscription/project links/import metadata are **not** editable
+here (the update ignores them); receipts stay on the separate attach endpoint.
+`DELETE /transactions/{id}?householdId=` (`deleteEconomyTransaction`) also
+deletes the attached receipt blob. Both reuse `zUpdateTransactionRequest`
+(field-identical to the record schema). Pending recurring placeholders **are**
+editable/deletable; **transfer legs are not** (backend `409`). Since
+`TransactionResponse` carries no transfer flag, the UI can't pre-hide the
+actions — the 409 surfaces via `handleProblem` as a toast. Edit is an **in-place
+`Dialog`** prefilled from the row's `TransactionResponse` (`EditTransactionForm`)
+— there is no single-transaction GET to hydrate a deep-linked route. Invalidate
+the transactions list + account balances on success (same keys as the record
+form).
+
 ### 12. Note search is a separate endpoint from the list
 
 `searchEconomyTransactionNotes` (`/transactions/search`) ≠
@@ -164,13 +181,15 @@ all that exist in the contract (don't build a timeline). The inbox is derived
 client-side via `confirmableOccurrences(bills)`, not fetched. Render it only
 when non-empty, above the list, in `recurring-bills-page.tsx`.
 
-### 17. The confirmable set = `Estimated` bills' occurrences with `transactionId != null`
+### 17. The confirmable set = `Estimated` bills' `Pending` occurrences
 
-`confirmableOccurrences` gates on a **non-null `transactionId`** (the robust
-check — you can't confirm an occurrence with no posted transaction). Confirm via
+Estimated bills **no longer post a placeholder transaction** up front — a
+pending occurrence carries an `occurrenceId` and a **null `transactionId`**
+until it's confirmed. So `confirmableOccurrences` gates on
+`occurrence.state === Pending` (not on `transactionId`). Confirm via
 `confirmEconomyEstimatedBillMutation({ path: { recurringBillId }, body: {
-householdId, transactionId, amount: toMoneyRequest(real), occurredOn } })` — the
-`transactionId` comes from the occurrence, default the amount input to the
+householdId, occurrenceId, amount: toMoneyRequest(real), occurredOn } })` — the
+`occurrenceId` comes from the occurrence, default the amount input to the
 estimate. It returns a `TransactionResponse`; on success the confirmed
 occurrence drops out of the inbox after the list refetch.
 
@@ -232,6 +251,19 @@ backend would fail the whole batch with no per-row guidance). Key preview
 rows by `rowNumber` (the stable 1-based source row) — **not**
 `rowFingerprint`, which is content-derived and collides on identical rows
 (the exact duplicate case this screen handles), and not the array index.
+
+### 23b. A row can settle a pending recurring-bill occurrence
+
+Each preview row carries `suggestedRecurringBillMatches[]` (recurringBillId,
+`occurrenceId`, name, dueOn, expectedAmount, dayDelta, amountDelta) — alongside
+the subscription/category suggestions. When a row has matches, the wizard offers
+a single-select (per row, opt-in — **no** default selection) and submits the
+chosen `occurrenceId` as the row's `recurringBillOccurrenceId` on commit; the
+backend links the imported transaction to that pending occurrence so it isn't
+double-counted in budget actuals. After commit, if
+`CommitImportResponse.skippedRecurringBillLinkCount > 0`, show the non-blocking
+`done.recurringBillSkipped` notice — those occurrences were already settled by
+commit time, but the bank rows still imported.
 
 ### 24. `previewFingerprint` is the double-commit guard — pass it through verbatim
 

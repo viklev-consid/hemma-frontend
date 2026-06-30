@@ -226,6 +226,7 @@ export type CommitImportResponse = {
     duplicateCount: number | string;
     transactions: Array<TransactionResponse>;
     suggestedRules: Array<ImportRuleSuggestionResponse>;
+    skippedRecurringBillLinkCount?: number | string;
 };
 
 export type CompleteOccurrenceRequest = {
@@ -262,7 +263,7 @@ export type ConfirmEmailResponse = {
 
 export type ConfirmEstimatedBillRequest = {
     householdId: string;
-    transactionId: string;
+    occurrenceId: string;
     amount: MoneyDto;
     occurredOn: string;
 };
@@ -717,6 +718,7 @@ export type ImportRowResponse = {
     duplicateState: ImportDuplicateState;
     rowFingerprint: string;
     suggestedSubscriptionMatches: Array<SubscriptionMatchSuggestionResponse>;
+    suggestedRecurringBillMatches: Array<RecurringBillMatchSuggestionResponse>;
     errors: Array<ImportRowValidationErrorResponse>;
 };
 
@@ -1111,6 +1113,7 @@ export type NormalizedImportRowRequest = {
     balanceAfter: null | MoneyDto;
     rawDescription: null | string;
     categoryId: null | string;
+    recurringBillOccurrenceId?: null | string;
 };
 
 export type NotificationCategory = number;
@@ -1292,7 +1295,7 @@ export type PromoteIssueToProjectRequest = {
     householdId: string;
     name: string;
     description: null | string;
-    status: string;
+    status: ProjectStatus;
     areaId: null | string;
     priority: ProjectPriority;
     targetStartDate: null | string;
@@ -1335,7 +1338,7 @@ export type PropertyActivityItemResponse = {
     householdId: string;
     occurredAt: string;
     actorId: null | string;
-    verb: string;
+    verb: PropertyActivityVerb;
     targetType: PropertyActivityTargetType;
     targetId: string;
     summary: string;
@@ -1352,6 +1355,8 @@ export type PropertyActivitySummaryResponse = {
 };
 
 export type PropertyActivityTargetType = 'Project' | 'MaintenancePlan' | 'MaintenanceOccurrence' | 'PropertyIssue' | 'HistoryEntry';
+
+export type PropertyActivityVerb = 'ProjectCreated' | 'ProjectStatusChanged' | 'MaintenanceCompleted' | 'IssueReported' | 'IssueStatusChanged' | 'HistoryEntryCreated' | 'OccurrenceSnoozed';
 
 export type PropertyAreaRequest = {
     householdId: string;
@@ -1401,7 +1406,18 @@ export type RecordTransactionRequest = {
 
 export type RecurringBillDirection = 'Expense' | 'Income';
 
+export type RecurringBillMatchSuggestionResponse = {
+    recurringBillId: string;
+    occurrenceId: string;
+    name: string;
+    dueOn: string;
+    expectedAmount: MoneyDto;
+    dayDelta: number | string;
+    amountDelta: number | string;
+};
+
 export type RecurringBillOccurrenceResponse = {
+    occurrenceId: string;
     dueOn: string;
     state: RecurringBillOccurrenceState;
     transactionId: null | string;
@@ -1724,6 +1740,17 @@ export type UpdateProfileResponse = {
     userId: string;
     email: string;
     displayName: string;
+};
+
+export type UpdateTransactionRequest = {
+    householdId: string;
+    accountId: string;
+    categoryId: null | string;
+    amount: MoneyDto;
+    occurredOn: string;
+    note: null | string;
+    kind: string;
+    payerId: null | string;
 };
 
 export type UpsertBudgetLineRequest = {
@@ -2067,6 +2094,62 @@ export type RecordEconomyTransactionResponses = {
 };
 
 export type RecordEconomyTransactionResponse = RecordEconomyTransactionResponses[keyof RecordEconomyTransactionResponses];
+
+export type DeleteEconomyTransactionData = {
+    body?: never;
+    path: {
+        transactionId: string;
+    };
+    query: {
+        householdId: string;
+    };
+    url: '/v1/economy/transactions/{transactionId}';
+};
+
+export type DeleteEconomyTransactionErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type DeleteEconomyTransactionError = DeleteEconomyTransactionErrors[keyof DeleteEconomyTransactionErrors];
+
+export type DeleteEconomyTransactionResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteEconomyTransactionResponse = DeleteEconomyTransactionResponses[keyof DeleteEconomyTransactionResponses];
+
+export type UpdateEconomyTransactionData = {
+    body: UpdateTransactionRequest;
+    path: {
+        transactionId: string;
+    };
+    query?: never;
+    url: '/v1/economy/transactions/{transactionId}';
+};
+
+export type UpdateEconomyTransactionErrors = {
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type UpdateEconomyTransactionError = UpdateEconomyTransactionErrors[keyof UpdateEconomyTransactionErrors];
+
+export type UpdateEconomyTransactionResponses = {
+    /**
+     * OK
+     */
+    200: TransactionResponse;
+};
+
+export type UpdateEconomyTransactionResponse = UpdateEconomyTransactionResponses[keyof UpdateEconomyTransactionResponses];
 
 export type AttachEconomyTransactionReceiptData = {
     body: {
@@ -4449,7 +4532,7 @@ export type ListPropertyTimelineData = {
         householdId: string;
         year?: number | string;
         areaId?: string;
-        type?: string;
+        type?: HistoryEntryType;
         tagIds?: Array<string>;
         offset?: number | string;
         limit?: number | string;

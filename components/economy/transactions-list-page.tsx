@@ -1,22 +1,43 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useQueryState, useQueryStates } from "nuqs";
+import { toast } from "sonner";
 
 import {
+  deleteEconomyTransactionMutation,
+  getEconomyAccountBalancesQueryKey,
   listEconomyCategoriesOptions,
   listEconomyTransactionsInfiniteOptions,
+  listEconomyTransactionsQueryKey,
   listHouseholdMembersOptions,
   searchEconomyTransactionNotesOptions,
 } from "@/api/generated/@tanstack/react-query.gen";
 import type { TransactionResponse } from "@/api/generated";
+import { handleProblem, type ProblemDetails } from "@/api/problems";
 import { AttachReceiptButton } from "@/components/economy/attach-receipt-button";
 import { TransactionListSkeleton } from "@/components/economy/economy-skeletons";
+import { EditTransactionForm } from "@/components/economy/edit-transaction-form";
 import { Money } from "@/components/economy/money";
 import { RecordTransactionForm } from "@/components/economy/record-transaction-form";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +47,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -321,6 +348,7 @@ export function TransactionsListPage({ slug }: { slug: string }) {
             {transactions.map((tx) => (
               <TransactionRow
                 key={tx.transactionId}
+                slug={slug}
                 tx={tx}
                 categoryLabel={
                   tx.categoryId
@@ -370,10 +398,12 @@ function FilterField({
 }
 
 function TransactionRow({
+  slug,
   tx,
   categoryLabel,
   payerLabel,
 }: {
+  slug: string;
   tx: TransactionResponse;
   categoryLabel: string;
   payerLabel: string | null;
@@ -404,7 +434,126 @@ function TransactionRow({
           <AttachReceiptButton transactionId={tx.transactionId} />
         )}
         <Money value={tx.amount} className="text-sm font-medium" />
+        <TransactionRowActions slug={slug} tx={tx} />
       </div>
     </li>
+  );
+}
+
+/**
+ * Per-row edit/delete menu. Edit opens an in-place dialog prefilled from `tx`
+ * (there is no single-transaction GET, so the row's own data is the source).
+ * Delete confirms first, then calls the delete endpoint. Transfer legs aren't
+ * editable/deletable here — the backend rejects them with 409, surfaced via
+ * `handleProblem` as a toast (the response carries no transfer flag to gate on
+ * up front).
+ */
+function TransactionRowActions({
+  slug,
+  tx,
+}: {
+  slug: string;
+  tx: TransactionResponse;
+}) {
+  const t = useTranslations("economy.transactions");
+  const queryClient = useQueryClient();
+  const { householdId } = useHousehold();
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const deleteMutation = useMutation({
+    ...deleteEconomyTransactionMutation(),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: listEconomyTransactionsQueryKey({ query: { householdId } }),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: getEconomyAccountBalancesQueryKey({
+            query: { householdId },
+          }),
+        }),
+      ]);
+      toast.success(t("delete.deleted"));
+      setDeleteOpen(false);
+    },
+    onError: (error) => handleProblem(error as unknown as ProblemDetails),
+  });
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label={t("actions.menu")}
+            >
+              <MoreHorizontalIcon />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setEditOpen(true)}>
+            {t("actions.edit")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => setDeleteOpen(true)}
+          >
+            {t("actions.delete")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-h-[min(90vh,48rem)] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{t("edit.title")}</DialogTitle>
+            <DialogDescription>{t("edit.description")}</DialogDescription>
+          </DialogHeader>
+          <EditTransactionForm
+            slug={slug}
+            transaction={tx}
+            onCancel={() => setEditOpen(false)}
+            onSuccess={() => setEditOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("delete.title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("delete.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>
+              {t("delete.cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => {
+                // Action is a plain button (not a Close), so the dialog stays
+                // open during the request and closes in onSuccess.
+                deleteMutation.mutate({
+                  path: { transactionId: tx.transactionId },
+                  query: { householdId },
+                });
+              }}
+            >
+              {deleteMutation.isPending
+                ? t("delete.deleting")
+                : t("delete.confirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
